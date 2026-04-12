@@ -1,0 +1,56 @@
+import { motion } from "framer-motion";
+import { Clapperboard, Map, ShoppingBag } from "lucide-react";
+
+const pillars = [
+  {
+    icon: Clapperboard,
+    title: "🎬 Braj Kahaniyan",
+    desc: "Hidden stories of the land Krishna walked",
+  },
+  {
+    icon: Map,
+    title: "🗺️ Braj Yatra",
+    desc: "Plan your perfect pilgrimage, step by step",
+  },
+  {
+    icon: ShoppingBag,
+    title: "🛍️ Braj Bazaar",
+    desc: "Authentic prasad, art and music from Braj",
+  },
+];
+
+const Pillars = () => (
+  <section className="py-24 px-4">
+    <div className="max-w-6xl mx-auto">
+      <motion.h2
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="font-display text-3xl sm:text-4xl text-center mb-16 text-foreground"
+      >
+        What is <span className="text-primary">BrajSoul</span>?
+      </motion.h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {pillars.map((p, i) => (
+          <motion.div
+            key={p.title}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.15 }}
+            className="bg-card border-t-2 border-t-primary border border-border rounded-lg p-8 hover:border-primary/50 transition-colors"
+          >
+            <p.icon className="text-primary mb-4" size={28} />
+            <h3 className="font-display text-xl text-foreground mb-2">{p.title}</h3>
+            <p className="text-muted-foreground text-sm mb-4">{p.desc}</p>
+            <span className="text-primary text-sm font-medium cursor-pointer hover:underline">
+              Explore →
+            </span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+export default Pillars;
