@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index";
 import Vrindavan from "./pages/Vrindavan";
+import Mathura from "./pages/Mathura";
 import YatraPlanner from "./pages/YatraPlanner";
 import NotFound from "./pages/NotFound";
 
