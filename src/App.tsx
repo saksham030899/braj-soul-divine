@@ -5,6 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index";
 import Vrindavan from "./pages/Vrindavan";
 import Mathura from "./pages/Mathura";
+import Barsana from "./pages/Barsana";
+import Nandgaon from "./pages/Nandgaon";
 import YatraPlanner from "./pages/YatraPlanner";
 import NotFound from "./pages/NotFound";
 
@@ -19,6 +21,8 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/vrindavan" element={<Vrindavan />} />
           <Route path="/mathura" element={<Mathura />} />
+          <Route path="/barsana" element={<Barsana />} />
+          <Route path="/nandgaon" element={<Nandgaon />} />
           <Route path="/yatra-planner" element={<YatraPlanner />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
