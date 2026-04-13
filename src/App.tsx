@@ -17,6 +17,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/vrindavan" element={<Vrindavan />} />
+          <Route path="/mathura" element={<Mathura />} />
           <Route path="/yatra-planner" element={<YatraPlanner />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 
 const navLinks = [
   { to: "/", label: "Home" },
+  { to: "/mathura", label: "Mathura" },
   { to: "/vrindavan", label: "Vrindavan" },
   { to: "/yatra-planner", label: "Yatra Planner" },
 ];
