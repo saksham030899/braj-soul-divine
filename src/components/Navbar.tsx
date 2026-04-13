@@ -6,6 +6,8 @@ const navLinks = [
   { to: "/", label: "Home" },
   { to: "/mathura", label: "Mathura" },
   { to: "/vrindavan", label: "Vrindavan" },
+  { to: "/barsana", label: "Barsana" },
+  { to: "/nandgaon", label: "Nandgaon" },
   { to: "/yatra-planner", label: "Yatra Planner" },
 ];
 
