@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const towns = [
   {
     name: "मथुरा",
     eng: "Mathura",
+    path: "/mathura",
     x: 50, y: 50,
     famous: "Birthplace of Lord Krishna",
     bestTime: "Oct–Mar",
@@ -13,6 +15,7 @@ const towns = [
   {
     name: "वृंदावन",
     eng: "Vrindavan",
+    path: "/vrindavan",
     x: 55, y: 28,
     famous: "Where Krishna played as a child",
     bestTime: "Oct–Mar",
@@ -21,6 +24,7 @@ const towns = [
   {
     name: "बरसाना",
     eng: "Barsana",
+    path: "/barsana",
     x: 30, y: 22,
     famous: "Home of Radha Rani",
     bestTime: "Holi (Mar)",
@@ -29,6 +33,7 @@ const towns = [
   {
     name: "गोकुल",
     eng: "Gokul",
+    path: "/gokul",
     x: 48, y: 72,
     famous: "Where Krishna grew up",
     bestTime: "Nov–Feb",
@@ -37,6 +42,7 @@ const towns = [
   {
     name: "नंदगाँव",
     eng: "Nandgaon",
+    path: "/nandgaon",
     x: 25, y: 45,
     famous: "Village of Nanda Baba",
     bestTime: "Holi (Mar)",
@@ -65,13 +71,13 @@ const BrajMap = () => {
           }} />
 
           {towns.map((t, i) => (
-            <div
+            <Link
+              to={t.path}
               key={t.eng}
               className="absolute z-10 group cursor-pointer"
               style={{ left: `${t.x}%`, top: `${t.y}%`, transform: "translate(-50%, -50%)" }}
               onMouseEnter={() => setActive(i)}
               onMouseLeave={() => setActive(null)}
-              onClick={() => setActive(active === i ? null : i)}
             >
               {/* Glowing dot */}
               <div className="relative">
@@ -98,7 +104,7 @@ const BrajMap = () => {
                   <p className="text-sm text-foreground">{t.temple}</p>
                 </motion.div>
               )}
-            </div>
+            </Link>
           ))}
         </div>
       </div>

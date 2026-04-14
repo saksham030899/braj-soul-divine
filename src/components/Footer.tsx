@@ -21,7 +21,7 @@ const Footer = () => (
         </div>
       </div>
       <div className="mt-8 pt-8 border-t border-border text-center text-xs text-muted-foreground">
-        © 2025 BrajSoul | brajsoul.com | Made with 🙏 in Braj Bhumi
+        © 2026 BrajSoul | brajsoul.com | Made with 🙏 in Braj Bhumi
       </div>
     </div>
   </footer>
