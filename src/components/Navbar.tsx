@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogIn } from "lucide-react";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -36,9 +36,18 @@ const Navbar = () => {
             </Link>
           ))}
         </div>
-        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-4">
+          <Link
+            to="/login"
+            className="hidden md:inline-flex items-center gap-2 text-sm font-medium text-primary border border-primary/30 rounded-lg px-4 py-2 hover:bg-primary/10 transition-colors"
+          >
+            <LogIn size={16} />
+            लॉगिन
+          </Link>
+          <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
       {open && (
         <div className="md:hidden bg-background border-b border-border px-4 pb-4 space-y-2">
@@ -54,6 +63,13 @@ const Navbar = () => {
               {l.label}
             </Link>
           ))}
+          <Link
+            to="/login"
+            onClick={() => setOpen(false)}
+            className="block py-2 text-sm font-medium text-primary"
+          >
+            लॉगिन
+          </Link>
         </div>
       )}
     </nav>
