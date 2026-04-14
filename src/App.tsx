@@ -9,6 +9,7 @@ import Barsana from "./pages/Barsana";
 import Nandgaon from "./pages/Nandgaon";
 import Gokul from "./pages/Gokul";
 import YatraPlanner from "./pages/YatraPlanner";
+import Kahaniyan from "./pages/Kahaniyan";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/nandgaon" element={<Nandgaon />} />
           <Route path="/gokul" element={<Gokul />} />
           <Route path="/yatra-planner" element={<YatraPlanner />} />
+          <Route path="/kahaniyan" element={<Kahaniyan />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

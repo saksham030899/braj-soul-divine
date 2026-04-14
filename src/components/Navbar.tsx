@@ -9,6 +9,7 @@ const navLinks = [
   { to: "/barsana", label: "Barsana" },
   { to: "/nandgaon", label: "Nandgaon" },
   { to: "/gokul", label: "Gokul" },
+  { to: "/kahaniyan", label: "कहानियाँ" },
   { to: "/yatra-planner", label: "Yatra Planner" },
 ];
 
