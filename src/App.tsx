@@ -7,6 +7,7 @@ import Vrindavan from "./pages/Vrindavan";
 import Mathura from "./pages/Mathura";
 import Barsana from "./pages/Barsana";
 import Nandgaon from "./pages/Nandgaon";
+import Gokul from "./pages/Gokul";
 import YatraPlanner from "./pages/YatraPlanner";
 import NotFound from "./pages/NotFound";
 
@@ -23,6 +24,7 @@ const App = () => (
           <Route path="/mathura" element={<Mathura />} />
           <Route path="/barsana" element={<Barsana />} />
           <Route path="/nandgaon" element={<Nandgaon />} />
+          <Route path="/gokul" element={<Gokul />} />
           <Route path="/yatra-planner" element={<YatraPlanner />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
