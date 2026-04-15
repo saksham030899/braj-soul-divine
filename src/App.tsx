@@ -10,7 +10,9 @@ import Barsana from "./pages/Barsana";
 import Nandgaon from "./pages/Nandgaon";
 import Gokul from "./pages/Gokul";
 import YatraPlanner from "./pages/YatraPlanner";
-import Kahaniyan from "./pages/Kahaniyan";
+import BrajKahaniyan from "./pages/BrajKahaniyan";
+import BrajYatra from "./pages/BrajYatra";
+import BrajBazaar from "./pages/BrajBazaar";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
