@@ -3,6 +3,9 @@ import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { ChevronRight, Download, MapPin, Utensils, Lightbulb } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 const cities = ["Delhi", "Lucknow", "Agra", "Mumbai", "Other"];
 const durations = ["1 Day", "2–3 Days", "4–5 Days", "1 Week+"];
@@ -84,10 +87,30 @@ const YatraPlanner = () => {
       i === "All" ? ["All"] : prev.includes(i) ? prev.filter((x) => x !== i) : [...prev.filter((x) => x !== "All"), i]
     );
 
+  const { user } = useAuth();
   const itinerary = itineraries[duration] || itineraries["2–3 Days"];
   const budgetLabel = budget <= 5000 ? "Budget" : budget <= 15000 ? "Mid-range" : "Premium";
 
-  const next = () => setStep((s) => Math.min(s + 1, 4));
+  const next = async () => {
+    if (step === 3) {
+      // Save to database if logged in
+      if (user) {
+        try {
+          await supabase.from("yatra_submissions").insert({
+            user_id: user.id,
+            origin_city: city,
+            duration,
+            interests: selectedInterests,
+            budget,
+          });
+          toast.success("आपकी यात्रा योजना सेव हो गई! 🙏");
+        } catch {
+          // Non-blocking — still show itinerary
+        }
+      }
+    }
+    setStep((s) => Math.min(s + 1, 4));
+  };
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
   const canNext =
