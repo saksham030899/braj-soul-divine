@@ -3,6 +3,9 @@ import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { ChevronRight, Download, MapPin, Utensils, Lightbulb } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 const cities = ["Delhi", "Lucknow", "Agra", "Mumbai", "Other"];
 const durations = ["1 Day", "2–3 Days", "4–5 Days", "1 Week+"];
