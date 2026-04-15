@@ -32,7 +32,9 @@ const App = () => (
             <Route path="/nandgaon" element={<Nandgaon />} />
             <Route path="/gokul" element={<Gokul />} />
             <Route path="/yatra-planner" element={<YatraPlanner />} />
-            <Route path="/kahaniyan" element={<Kahaniyan />} />
+            <Route path="/kahaniyan" element={<BrajKahaniyan />} />
+            <Route path="/yatra" element={<BrajYatra />} />
+            <Route path="/bazaar" element={<BrajBazaar />} />
             <Route path="/login" element={<Login />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
