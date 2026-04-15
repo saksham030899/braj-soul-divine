@@ -1,9 +1,34 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from("newsletter_subscribers")
+        .insert({ email });
+      if (error) {
+        if (error.code === "23505") {
+          toast.info("आप पहले से subscribed हैं! 🙏");
+        } else {
+          throw error;
+        }
+      }
+      setSubmitted(true);
+    } catch (err: any) {
+      toast.error(err.message || "कुछ गलत हो गया");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section className="py-24 px-4 bg-card/50">
@@ -23,7 +48,7 @@ const Newsletter = () => {
           <p className="text-primary font-medium">🙏 Thank you! You're now part of the Braj family.</p>
         ) : (
           <form
-            onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}
+            onSubmit={handleSubmit}
             className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
           >
             <input
@@ -36,9 +61,10 @@ const Newsletter = () => {
             />
             <button
               type="submit"
-              className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:brightness-110 transition-all"
+              disabled={loading}
+              className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:brightness-110 transition-all disabled:opacity-50"
             >
-              Subscribe
+              {loading ? "..." : "Subscribe"}
             </button>
           </form>
         )}
