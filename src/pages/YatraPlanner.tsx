@@ -87,10 +87,30 @@ const YatraPlanner = () => {
       i === "All" ? ["All"] : prev.includes(i) ? prev.filter((x) => x !== i) : [...prev.filter((x) => x !== "All"), i]
     );
 
+  const { user } = useAuth();
   const itinerary = itineraries[duration] || itineraries["2–3 Days"];
   const budgetLabel = budget <= 5000 ? "Budget" : budget <= 15000 ? "Mid-range" : "Premium";
 
-  const next = () => setStep((s) => Math.min(s + 1, 4));
+  const next = async () => {
+    if (step === 3) {
+      // Save to database if logged in
+      if (user) {
+        try {
+          await supabase.from("yatra_submissions").insert({
+            user_id: user.id,
+            origin_city: city,
+            duration,
+            interests: selectedInterests,
+            budget,
+          });
+          toast.success("आपकी यात्रा योजना सेव हो गई! 🙏");
+        } catch {
+          // Non-blocking — still show itinerary
+        }
+      }
+    }
+    setStep((s) => Math.min(s + 1, 4));
+  };
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
   const canNext =
