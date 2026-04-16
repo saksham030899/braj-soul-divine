@@ -42,7 +42,8 @@ const callAdmin = async (tab: string, token: string) => {
   return res.json();
 };
 
-const exportCSV = (rows: Record<string, unknown>[], filename: string) => {
+const exportCSV = (rows: Record<string, unknown>[] | unknown[], filename: string) => {
+  const typedRows = rows as Record<string, unknown>[];
   if (!rows.length) return;
   const headers = Object.keys(rows[0]);
   const csv = [
