@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -13,25 +12,13 @@ import {
 } from "@/components/ui/table";
 import { Users, Map, Mail, BarChart3, Download, Search, Loader2, ShieldAlert } from "lucide-react";
 
-const ADMIN_EMAIL = "saksham.mahendra123@gmail.com";
-
 interface OverviewData { totalUsers: number; totalYatra: number; totalNewsletter: number }
 interface UserRow { user_id: string; full_name: string | null; created_at: string }
 interface YatraRow { id: string; user_id: string; origin_city: string; duration: string; interests: string[]; budget: number; created_at: string }
 interface NewsletterRow { id: string; email: string; created_at: string }
 
-const fetchAdmin = async (tab: string, session: { access_token: string }) => {
-  const { data, error } = await supabase.functions.invoke("admin-data", {
-    body: null,
-    headers: { Authorization: `Bearer ${session.access_token}` },
-  });
-  // We pass tab as query param — but invoke doesn't support query params natively,
-  // so we'll use a workaround: call with fetch directly
-  return data;
-};
-
-const callAdmin = async (tab: string, token: string) => {
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data?tab=${tab}`;
+const callAdmin = async (params: string, token: string) => {
+  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data?${params}`;
   const res = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -61,6 +48,7 @@ const Admin = () => {
   const { user, session, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [yatra, setYatra] = useState<YatraRow[]>([]);
@@ -70,19 +58,33 @@ const Admin = () => {
   const [userSearch, setUserSearch] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
 
-  useEffect(() => {
-    if (!authLoading && (!user || user.email !== ADMIN_EMAIL)) {
-      navigate("/", { replace: true });
-    }
-  }, [user, authLoading, navigate]);
-
   const token = session?.access_token;
+
+  // Server-side admin check
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user || !token) {
+      navigate("/", { replace: true });
+      return;
+    }
+    callAdmin("action=check", token)
+      .then((data) => {
+        if (data.isAdmin) {
+          setIsAdmin(true);
+        } else {
+          navigate("/", { replace: true });
+        }
+      })
+      .catch(() => {
+        navigate("/", { replace: true });
+      });
+  }, [user, authLoading, token, navigate]);
 
   const loadTab = async (tab: string) => {
     if (!token) return;
     setLoading(true);
     try {
-      const data = await callAdmin(tab, token);
+      const data = await callAdmin(`tab=${tab}`, token);
       if (tab === "overview") setOverview(data);
       else if (tab === "users") setUsers(data.users);
       else if (tab === "yatra") setYatra(data.submissions);
@@ -97,10 +99,10 @@ const Admin = () => {
   };
 
   useEffect(() => {
-    if (token) loadTab(activeTab);
-  }, [token, activeTab]);
+    if (token && isAdmin) loadTab(activeTab);
+  }, [token, isAdmin, activeTab]);
 
-  if (authLoading || !user || user.email !== ADMIN_EMAIL) {
+  if (authLoading || isAdmin === null) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="animate-spin text-primary" size={32} />
@@ -145,7 +147,6 @@ const Admin = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* OVERVIEW */}
           <TabsContent value="overview">
             {loading ? (
               <div className="flex justify-center py-16"><Loader2 className="animate-spin text-primary" size={28} /></div>
@@ -164,7 +165,6 @@ const Admin = () => {
             )}
           </TabsContent>
 
-          {/* USERS */}
           <TabsContent value="users">
             <div className="flex items-center gap-3 mb-4">
               <Search size={16} className="text-muted-foreground" />
@@ -204,7 +204,6 @@ const Admin = () => {
             )}
           </TabsContent>
 
-          {/* YATRA */}
           <TabsContent value="yatra">
             <div className="flex justify-end mb-4">
               <Button variant="outline" size="sm" onClick={() => exportCSV(yatra, "yatra_submissions.csv")} className="border-primary/30 text-primary hover:bg-primary/10">
@@ -246,7 +245,6 @@ const Admin = () => {
             )}
           </TabsContent>
 
-          {/* NEWSLETTER */}
           <TabsContent value="newsletter">
             <div className="flex items-center justify-between mb-4">
               <p className="text-muted-foreground">Total: <span className="text-primary font-bold">{nlTotal}</span></p>
