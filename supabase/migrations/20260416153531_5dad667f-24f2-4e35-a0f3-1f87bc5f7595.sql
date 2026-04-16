@@ -1,0 +1,1 @@
+DROP POLICY "Anyone can view subscribers" ON public.newsletter_subscribers;
