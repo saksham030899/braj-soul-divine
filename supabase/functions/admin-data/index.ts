@@ -1,0 +1,88 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const ADMIN_EMAIL = "saksham.mahendra123@gmail.com";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    // Verify the user with the anon client
+    const anonClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user }, error: userError } = await anonClient.auth.getUser();
+
+    if (userError || !user || user.email !== ADMIN_EMAIL) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Use service role to bypass RLS
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    const url = new URL(req.url);
+    const tab = url.searchParams.get("tab") || "overview";
+
+    let data: Record<string, unknown> = {};
+
+    if (tab === "overview") {
+      const [profiles, yatra, newsletter] = await Promise.all([
+        adminClient.from("profiles").select("*", { count: "exact", head: true }),
+        adminClient.from("yatra_submissions").select("*", { count: "exact", head: true }),
+        adminClient.from("newsletter_subscribers").select("*", { count: "exact", head: true }),
+      ]);
+      data = {
+        totalUsers: profiles.count ?? 0,
+        totalYatra: yatra.count ?? 0,
+        totalNewsletter: newsletter.count ?? 0,
+      };
+    } else if (tab === "users") {
+      const { data: rows } = await adminClient
+        .from("profiles")
+        .select("user_id, full_name, created_at")
+        .order("created_at", { ascending: false });
+      data = { users: rows ?? [] };
+    } else if (tab === "yatra") {
+      const { data: rows } = await adminClient
+        .from("yatra_submissions")
+        .select("*")
+        .order("created_at", { ascending: false });
+      data = { submissions: rows ?? [] };
+    } else if (tab === "newsletter") {
+      const [countRes, rowsRes] = await Promise.all([
+        adminClient.from("newsletter_subscribers").select("*", { count: "exact", head: true }),
+        adminClient.from("newsletter_subscribers").select("*").order("created_at", { ascending: false }),
+      ]);
+      data = { total: countRes.count ?? 0, subscribers: rowsRes.data ?? [] };
+    }
+
+    return new Response(JSON.stringify(data), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
