@@ -1,21 +1,25 @@
 import { motion } from "framer-motion";
 import { Clapperboard, Map, ShoppingBag } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const pillars = [
   {
     icon: Clapperboard,
     title: "🎬 Braj Kahaniyan",
     desc: "Hidden stories of the land Krishna walked",
+    to: "/kahaniyan",
   },
   {
     icon: Map,
     title: "🗺️ Braj Yatra",
     desc: "Plan your perfect pilgrimage, step by step",
+    to: "/yatra",
   },
   {
     icon: ShoppingBag,
     title: "🛍️ Braj Bazaar",
     desc: "Authentic prasad, art and music from Braj",
+    to: "/bazaar",
   },
 ];
 
@@ -43,9 +47,9 @@ const Pillars = () => (
             <p.icon className="text-primary mb-4" size={28} />
             <h3 className="font-display text-xl text-foreground mb-2">{p.title}</h3>
             <p className="text-muted-foreground text-sm mb-4">{p.desc}</p>
-            <span className="text-primary text-sm font-medium cursor-pointer hover:underline">
+            <Link to={p.to} className="text-primary text-sm font-medium hover:underline">
               Explore →
-            </span>
+            </Link>
           </motion.div>
         ))}
       </div>
