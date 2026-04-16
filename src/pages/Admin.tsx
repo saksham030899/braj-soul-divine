@@ -42,13 +42,13 @@ const callAdmin = async (tab: string, token: string) => {
   return res.json();
 };
 
-const exportCSV = (rows: Record<string, unknown>[] | unknown[], filename: string) => {
-  const typedRows = rows as Record<string, unknown>[];
+const exportCSV = (rows: unknown[], filename: string) => {
   if (!rows.length) return;
-  const headers = Object.keys(rows[0]);
+  const typedRows = rows as Record<string, unknown>[];
+  const headers = Object.keys(typedRows[0]);
   const csv = [
     headers.join(","),
-    ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")),
+    ...typedRows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")),
   ].join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const a = document.createElement("a");
