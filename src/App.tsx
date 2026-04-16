@@ -14,6 +14,7 @@ import BrajKahaniyan from "./pages/BrajKahaniyan";
 import BrajYatra from "./pages/BrajYatra";
 import BrajBazaar from "./pages/BrajBazaar";
 import Login from "./pages/Login";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
