@@ -1,7 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ADMIN_EMAIL = "saksham.mahendra123@gmail.com";
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -30,18 +28,40 @@ Deno.serve(async (req) => {
     });
     const { data: { user }, error: userError } = await anonClient.auth.getUser();
 
-    if (userError || !user || user.email !== ADMIN_EMAIL) {
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Use service role to check admin role (bypasses RLS)
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    const { data: roleRow } = await adminClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (!roleRow) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Use service role to bypass RLS
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-
     const url = new URL(req.url);
+    const action = url.searchParams.get("action");
     const tab = url.searchParams.get("tab") || "overview";
+
+    // Handle admin check action
+    if (action === "check") {
+      return new Response(JSON.stringify({ isAdmin: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     let data: Record<string, unknown> = {};
 
@@ -80,7 +100,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: e.message }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
