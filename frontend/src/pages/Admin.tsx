@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -17,17 +18,7 @@ interface UserRow { user_id: string; full_name: string | null; created_at: strin
 interface YatraRow { id: string; user_id: string; origin_city: string; duration: string; interests: string[]; budget: number; created_at: string }
 interface NewsletterRow { id: string; email: string; created_at: string }
 
-const callAdmin = async (params: string, token: string) => {
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-data?${params}`;
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-    },
-  });
-  if (!res.ok) throw new Error("Forbidden");
-  return res.json();
-};
+const ADMIN_EMAIL = "saksham.mahendra123@gmail.com";
 
 const exportCSV = (rows: unknown[], filename: string) => {
   if (!rows.length) return;
@@ -44,65 +35,115 @@ const exportCSV = (rows: unknown[], filename: string) => {
   a.click();
 };
 
-const Admin = () => {
-  const { user, session, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
+const normalizeEmail = (email?: string | null) => email?.trim().toLowerCase() ?? "";
 
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+const Admin = () => {
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const isAdmin = normalizeEmail(user?.email) === ADMIN_EMAIL;
+
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [yatra, setYatra] = useState<YatraRow[]>([]);
   const [newsletter, setNewsletter] = useState<NewsletterRow[]>([]);
   const [nlTotal, setNlTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
 
-  const token = session?.access_token;
-
-  // Server-side admin check
   useEffect(() => {
     if (authLoading) return;
-    if (!user || !token) {
+    if (!user || !isAdmin) {
       navigate("/", { replace: true });
-      return;
     }
-    callAdmin("action=check", token)
-      .then((data) => {
-        if (data.isAdmin) {
-          setIsAdmin(true);
-        } else {
-          navigate("/", { replace: true });
-        }
-      })
-      .catch(() => {
-        navigate("/", { replace: true });
-      });
-  }, [user, authLoading, token, navigate]);
+  }, [user, authLoading, isAdmin, navigate]);
 
-  const loadTab = async (tab: string) => {
-    if (!token) return;
-    setLoading(true);
-    try {
-      const data = await callAdmin(`tab=${tab}`, token);
-      if (tab === "overview") setOverview(data);
-      else if (tab === "users") setUsers(data.users);
-      else if (tab === "yatra") setYatra(data.submissions);
-      else if (tab === "newsletter") {
-        setNewsletter(data.subscribers);
-        setNlTotal(data.total);
-      }
-    } catch {
-      // handled
-    }
-    setLoading(false);
+  const loadOverview = async () => {
+    const [profilesCountResult, yatraCountResult, newsletterCountResult] = await Promise.all([
+      supabase.from("profiles").select("user_id", { count: "exact", head: true }),
+      supabase.from("yatra_submissions").select("id", { count: "exact", head: true }),
+      supabase.from("newsletter_subscribers").select("id", { count: "exact", head: true }),
+    ]);
+
+    const firstError = profilesCountResult.error || yatraCountResult.error || newsletterCountResult.error;
+    if (firstError) throw firstError;
+
+    setOverview({
+      totalUsers: profilesCountResult.count ?? 0,
+      totalYatra: yatraCountResult.count ?? 0,
+      totalNewsletter: newsletterCountResult.count ?? 0,
+    });
   };
 
-  useEffect(() => {
-    if (token && isAdmin) loadTab(activeTab);
-  }, [token, isAdmin, activeTab]);
+  const loadUsers = async () => {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("user_id, full_name, created_at")
+      .order("created_at", { ascending: false });
 
-  if (authLoading || isAdmin === null) {
+    if (error) throw error;
+    setUsers(data ?? []);
+  };
+
+  const loadYatra = async () => {
+    const { data, error } = await supabase
+      .from("yatra_submissions")
+      .select("id, user_id, origin_city, duration, interests, budget, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    setYatra(data ?? []);
+  };
+
+  const loadNewsletter = async () => {
+    const { data, error, count } = await supabase
+      .from("newsletter_subscribers")
+      .select("id, email, created_at", { count: "exact" })
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    setNewsletter(data ?? []);
+    setNlTotal(count ?? data?.length ?? 0);
+  };
+
+  const loadTab = useCallback(async (tab: string) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      if (tab === "overview") {
+        await loadOverview();
+      } else if (tab === "users") {
+        await loadUsers();
+      } else if (tab === "yatra") {
+        await loadYatra();
+      } else if (tab === "newsletter") {
+        await loadNewsletter();
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      console.error(`Failed to load ${tab} admin data`, err);
+      setError(`Failed to load ${tab} data: ${message}`);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authLoading || !user || !isAdmin) return;
+    void loadTab(activeTab);
+  }, [user, authLoading, isAdmin, activeTab, loadTab]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="animate-spin text-primary" size={32} />
+      </div>
+    );
+  }
+
+  if (!user || !isAdmin) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="animate-spin text-primary" size={32} />
@@ -128,8 +169,17 @@ const Admin = () => {
       <main className="pt-24 pb-16 px-4 max-w-7xl mx-auto">
         <div className="flex items-center gap-3 mb-8">
           <ShieldAlert className="text-primary" size={28} />
-          <h1 className="font-display text-3xl md:text-4xl text-primary font-bold">Admin Dashboard</h1>
+          <div>
+            <h1 className="font-display text-3xl md:text-4xl text-primary font-bold">Admin Dashboard</h1>
+            <p className="text-sm text-muted-foreground mt-1">Signed in as {user.email}</p>
+          </div>
         </div>
+
+        {error && (
+          <div className="mb-6 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v)}>
           <TabsList className="bg-card border border-border mb-6">
