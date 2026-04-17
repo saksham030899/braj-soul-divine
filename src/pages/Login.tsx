@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Eye, EyeOff, Check, Mail, Lock, User } from "lucide-react";
+import { Eye, EyeOff, Check, Mail, Lock, User, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import loginBg from "@/assets/login-bg.jpg";
 
 const Login = () => {
@@ -23,6 +31,11 @@ const Login = () => {
     email: "",
     password: "",
     confirm: "",
+  });
+  const [welcome, setWelcome] = useState<{ open: boolean; name: string; mode: "login" | "register" }>({
+    open: false,
+    name: "",
+    mode: "login",
   });
 
   // Redirect if already logged in
@@ -58,18 +71,22 @@ const Login = () => {
 
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: form.email,
           password: form.password,
         });
         if (error) throw error;
-        toast.success("राधे राधे! 🙏 स्वागत है BrajSoul पर");
-        navigate("/");
+        const displayName =
+          (data.user?.user_metadata as any)?.full_name ||
+          data.user?.email?.split("@")[0] ||
+          "Bhakt";
+        setWelcome({ open: true, name: displayName, mode: "login" });
       } else {
         const { error } = await supabase.auth.signUp({
           email: form.email,
           password: form.password,
           options: {
+            emailRedirectTo: `${window.location.origin}/`,
             data: {
               full_name: form.name,
               newsletter_opt_in: newsletter,
@@ -77,7 +94,7 @@ const Login = () => {
           },
         });
         if (error) throw error;
-        toast.success("जय श्री कृष्ण! 🙏 कृपया अपना ईमेल verify करें");
+        setWelcome({ open: true, name: form.name || "Bhakt", mode: "register" });
       }
     } catch (err: any) {
       toast.error(err.message || "कुछ गलत हो गया");
@@ -309,6 +326,61 @@ const Login = () => {
           </div>
         </div>
       </div>
+
+      {/* Welcome modal */}
+      <Dialog
+        open={welcome.open}
+        onOpenChange={(open) => {
+          if (!open) {
+            const wasLogin = welcome.mode === "login";
+            setWelcome((p) => ({ ...p, open: false }));
+            if (wasLogin) navigate("/");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md bg-card border-border text-center">
+          <DialogHeader className="items-center space-y-4">
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", duration: 0.6 }}
+              className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg mx-auto"
+            >
+              <Sparkles className="text-primary-foreground" size={28} />
+            </motion.div>
+            <DialogTitle className="font-display text-3xl text-foreground">
+              {welcome.mode === "login" ? "राधे राधे! 🙏" : "जय श्री कृष्ण! 🙏"}
+            </DialogTitle>
+            <DialogDescription className="text-base text-muted-foreground leading-relaxed">
+              {welcome.mode === "login" ? (
+                <>
+                  स्वागत है, <span className="text-primary font-medium">{welcome.name}</span>!
+                  <br />
+                  BrajSoul की दिव्य यात्रा में आपका पुनः स्वागत है ✨
+                </>
+              ) : (
+                <>
+                  <span className="text-primary font-medium">{welcome.name}</span>, BrajSoul परिवार में आपका हार्दिक स्वागत है!
+                  <br />
+                  कृपया अपना ईमेल verify करें और यात्रा शुरू करें ✨
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <button
+              onClick={() => {
+                const wasLogin = welcome.mode === "login";
+                setWelcome((p) => ({ ...p, open: false }));
+                if (wasLogin) navigate("/");
+              }}
+              className="w-full sm:w-auto bg-primary text-primary-foreground font-medium px-8 py-3 rounded-lg hover:bg-primary/90 transition-colors"
+            >
+              {welcome.mode === "login" ? "ब्रज यात्रा शुरू करें →" : "ठीक है"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
