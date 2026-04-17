@@ -2,6 +2,17 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Menu, X, LogIn, LogOut, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -17,11 +28,13 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const { user, profile, signOut } = useAuth();
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
+    setLogoutDialogOpen(false);
   };
 
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "";
@@ -52,13 +65,26 @@ const Navbar = () => {
                 <User size={16} className="text-primary" />
                 {displayName}
               </span>
-              <button
-                onClick={handleSignOut}
-                className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground border border-border rounded-lg px-4 py-2 hover:text-primary hover:border-primary/30 transition-colors"
-              >
-                <LogOut size={16} />
-                लॉगआउट
-              </button>
+              <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <button className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground border border-border rounded-lg px-4 py-2 hover:text-primary hover:border-primary/30 transition-colors">
+                    <LogOut size={16} />
+                    लॉगआउट
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-card border-border">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-foreground">क्या आप लॉगआउट करना चाहते हैं?</AlertDialogTitle>
+                    <AlertDialogDescription className="text-muted-foreground">
+                      Are you sure you want to log out?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="bg-muted text-foreground border-border hover:bg-muted/80">No / नहीं</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSignOut} className="bg-primary text-primary-foreground hover:bg-primary/90">Yes / हाँ</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           ) : (
             <Link
@@ -91,12 +117,25 @@ const Navbar = () => {
           {user ? (
             <>
               <span className="block py-2 text-sm text-foreground">{displayName}</span>
-              <button
-                onClick={() => { handleSignOut(); setOpen(false); }}
-                className="block py-2 text-sm font-medium text-muted-foreground"
-              >
-                लॉगआउट
-              </button>
+              <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <button className="block py-2 text-sm font-medium text-muted-foreground text-left">
+                    लॉगआउट
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-card border-border">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-foreground">क्या आप लॉगआउट करना चाहते हैं?</AlertDialogTitle>
+                    <AlertDialogDescription className="text-muted-foreground">
+                      Are you sure you want to log out?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="bg-muted text-foreground border-border hover:bg-muted/80">No / नहीं</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => { handleSignOut(); setOpen(false); }} className="bg-primary text-primary-foreground hover:bg-primary/90">Yes / हाँ</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </>
           ) : (
             <Link
