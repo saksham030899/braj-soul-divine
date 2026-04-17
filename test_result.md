@@ -118,6 +118,12 @@ frontend:
       - working: true
         agent: "testing"
         comment: "Admin page correctly redirects unauthenticated users to homepage. Auth gating with useAuth() email check is working as expected. No crashes or errors when accessing /admin without credentials."
+      - working: "NA"
+        agent: "main"
+        comment: "User provided admin credentials and requested logged-in admin dashboard testing. Saved credentials to /app/memory/test_credentials.md and queued authenticated UI verification."
+      - working: true
+        agent: "testing"
+        comment: "AUTHENTICATED TESTING COMPLETE - All admin dashboard functionality working perfectly. Login successful with admin credentials. All 4 tabs tested: Overview (shows 1 user, 0 yatra, 0 newsletter), Users (displays 1 user: Saksham Mahendru), Yatra (empty table), Newsletter (empty table). No UI errors, no network errors, no Supabase RLS/permission errors. Direct Supabase client queries working correctly for profiles, yatra_submissions, and newsletter_subscribers tables. Edge function bypass successful."
   - task: "Restore app preview/frontend startup"
     implemented: true
     working: true
@@ -138,11 +144,12 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 2
+  test_sequence: 3
   run_ui: true
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Rewrite Admin page to bypass edge function"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -152,3 +159,7 @@ agent_communication:
     message: "Frontend preview was unavailable because supervisor expected a start script that was missing from frontend/package.json. Added the script, restarted frontend successfully, and rewrote Admin.tsx to bypass the edge function. Please verify preview loads and that Admin page behavior is correct."
   - agent: "testing"
     message: "Testing completed successfully. Initial issue: Vite was blocking preview URL requests due to missing allowedHosts configuration. Fixed by adding preview domains to vite.config.ts. Both tasks now working: (1) Frontend preview loads with all components rendering correctly, navigation works, no critical errors. (2) Admin page correctly redirects unauthenticated users to homepage. Minor: React Router future flag warnings in console (non-critical)."
+  - agent: "main"
+    message: "User requested logged-in admin dashboard testing and help with remaining Supabase RLS issues. Use credentials from /app/memory/test_credentials.md, log in via /login, then verify /admin data loads or capture any table permission/RLS errors precisely."
+  - agent: "testing"
+    message: "AUTHENTICATED ADMIN DASHBOARD TESTING COMPLETE ✅ - All functionality working perfectly. Successfully logged in with admin credentials (saksham.mahendra123@gmail.com). Tested all 4 tabs: Overview tab shows correct counts (1 user, 0 yatra, 0 newsletter), Users tab displays user data correctly, Yatra tab shows empty state, Newsletter tab shows empty state. NO ERRORS DETECTED: No UI error banners, no network errors, no Supabase RLS/permission errors, no console errors. Direct Supabase client queries to profiles, yatra_submissions, and newsletter_subscribers tables all working correctly. The edge function bypass is fully successful. No remaining issues - frontend logic and Supabase integration both working as expected."
