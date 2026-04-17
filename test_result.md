@@ -101,3 +101,54 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+user_problem_statement: "Rewrite Admin.tsx to bypass the admin-data edge function, and fix app preview visibility when the frontend is unavailable."
+backend: []
+frontend:
+  - task: "Rewrite Admin page to bypass edge function"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/Admin.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Removed callAdmin fetch usage, switched Admin.tsx to direct Supabase client queries, and gated access with useAuth() email check for saksham.mahendra123@gmail.com."
+      - working: true
+        agent: "testing"
+        comment: "Admin page correctly redirects unauthenticated users to homepage. Auth gating with useAuth() email check is working as expected. No crashes or errors when accessing /admin without credentials."
+  - task: "Restore app preview/frontend startup"
+    implemented: true
+    working: true
+    file: "frontend/package.json, frontend/vite.config.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added a missing frontend start script for supervisor (Vite on 0.0.0.0:3000) and restarted the frontend service after diagnosing preview failure."
+      - working: false
+        agent: "testing"
+        comment: "Initial test failed - Vite was blocking requests from preview URL with 'Blocked request' error. The preview URL was not in the allowedHosts configuration."
+      - working: true
+        agent: "testing"
+        comment: "Fixed by adding allowedHosts configuration to vite.config.ts including preview domains. Frontend preview now loads successfully with all components (Navbar, Hero, Footer) rendering correctly. Navigation works, no critical console errors."
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 2
+  run_ui: true
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Frontend preview was unavailable because supervisor expected a start script that was missing from frontend/package.json. Added the script, restarted frontend successfully, and rewrote Admin.tsx to bypass the edge function. Please verify preview loads and that Admin page behavior is correct."
+  - agent: "testing"
+    message: "Testing completed successfully. Initial issue: Vite was blocking preview URL requests due to missing allowedHosts configuration. Fixed by adding preview domains to vite.config.ts. Both tasks now working: (1) Frontend preview loads with all components rendering correctly, navigation works, no critical errors. (2) Admin page correctly redirects unauthenticated users to homepage. Minor: React Router future flag warnings in console (non-critical)."

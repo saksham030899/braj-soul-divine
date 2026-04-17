@@ -8,6 +8,12 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    allowedHosts: [
+      "code-explorer-197.preview.emergentagent.com",
+      "code-explorer-197.cluster-5.preview.emergentcf.cloud",
+      ".preview.emergentagent.com",
+      ".preview.emergentcf.cloud"
+    ],
     hmr: {
       overlay: false,
     },
