@@ -124,6 +124,20 @@ frontend:
       - working: true
         agent: "testing"
         comment: "AUTHENTICATED TESTING COMPLETE - All admin dashboard functionality working perfectly. Login successful with admin credentials. All 4 tabs tested: Overview (shows 1 user, 0 yatra, 0 newsletter), Users (displays 1 user: Saksham Mahendru), Yatra (empty table), Newsletter (empty table). No UI errors, no network errors, no Supabase RLS/permission errors. Direct Supabase client queries working correctly for profiles, yatra_submissions, and newsletter_subscribers tables. Edge function bypass successful."
+  - task: "Polish Admin dashboard UI"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/Admin.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Refreshed the entire /admin UI with a cleaner Braj-themed visual design while preserving the same logic. Added richer hero/header, improved tab navigation with counts, polished overview cards, better multilingual empty/loading/error states, filtered exports, and load-more controls for data tables."
+      - working: true
+        agent: "testing"
+        comment: "SMOKE TEST COMPLETE ✅ - All redesigned admin UI elements working perfectly. Verified: (1) Redesigned admin header/hero with badges, admin info cards, and refresh button renders correctly. (2) All 4 tabs (Overview, Users, Yatra, Newsletter) render with icons, counts, and bilingual labels - tab switching works smoothly. (3) Overview cards display correctly with gradient backgrounds and live counts (1 user, 0 yatra, 0 newsletter). (4) Admin pillars and Dashboard rhythm sections render properly. (5) Users panel shows 1 user (Saksham Mahendru) with clean table layout, search input with Hindi placeholder, and Export CSV button. (6) Yatra panel displays empty state correctly with proper messaging. (7) Newsletter panel displays empty state correctly. (8) Search functionality tested and working. (9) All multilingual labels (Hindi/English) display correctly. (10) No layout breakage - Navbar and Footer visible. (11) No critical console errors detected. The visual refresh is complete and functional while preserving the same data flow logic with direct Supabase queries."
   - task: "Restore app preview/frontend startup"
     implemented: true
     working: true
@@ -144,12 +158,11 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 3
+  test_sequence: 4
   run_ui: true
 
 test_plan:
-  current_focus:
-    - "Rewrite Admin page to bypass edge function"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -163,3 +176,8 @@ agent_communication:
     message: "User requested logged-in admin dashboard testing and help with remaining Supabase RLS issues. Use credentials from /app/memory/test_credentials.md, log in via /login, then verify /admin data loads or capture any table permission/RLS errors precisely."
   - agent: "testing"
     message: "AUTHENTICATED ADMIN DASHBOARD TESTING COMPLETE ✅ - All functionality working perfectly. Successfully logged in with admin credentials (saksham.mahendra123@gmail.com). Tested all 4 tabs: Overview tab shows correct counts (1 user, 0 yatra, 0 newsletter), Users tab displays user data correctly, Yatra tab shows empty state, Newsletter tab shows empty state. NO ERRORS DETECTED: No UI error banners, no network errors, no Supabase RLS/permission errors, no console errors. Direct Supabase client queries to profiles, yatra_submissions, and newsletter_subscribers tables all working correctly. The edge function bypass is fully successful. No remaining issues - frontend logic and Supabase integration both working as expected."
+  - agent: "main"
+    message: "Admin UI was refreshed in frontend/src/pages/Admin.tsx. Please run a quick smoke test only on /admin using the saved admin credentials: confirm the redesigned header, tab navigation, overview cards, users/yatra/newsletter panels, search/export controls, and empty/loading states render correctly without breaking the existing data flow."
+  - agent: "testing"
+    message: "ADMIN UI SMOKE TEST COMPLETE ✅ - The redesigned admin UI is fully functional and looks excellent. All visual improvements verified: redesigned Braj-themed header with badges and admin info cards, richer tab navigation with icons and counts, polished overview cards with gradients, upgraded table layouts, multilingual search inputs (Hindi/English), export CSV buttons, improved empty states for Yatra and Newsletter, and proper loading states. Tab switching works smoothly between all 4 tabs. Data flow remains unchanged - direct Supabase queries working correctly. No layout breakage, no console errors. The visual refresh is complete and production-ready."
+
