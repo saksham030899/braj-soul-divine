@@ -6,13 +6,14 @@ import { componentTagger } from "lovable-tagger";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
-    port: 8080,
+    host: "0.0.0.0",
+    port: 3000,
     allowedHosts: [
-      "code-explorer-197.preview.emergentagent.com",
-      "code-explorer-197.cluster-5.preview.emergentcf.cloud",
       ".preview.emergentagent.com",
-      ".preview.emergentcf.cloud"
+      ".preview.emergentcf.cloud",
+      ".emergent.host",
+      "localhost",
+      "127.0.0.1",
     ],
     hmr: {
       overlay: false,
