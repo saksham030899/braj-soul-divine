@@ -102,7 +102,21 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 user_problem_statement: "Rewrite Admin.tsx to bypass the admin-data edge function, and fix app preview visibility when the frontend is unavailable."
-backend: []
+backend:
+  - task: "Optimize backend status query for deployment readiness"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Optimized the /api/status list query to reduce deployment/performance concerns by excluding Mongo _id and keeping the response aligned to the Pydantic model."
+      - working: true
+        agent: "testing"
+        comment: "BACKEND /api/status OPTIMIZATION VERIFIED ✅ - All tests passed successfully. Backend is healthy and reachable. POST /api/status creates status checks correctly with proper UUID, client_name, and timestamp fields. GET /api/status retrieves status checks correctly. CRITICAL: MongoDB _id exclusion is working perfectly - no _id fields found in any API responses, confirming the optimization from find().to_list(1000) to find({}, {'_id': 0}).to_list(1000) is effective. No regressions introduced by the backend change. Response structure matches Pydantic model exactly."
 frontend:
   - task: "Rewrite Admin page to bypass edge function"
     implemented: true
@@ -180,4 +194,6 @@ agent_communication:
     message: "Admin UI was refreshed in frontend/src/pages/Admin.tsx. Please run a quick smoke test only on /admin using the saved admin credentials: confirm the redesigned header, tab navigation, overview cards, users/yatra/newsletter panels, search/export controls, and empty/loading states render correctly without breaking the existing data flow."
   - agent: "testing"
     message: "ADMIN UI SMOKE TEST COMPLETE ✅ - The redesigned admin UI is fully functional and looks excellent. All visual improvements verified: redesigned Braj-themed header with badges and admin info cards, richer tab navigation with icons and counts, polished overview cards with gradients, upgraded table layouts, multilingual search inputs (Hindi/English), export CSV buttons, improved empty states for Yatra and Newsletter, and proper loading states. Tab switching works smoothly between all 4 tabs. Data flow remains unchanged - direct Supabase queries working correctly. No layout breakage, no console errors. The visual refresh is complete and production-ready."
+  - agent: "testing"
+    message: "BACKEND /api/status OPTIMIZATION TESTING COMPLETE ✅ - Focused testing of the recently updated /api/status flow confirmed all functionality working perfectly. Backend is healthy and reachable via production URL. POST /api/status creates status checks with proper UUID, client_name, and timestamp. GET /api/status retrieves data correctly. CRITICAL SUCCESS: MongoDB _id exclusion optimization is working - the change from find().to_list(1000) to find({}, {'_id': 0}).to_list(1000) successfully prevents _id fields from appearing in API responses, addressing deployment/performance concerns while maintaining Pydantic model alignment. No regressions detected."
 
