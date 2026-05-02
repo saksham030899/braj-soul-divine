@@ -24,13 +24,13 @@ const pillars = [
 ];
 
 const Pillars = () => (
-  <section className="py-24 px-4">
+<section className="py-[60px] px-4">
     <div className="max-w-6xl mx-auto">
       <motion.h2
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="font-display text-3xl sm:text-4xl text-center mb-16 text-foreground"
+        className="font-display text-3xl sm:text-4xl text-center mb-8 text-foreground"
       >
         What is <span className="text-primary">BrajSoul</span>?
       </motion.h2>
