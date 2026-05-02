@@ -54,13 +54,13 @@ const BrajMap = () => {
   const [active, setActive] = useState<number | null>(null);
 
   return (
-    <section className="py-24 px-4">
+    <section className="py-[60px] px-4">
       <div className="max-w-4xl mx-auto">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="font-display text-3xl sm:text-4xl text-center mb-16 text-foreground"
+          className="font-display text-3xl sm:text-4xl text-center mb-10 text-foreground"
         >
           <span className="text-primary">Braj Bhumi</span> Map
         </motion.h2>

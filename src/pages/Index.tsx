@@ -7,16 +7,23 @@ import StorySlider from "@/components/StorySlider";
 import CommunityCounter from "@/components/CommunityCounter";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
+import SectionDivider from "@/components/SectionDivider";
 
 const Index = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
     <Hero />
+    <SectionDivider />
     <Pillars />
+    <SectionDivider />
     <VideoFeed />
+    <SectionDivider />
     <BrajMap />
+    <SectionDivider />
     <StorySlider />
+    <SectionDivider />
     <CommunityCounter />
+    <SectionDivider />
     <Newsletter />
     <Footer />
   </div>

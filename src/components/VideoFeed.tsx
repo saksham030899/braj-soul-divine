@@ -26,13 +26,13 @@ const articles = [
 ];
 
 const VideoFeed = () => (
-  <section className="py-24 px-4 bg-card/50">
+  <section className="py-[60px] px-4 bg-card/50">
     <div className="max-w-6xl mx-auto">
       <motion.h2
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="font-display text-3xl sm:text-4xl text-center mb-16 text-foreground"
+        className="font-display text-3xl sm:text-4xl text-center mb-10 text-foreground"
       >
         Latest from <span className="text-primary">BrajSoul</span>
       </motion.h2>

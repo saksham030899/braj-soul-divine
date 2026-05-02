@@ -83,7 +83,7 @@ const LotusDivider = () => (
 );
 
 const CommunityCounter = () => (
-  <section className="relative py-24 px-4 overflow-hidden">
+  <section className="relative py-[60px] px-4 overflow-hidden">
     {/* Sacred motif lines (low opacity background) */}
     <div
       className="pointer-events-none absolute inset-0 opacity-[0.04]"
@@ -99,12 +99,12 @@ const CommunityCounter = () => (
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="mb-16"
+        className="mb-8"
       >
         <LotusDivider />
       </motion.div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 sm:gap-8 text-center">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 text-center">
         {stats.map((s, i) => (
           <motion.div
             key={s.english}
@@ -142,7 +142,7 @@ const CommunityCounter = () => (
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="mt-16"
+        className="mt-8"
       >
         <LotusDivider />
       </motion.div>
