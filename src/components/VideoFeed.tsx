@@ -1,10 +1,28 @@
 import { motion } from "framer-motion";
-import { Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import brajLane from "@/assets/braj-lane.jpg";
+import brajTemple from "@/assets/braj-temple.jpg";
+import brajPilgrimage from "@/assets/braj-pilgrimage.jpg";
 
-const videos = [
-  { title: "वृंदावन की गलियाँ — A Walk Through Vrindavan", thumb: "🏛️" },
-  { title: "बांके बिहारी का रहस्य — Secrets of Banke Bihari", thumb: "🪔" },
-  { title: "84 कोस परिक्रमा — The Sacred Walk", thumb: "🚶" },
+const articles = [
+  {
+    title: "वृंदावन की गलियाँ — A Walk Through Vrindavan",
+    desc: "Wander the golden lanes where every stone whispers Krishna's name.",
+    image: brajLane,
+    alt: "Narrow Vrindavan temple lane bathed in golden light",
+  },
+  {
+    title: "बांके बिहारी का रहस्य — Secrets of Banke Bihari",
+    desc: "Lit lamps, drifting incense, and the hidden mysteries within the sanctum.",
+    image: brajTemple,
+    alt: "Devotional temple interior with lit oil lamps and incense smoke",
+  },
+  {
+    title: "84 कोस परिक्रमा — The Sacred Walk",
+    desc: "An aerial journey across the timeless pilgrimage path of Braj.",
+    image: brajPilgrimage,
+    alt: "Aerial view of a sacred pilgrimage path through Braj countryside",
+  },
 ];
 
 const VideoFeed = () => (
@@ -18,30 +36,50 @@ const VideoFeed = () => (
       >
         Latest from <span className="text-primary">BrajSoul</span>
       </motion.h2>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {videos.map((v, i) => (
-          <motion.div
+        {articles.map((a, i) => (
+          <motion.article
             key={i}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
-            className="bg-card border border-border rounded-lg overflow-hidden group cursor-pointer"
+            whileHover={{ y: -6 }}
+            className="group relative bg-card border border-border rounded-xl overflow-hidden cursor-pointer flex flex-col h-[420px] shadow-md hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/40 transition-all duration-300"
           >
-            <div className="relative aspect-video bg-muted flex items-center justify-center">
-              <span className="text-5xl">{v.thumb}</span>
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-background/40">
-                <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-                  <Play className="text-primary-foreground ml-1" size={24} />
-                </div>
+            {/* Image area — 60% top */}
+            <div className="relative h-[60%] overflow-hidden">
+              <img
+                src={a.image}
+                alt={a.alt}
+                loading="lazy"
+                width={1024}
+                height={768}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              {/* Dark gradient overlay for readability */}
+              <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/30 to-background/90" />
+            </div>
+
+            {/* Text area — 40% bottom */}
+            <div className="relative h-[40%] p-5 flex flex-col justify-between">
+              <div>
+                <h3 className="font-display text-lg text-foreground leading-snug mb-2 group-hover:text-primary transition-colors">
+                  {a.title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+                  {a.desc}
+                </p>
               </div>
+              <span className="inline-flex items-center gap-1.5 text-primary font-medium text-sm opacity-60 group-hover:opacity-100 group-hover:gap-3 transition-all duration-300">
+                पढ़ें <ArrowRight size={16} />
+              </span>
             </div>
-            <div className="p-4">
-              <h3 className="font-display text-sm text-foreground">{v.title}</h3>
-            </div>
-          </motion.div>
+          </motion.article>
         ))}
       </div>
+
       <div className="text-center mt-10">
         <a
           href="https://youtube.com"
