@@ -20,7 +20,6 @@ const stats: Stat[] = [
   {
     value: 200,
     suffix: "+",
-    prefix: "वर्षों का",
     hindi: "ब्रज इतिहास",
     english: "Braj History Documented",
     animate: true,
@@ -104,7 +103,7 @@ const CommunityCounter = () => (
         <LotusDivider />
       </motion.div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 text-center">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 text-center my-10">
         {stats.map((s, i) => (
           <motion.div
             key={s.english}
@@ -113,9 +112,9 @@ const CommunityCounter = () => (
             viewport={{ once: true }}
             transition={{ delay: i * 0.15, duration: 0.6 }}
             whileHover={{ y: -4 }}
-            className="group transition-all"
+            className="group flex flex-col items-center justify-center transition-all"
           >
-            <div className="font-display text-5xl sm:text-6xl font-bold text-primary leading-none drop-shadow-[0_0_24px_hsl(var(--primary)/0.25)] group-hover:drop-shadow-[0_0_32px_hsl(var(--primary)/0.45)] transition-all">
+            <div className="font-display text-6xl sm:text-7xl font-bold text-primary leading-[1.1] pb-1 drop-shadow-[0_0_24px_hsl(var(--primary)/0.25)] group-hover:drop-shadow-[0_0_32px_hsl(var(--primary)/0.45)] transition-all">
               {s.animate && typeof s.value === "number" ? (
                 <AnimatedNumber target={s.value} suffix={s.suffix} />
               ) : (
@@ -126,11 +125,7 @@ const CommunityCounter = () => (
               )}
             </div>
 
-            {s.prefix && (
-              <p className="mt-3 font-display text-base text-foreground/80">{s.prefix}</p>
-            )}
-
-            <p className="mt-2 font-display text-lg text-foreground">{s.hindi}</p>
+            <p className="mt-3 font-display text-lg text-foreground">{s.hindi}</p>
             <p className="mt-1 text-sm text-muted-foreground font-body tracking-wide">
               {s.english}
             </p>
