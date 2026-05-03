@@ -8,47 +8,53 @@ const towns = [
     eng: "Mathura",
     path: "/mathura",
     x: 50, y: 50,
-    famous: "Birthplace of Lord Krishna",
-    bestTime: "Oct–Mar",
-    temple: "Shri Krishna Janmabhoomi",
+    desc: "Birthplace of Lord Krishna",
   },
   {
     name: "वृंदावन",
     eng: "Vrindavan",
     path: "/vrindavan",
     x: 55, y: 28,
-    famous: "Where Krishna played as a child",
-    bestTime: "Oct–Mar",
-    temple: "Banke Bihari Mandir",
+    desc: "Where Krishna played as a child",
   },
   {
     name: "बरसाना",
     eng: "Barsana",
     path: "/barsana",
     x: 30, y: 22,
-    famous: "Home of Radha Rani",
-    bestTime: "Holi (Mar)",
-    temple: "Radha Rani Temple",
+    desc: "Home of Radha Rani",
   },
   {
     name: "गोकुल",
     eng: "Gokul",
     path: "/gokul",
     x: 48, y: 72,
-    famous: "Where Krishna grew up",
-    bestTime: "Nov–Feb",
-    temple: "Raman Reti",
+    desc: "Where Krishna grew up",
   },
   {
     name: "नंदगाँव",
     eng: "Nandgaon",
     path: "/nandgaon",
     x: 25, y: 45,
-    famous: "Village of Nanda Baba",
-    bestTime: "Holi (Mar)",
-    temple: "Nand Bhawan",
+    desc: "Village of Nanda Baba",
   },
 ];
+
+// Curved sacred-path connecting all 5 towns
+const routePath = (() => {
+  // Order: Barsana → Nandgaon → Vrindavan → Mathura → Gokul
+  const order = ["बरसाना", "नंदगाँव", "वृंदावन", "मथुरा", "गोकुल"];
+  const pts = order.map((n) => towns.find((t) => t.name === n)!);
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const cur = pts[i];
+    const cx = (prev.x + cur.x) / 2 + (i % 2 === 0 ? 8 : -8);
+    const cy = (prev.y + cur.y) / 2 + (i % 2 === 0 ? -6 : 6);
+    d += ` Q ${cx} ${cy} ${cur.x} ${cur.y}`;
+  }
+  return d;
+})();
 
 const BrajMap = () => {
   const [active, setActive] = useState<number | null>(null);
@@ -64,11 +70,49 @@ const BrajMap = () => {
         >
           <span className="text-primary">Braj Bhumi</span> Map
         </motion.h2>
-        <div className="relative bg-gradient-to-br from-secondary/10 via-background to-secondary/5 rounded-2xl border border-border aspect-[4/3] sm:aspect-[16/9]">
-          {/* Radial glow */}
-          <div className="absolute inset-0 rounded-2xl" style={{
-            background: "radial-gradient(circle at 50% 50%, hsl(197 68% 38% / 0.15) 0%, transparent 60%)"
-          }} />
+
+        <div
+          className="relative rounded-2xl border border-border aspect-[4/3] sm:aspect-[16/9] overflow-hidden"
+          style={{
+            backgroundColor: "hsl(28 35% 8%)",
+            backgroundImage: `
+              radial-gradient(circle at 50% 50%, hsl(28 90% 53% / 0.08) 0%, transparent 60%),
+              radial-gradient(circle at 20% 80%, hsl(40 60% 30% / 0.12) 0%, transparent 40%),
+              radial-gradient(circle at 80% 20%, hsl(197 68% 38% / 0.10) 0%, transparent 40%),
+              repeating-linear-gradient(45deg, hsl(40 30% 20% / 0.04) 0px, hsl(40 30% 20% / 0.04) 1px, transparent 1px, transparent 6px),
+              repeating-linear-gradient(-45deg, hsl(40 30% 20% / 0.04) 0px, hsl(40 30% 20% / 0.04) 1px, transparent 1px, transparent 6px)
+            `,
+          }}
+        >
+          {/* Sacred curved route */}
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <path
+              d={routePath}
+              fill="none"
+              stroke="hsl(28 90% 53%)"
+              strokeWidth="0.4"
+              strokeOpacity="0.45"
+              strokeDasharray="1.2 1.2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+
+          {/* Compass rose */}
+          <div className="absolute top-3 right-3 w-12 h-12 opacity-60 pointer-events-none">
+            <svg viewBox="0 0 40 40" className="w-full h-full">
+              <circle cx="20" cy="20" r="18" fill="none" stroke="hsl(28 90% 53%)" strokeWidth="0.6" opacity="0.5" />
+              <circle cx="20" cy="20" r="12" fill="none" stroke="hsl(28 90% 53%)" strokeWidth="0.4" opacity="0.3" />
+              <polygon points="20,4 22,20 20,18 18,20" fill="hsl(28 90% 53%)" opacity="0.9" />
+              <polygon points="20,36 22,20 20,22 18,20" fill="hsl(28 90% 53%)" opacity="0.4" />
+              <polygon points="4,20 20,18 18,20 20,22" fill="hsl(28 90% 53%)" opacity="0.4" />
+              <polygon points="36,20 20,22 22,20 20,18" fill="hsl(28 90% 53%)" opacity="0.4" />
+              <text x="20" y="3" textAnchor="middle" fill="hsl(28 90% 53%)" fontSize="3.5" fontWeight="bold">N</text>
+            </svg>
+          </div>
 
           {towns.map((t, i) => (
             <Link
@@ -79,10 +123,11 @@ const BrajMap = () => {
               onMouseEnter={() => setActive(i)}
               onMouseLeave={() => setActive(null)}
             >
-              {/* Glowing dot */}
-              <div className="relative">
-                <div className="w-4 h-4 rounded-full bg-primary animate-pulse" />
-                <div className="absolute inset-0 w-4 h-4 rounded-full bg-primary/30 scale-[2.5]" />
+              {/* Pulsing glow marker */}
+              <div className="relative flex items-center justify-center">
+                <span className="absolute w-10 h-10 rounded-full bg-primary/20 animate-ping" />
+                <span className="absolute w-6 h-6 rounded-full bg-primary/30 animate-pulse" />
+                <span className="relative w-3 h-3 rounded-full bg-primary shadow-[0_0_12px_hsl(28_90%_53%)]" />
               </div>
               <div className="mt-1 text-center whitespace-nowrap">
                 <span className="font-display text-sm text-foreground block">{t.name}</span>
@@ -94,14 +139,12 @@ const BrajMap = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="absolute left-1/2 -translate-x-1/2 bottom-full mb-4 bg-card border border-primary/30 rounded-lg p-4 w-56 shadow-lg z-20"
+                  className="absolute left-1/2 -translate-x-1/2 bottom-full mb-4 bg-card border border-primary/40 rounded-lg p-3 w-52 shadow-xl z-20"
                 >
-                  <p className="text-xs text-muted-foreground mb-1">Famous for:</p>
-                  <p className="text-sm text-foreground mb-2">{t.famous}</p>
-                  <p className="text-xs text-muted-foreground mb-1">Best time:</p>
-                  <p className="text-sm text-primary mb-2">{t.bestTime}</p>
-                  <p className="text-xs text-muted-foreground mb-1">Must see:</p>
-                  <p className="text-sm text-foreground">{t.temple}</p>
+                  <p className="font-display text-base text-primary leading-tight">{t.name}</p>
+                  <p className="text-xs text-muted-foreground mb-2">{t.eng}</p>
+                  <p className="text-xs text-foreground mb-2 leading-relaxed">{t.desc}</p>
+                  <p className="text-xs text-primary font-medium">और जानें →</p>
                 </motion.div>
               )}
             </Link>

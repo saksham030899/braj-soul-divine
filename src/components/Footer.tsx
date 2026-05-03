@@ -1,27 +1,72 @@
 import { Link } from "react-router-dom";
-import { Youtube, Instagram, MessageCircle } from "lucide-react";
+import { Youtube, Instagram } from "lucide-react";
+
+const dhams = [
+  { name: "Mathura", path: "/mathura" },
+  { name: "Vrindavan", path: "/vrindavan" },
+  { name: "Barsana", path: "/barsana" },
+  { name: "Gokul", path: "/gokul" },
+  { name: "Nandgaon", path: "/nandgaon" },
+];
+
+const info = [
+  { name: "Home", path: "/" },
+  { name: "Yatra Planner", path: "/yatra-planner" },
+  { name: "About", path: "/about" },
+  { name: "Contact", path: "/contact" },
+];
 
 const Footer = () => (
-  <footer className="bg-card border-t border-border">
+  <footer className="bg-card border-t-2 border-primary/40">
     <div className="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+        {/* LEFT */}
         <div>
           <span className="font-display text-2xl text-primary font-bold">BrajSoul</span>
-          <p className="mt-2 text-sm text-muted-foreground">India's first digital home for Braj Bhumi</p>
+          <p className="mt-2 text-sm text-muted-foreground font-display">
+            ब्रज भूमि का डिजिटल घर 🙏
+          </p>
+          <div className="flex gap-4 mt-4">
+            <a href="#" aria-label="YouTube" className="text-muted-foreground hover:text-primary transition-colors">
+              <Youtube size={20} />
+            </a>
+            <a href="#" aria-label="Instagram" className="text-muted-foreground hover:text-primary transition-colors">
+              <Instagram size={20} />
+            </a>
+          </div>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4 md:justify-center">
-          <Link to="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">Home</Link>
-          <Link to="/vrindavan" className="text-sm text-muted-foreground hover:text-primary transition-colors">Vrindavan</Link>
-          <Link to="/yatra-planner" className="text-sm text-muted-foreground hover:text-primary transition-colors">Yatra Planner</Link>
+
+        {/* CENTER */}
+        <div>
+          <h3 className="font-display text-lg text-primary mb-3">पवित्र धाम</h3>
+          <ul className="space-y-2">
+            {dhams.map((d) => (
+              <li key={d.name}>
+                <Link to={d.path} className="text-sm text-foreground hover:text-primary transition-colors">
+                  {d.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="flex gap-4 md:justify-end">
-          <a href="#" className="text-muted-foreground hover:text-primary transition-colors"><Youtube size={20} /></a>
-          <a href="#" className="text-muted-foreground hover:text-primary transition-colors"><Instagram size={20} /></a>
-          <a href="#" className="text-muted-foreground hover:text-primary transition-colors"><MessageCircle size={20} /></a>
+
+        {/* RIGHT */}
+        <div>
+          <h3 className="font-display text-lg text-primary mb-3">जानकारी</h3>
+          <ul className="space-y-2">
+            {info.map((i) => (
+              <li key={i.name}>
+                <Link to={i.path} className="text-sm text-foreground hover:text-primary transition-colors">
+                  {i.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-      <div className="mt-8 pt-8 border-t border-border text-center text-xs text-muted-foreground">
-        © 2026 BrajSoul | brajsoul.com | Made with 🙏 in Braj Bhumi
+
+      <div className="mt-10 pt-6 border-t border-border text-center text-xs text-muted-foreground">
+        © 2026 BrajSoul | brajsoul.com | Made with 🙏 in Braj Bhumi 🇮🇳
       </div>
     </div>
   </footer>
