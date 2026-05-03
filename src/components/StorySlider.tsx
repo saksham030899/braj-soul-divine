@@ -40,23 +40,25 @@ const StorySlider = () => {
           Hidden <span className="text-primary">Stories</span>
         </motion.h2>
 
-        <div className="relative">
+        <div className="relative sm:px-14">
           <button
             onClick={() => scroll(-1)}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:border-primary transition-colors hidden sm:flex"
+            aria-label="Previous"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-card border border-border items-center justify-center text-foreground hover:border-primary transition-colors hidden sm:flex"
           >
             <ChevronLeft size={20} />
           </button>
           <button
             onClick={() => scroll(1)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:border-primary transition-colors hidden sm:flex"
+            aria-label="Next"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-card border border-border items-center justify-center text-foreground hover:border-primary transition-colors hidden sm:flex"
           >
             <ChevronRight size={20} />
           </button>
 
           <div
             ref={scrollRef}
-            className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4"
+            className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 px-1"
             style={{ scrollbarWidth: "none" }}
           >
             {stories.map((s, i) => (
@@ -66,7 +68,7 @@ const StorySlider = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="min-w-[300px] sm:min-w-[340px] snap-start bg-background border border-border rounded-lg p-6 flex flex-col"
+                className="snap-start bg-background border border-border rounded-lg p-6 flex flex-col shrink-0 w-[280px] sm:w-[calc((100%-3rem)/3)]"
               >
                 <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full self-start mb-4">
                   क्या आप जानते हैं?
