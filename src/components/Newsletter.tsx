@@ -31,7 +31,7 @@ const Newsletter = () => {
   };
 
   return (
-    <section className="py-[60px] px-4 bg-card/50">
+    <section className="py-9 px-4 bg-card/50">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
