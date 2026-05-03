@@ -31,18 +31,18 @@ const Newsletter = () => {
   };
 
   return (
-    <section className="py-[60px] px-4 bg-card/50">
+    <section className="py-9 px-4 bg-card/50">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         className="max-w-2xl mx-auto text-center"
       >
-        <h2 className="font-display text-2xl sm:text-3xl text-foreground mb-4">
+        <h2 className="font-display text-2xl sm:text-3xl text-foreground mb-3">
           हर सोमवार — ब्रज का एक नया रहस्य आपके inbox में
         </h2>
-        <p className="text-muted-foreground mb-8">
-          Join 2.4 lakh devotees. No spam, only Braj.
+        <p className="text-muted-foreground mb-5">
+          हर सप्ताह ब्रज की नई कथा, यात्रा संकेत और सांस्कृतिक अपडेट।
         </p>
         {submitted ? (
           <p className="text-primary font-medium">🙏 Thank you! You're now part of the Braj family.</p>
