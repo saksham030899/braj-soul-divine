@@ -25,7 +25,7 @@ const towns = [
     path: "/barsana",
     x: 30, y: 22,
     desc: "Home of Radha Rani",
-    tooltipClass: "top-full mt-3 left-0",
+    tooltipClass: "top-full mt-3 right-0",
   },
   {
     name: "गोकुल",
@@ -144,9 +144,7 @@ const BrajMap = () => {
                   initial={{ opacity: 0, scale: 0.92, y: 4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
-                  className={`absolute bottom-full mb-2 bg-card/95 backdrop-blur-sm border border-primary/20 rounded-md px-2.5 py-1.5 w-[190px] shadow-lg z-20 ${
-                    t.x > 60 ? "right-1/2 mr-1" : "left-1/2 ml-1"
-                  }`}
+                  className={`absolute bg-card/95 backdrop-blur-sm border border-primary/20 rounded-md px-2.5 py-1.5 w-[190px] shadow-lg z-20 ${t.tooltipClass}`}
                 >
                   <p className="text-[11px] leading-tight">
                     <span className="font-display text-primary">{t.name}</span>
