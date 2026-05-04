@@ -134,17 +134,22 @@ const BrajMap = () => {
                 <span className="text-[10px] text-muted-foreground">{t.eng}</span>
               </div>
 
-              {/* Tooltip */}
+              {/* Tooltip — compact, marker-anchored */}
               {active === i && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="absolute left-1/2 -translate-x-1/2 bottom-full mb-4 bg-card border border-primary/40 rounded-lg p-3 w-52 shadow-xl z-20"
+                  initial={{ opacity: 0, scale: 0.92, y: 4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className={`absolute bottom-full mb-2 bg-card/95 backdrop-blur-sm border border-primary/20 rounded-md px-2.5 py-1.5 w-[190px] shadow-lg z-20 ${
+                    t.x > 60 ? "right-1/2 mr-1" : "left-1/2 ml-1"
+                  }`}
                 >
-                  <p className="font-display text-base text-primary leading-tight">{t.name}</p>
-                  <p className="text-xs text-muted-foreground mb-2">{t.eng}</p>
-                  <p className="text-xs text-foreground mb-2 leading-relaxed">{t.desc}</p>
-                  <p className="text-xs text-primary font-medium">और जानें →</p>
+                  <p className="text-[11px] leading-tight">
+                    <span className="font-display text-primary">{t.name}</span>
+                    <span className="text-muted-foreground"> · {t.eng}</span>
+                  </p>
+                  <p className="text-[10px] text-foreground/80 leading-snug mt-0.5">{t.desc}</p>
+                  <p className="text-[10px] text-primary font-medium mt-1">और जानें →</p>
                 </motion.div>
               )}
             </Link>
