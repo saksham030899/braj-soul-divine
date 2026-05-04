@@ -25,7 +25,7 @@ const towns = [
     path: "/barsana",
     x: 30, y: 22,
     desc: "Home of Radha Rani",
-    tooltipClass: "top-full mt-3 right-0",
+    tooltipClass: "top-full mt-3 left-0",
   },
   {
     name: "गोकुल",
