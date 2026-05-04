@@ -44,6 +44,7 @@ const towns = [
     tooltipClass: "left-full ml-3 top-1/2 -translate-y-1/2",
   },
 ];
+
 // Curved sacred-path connecting all 5 towns
 const routePath = (() => {
   // Order: Barsana → Nandgaon → Vrindavan → Mathura → Gokul
