@@ -9,7 +9,7 @@ const towns = [
     path: "/mathura",
     x: 50, y: 50,
     desc: "Birthplace of Lord Krishna",
-    tooltipClass: "left-full ml-3 top-1/2 -translate-y-1/2",
+    tooltipClass: "top-full mt-3 left-1/2 -translate-x-1/2",
   },
   {
     name: "वृंदावन",
