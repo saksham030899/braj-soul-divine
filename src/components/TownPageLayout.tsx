@@ -31,8 +31,11 @@ const fadeIn = {
   viewport: { once: true },
 };
 
-const iconFor = (mode: string) => {
+const iconFor = (from: string, mode: string) => {
+  const f = from.toLowerCase();
   const m = mode.toLowerCase();
+  if (f.includes("delhi") || f.includes("jaipur") || f.includes("lucknow")) return Train;
+  if (f.includes("agra")) return Bus;
   if (m.includes("train")) return Train;
   if (m.includes("bus")) return Bus;
   return Car;
@@ -177,7 +180,7 @@ const TownPageLayout = ({
         </motion.h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {routes.map((r, i) => {
-            const Icon = r.icon ?? iconFor(r.mode);
+            const Icon = r.icon ?? iconFor(r.from, r.mode);
             return (
               <motion.div
                 key={r.from}
@@ -224,17 +227,15 @@ const TownPageLayout = ({
         <motion.p {...fadeIn} className="text-center text-muted-foreground mb-10">
           Explore Other Towns
         </motion.p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+        <div className="flex flex-row flex-wrap justify-center gap-3">
           {otherTowns.map((t) => (
             <Link
               key={t.path}
               to={t.path}
-              className="border border-primary/60 text-foreground hover:bg-primary hover:text-primary-foreground rounded-lg p-4 text-center transition-all"
+              className="border border-primary/40 hover:border-primary hover:bg-primary/10 rounded-lg px-5 py-3 text-center transition-all"
             >
-              <div className="font-display text-lg">{t.hindi}</div>
-              <div className="text-xs text-muted-foreground hover:text-primary-foreground mt-1">
-                {t.english}
-              </div>
+              <div className="font-display text-lg text-primary font-bold">{t.hindi}</div>
+              <div className="text-sm text-muted-foreground mt-0.5">{t.english}</div>
             </Link>
           ))}
         </div>
