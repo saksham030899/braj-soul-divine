@@ -50,26 +50,6 @@ const Barsana = () => (
       { from: "Lucknow", distance: "300 km", time: "~5 hrs", mode: "Train to Mathura then bus/taxi" },
     ]}
     otherTowns={otherTownsExcept("/barsana")}
-    extra={
-      <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto">
-          <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-12">
-            Famous Festival: <span className="text-primary">Lathmar Holi</span>
-          </motion.h2>
-          <motion.div {...fadeIn} className="bg-card border-2 border-primary/40 rounded-2xl p-8 sm:p-10">
-            <div className="flex items-center gap-3 mb-4">
-              <PartyPopper className="text-primary" size={28} />
-              <h3 className="font-display text-2xl text-foreground">The festival where women beat men with sticks</h3>
-            </div>
-            <div className="space-y-3 text-muted-foreground">
-              <p><span className="text-foreground font-medium">When:</span> 2 days before Holi (February / March)</p>
-              <p><span className="text-foreground font-medium">Why unique:</span> Women of Barsana chase men of Nandgaon with lathis (sticks) in a centuries-old tradition celebrating Radha-Krishna's playful love</p>
-              <p><span className="text-foreground font-medium">Tip:</span> Reach by 8 AM — extremely crowded. Book accommodation well in advance.</p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-    }
   />
 );
 
