@@ -228,7 +228,7 @@ const YatraPlanner = () => {
                   <div className="text-center">
                     <h2 className="font-display text-2xl text-foreground mb-2">Your Braj Yatra Itinerary</h2>
                     <p className="text-sm text-muted-foreground">
-                      From {city} · {duration} · {budgetLabel} Budget
+                      From {city} · {duration} · {budgetLabel}
                     </p>
                   </div>
 
