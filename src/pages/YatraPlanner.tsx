@@ -2,78 +2,146 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { ChevronRight, Download, MapPin, Utensils, Lightbulb } from "lucide-react";
+import { ChevronRight, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
-const cities = ["Delhi", "Lucknow", "Agra", "Mumbai", "Other"];
+const cities: { name: string; distance: string }[] = [
+  { name: "Delhi", distance: "160 km" },
+  { name: "Lucknow", distance: "260 km" },
+  { name: "Agra", distance: "58 km" },
+  { name: "Mumbai", distance: "1,100 km" },
+  { name: "Other", distance: "Custom route" },
+];
 const durations = ["1 Day", "2–3 Days", "4–5 Days", "1 Week+"];
-const interests = ["Temples", "Festivals", "Nature", "History", "All"];
 
-const itineraries: Record<string, { days: { title: string; places: string[]; food: string; tip: string }[] }> = {
+const interestOptions: { id: string; emoji: string; title: string; subtitle: string }[] = [
+  { id: "Temples", emoji: "🕌", title: "Temples", subtitle: "Darshan & Aarti" },
+  { id: "Festivals", emoji: "🎊", title: "Festivals", subtitle: "Utsav & Celebrations" },
+  { id: "Nature", emoji: "🌿", title: "Nature", subtitle: "Ghats & Gardens" },
+  { id: "History", emoji: "📜", title: "History", subtitle: "Leelas & Stories" },
+  { id: "Music", emoji: "🎵", title: "Music", subtitle: "Bhajans & Kirtan" },
+  { id: "All", emoji: "✨", title: "All of Braj", subtitle: "Complete Experience" },
+];
+
+const stepLabels = ["From", "Days", "Interest", "Budget", "Plan"];
+const stepSubtitles = [
+  "Your journey begins here",
+  "Every moment in Braj is sacred",
+  "Choose your path of devotion",
+  "Braj welcomes all pilgrims",
+];
+
+type DaySlot = { label: string; time: "morning" | "afternoon" | "evening"; text: string };
+type Day = { title: string; slots: DaySlot[] };
+
+const itineraries: Record<string, { days: Day[]; towns: string[] }> = {
   "1 Day": {
-    days: [{
-      title: "Day 1 — Vrindavan Express",
-      places: ["Banke Bihari Mandir", "Prem Mandir", "ISKCON Temple", "Yamuna Ghat Evening Aarti"],
-      food: "Brijwasi Mithai for breakfast, Govinda's at ISKCON for lunch",
-      tip: "Start early (6 AM). Wear comfortable shoes for temple walks.",
-    }],
+    towns: ["Vrindavan"],
+    days: [
+      {
+        title: "Day 1 — Vrindavan Express",
+        slots: [
+          { label: "Morning", time: "morning", text: "Banke Bihari Mandir darshan + Brijwasi Mithai breakfast" },
+          { label: "Afternoon", time: "afternoon", text: "Prem Mandir & ISKCON · lunch at Govinda's" },
+          { label: "Evening", time: "evening", text: "Yamuna Ghat aarti — start early (6 AM), wear comfortable shoes" },
+        ],
+      },
+    ],
   },
   "2–3 Days": {
+    towns: ["Vrindavan", "Mathura", "Gokul"],
     days: [
       {
         title: "Day 1 — Vrindavan",
-        places: ["Banke Bihari Mandir", "Radha Raman Temple", "Prem Mandir (night visit)"],
-        food: "Brijwasi Mithai, local chaat at Loi Bazaar",
-        tip: "Book a dharamshala near Banke Bihari for authentic experience.",
+        slots: [
+          { label: "Morning", time: "morning", text: "Banke Bihari Mandir + Radha Raman Temple" },
+          { label: "Afternoon", time: "afternoon", text: "Loi Bazaar chaat + local dharamshala check-in" },
+          { label: "Evening", time: "evening", text: "Prem Mandir light show — book a stay near Banke Bihari" },
+        ],
       },
       {
         title: "Day 2 — Mathura & Gokul",
-        places: ["Krishna Janmabhoomi", "Dwarkadhish Temple", "Vishram Ghat", "Gokul (evening)"],
-        food: "Peda from Mathura, dinner at Gokul dhaba",
-        tip: "Hire an auto for ₹500/day for Mathura-Gokul circuit.",
+        slots: [
+          { label: "Morning", time: "morning", text: "Krishna Janmabhoomi + Dwarkadhish Temple" },
+          { label: "Afternoon", time: "afternoon", text: "Vishram Ghat boat ride + famous Mathura peda" },
+          { label: "Evening", time: "evening", text: "Drive to Gokul — auto for ₹500/day works best" },
+        ],
       },
     ],
   },
   "4–5 Days": {
+    towns: ["Vrindavan", "Mathura", "Barsana", "Nandgaon", "Gokul", "Govardhan"],
     days: [
       {
         title: "Day 1 — Vrindavan Deep Dive",
-        places: ["Banke Bihari", "Radha Raman", "Seva Kunj", "Nidhivan"],
-        food: "Brijwasi Mithai, Govinda's at ISKCON",
-        tip: "Visit Nidhivan before sunset — it closes at dusk.",
+        slots: [
+          { label: "Morning", time: "morning", text: "Banke Bihari + Radha Raman" },
+          { label: "Afternoon", time: "afternoon", text: "Seva Kunj + Govinda's at ISKCON" },
+          { label: "Evening", time: "evening", text: "Nidhivan before dusk — it closes at sunset" },
+        ],
       },
       {
         title: "Day 2 — Mathura",
-        places: ["Krishna Janmabhoomi", "Dwarkadhish", "Vishram Ghat boat ride"],
-        food: "Famous Mathura peda, chaat at Holi Gate",
-        tip: "Morning aarti at Dwarkadhish is magical.",
+        slots: [
+          { label: "Morning", time: "morning", text: "Krishna Janmabhoomi aarti" },
+          { label: "Afternoon", time: "afternoon", text: "Dwarkadhish + Holi Gate chaat" },
+          { label: "Evening", time: "evening", text: "Vishram Ghat boat ride + Mathura peda" },
+        ],
       },
       {
         title: "Day 3 — Barsana & Nandgaon",
-        places: ["Radha Rani Temple", "Pili Pokhar", "Nand Bhawan"],
-        food: "Local thali at Barsana",
-        tip: "If visiting during Holi — arrive 2 days early!",
+        slots: [
+          { label: "Morning", time: "morning", text: "Radha Rani Temple climb" },
+          { label: "Afternoon", time: "afternoon", text: "Pili Pokhar + local thali" },
+          { label: "Evening", time: "evening", text: "Nand Bhawan in Nandgaon — arrive early during Holi" },
+        ],
       },
       {
         title: "Day 4 — Gokul & Govardhan",
-        places: ["Raman Reti", "Gokul Ghats", "Govardhan Parikrama"],
-        food: "Chhappan Bhog Thali at Govardhan",
-        tip: "Govardhan Parikrama is 21 km — start at dawn.",
+        slots: [
+          { label: "Morning", time: "morning", text: "Raman Reti + Gokul Ghats" },
+          { label: "Afternoon", time: "afternoon", text: "Chhappan Bhog Thali at Govardhan" },
+          { label: "Evening", time: "evening", text: "Begin Govardhan Parikrama at dawn next day (21 km)" },
+        ],
       },
     ],
   },
   "1 Week+": {
+    towns: ["Vrindavan", "Mathura", "Barsana", "Nandgaon", "Gokul", "Govardhan", "84 Kos"],
     days: [
-      { title: "Day 1–2 — Vrindavan", places: ["All major temples + hidden gems"], food: "Full Braj cuisine exploration", tip: "Stay at a traditional ashram." },
-      { title: "Day 3 — Mathura", places: ["Janmabhoomi + museums"], food: "Street food tour", tip: "Visit the Mathura Museum for Krishna artifacts." },
-      { title: "Day 4 — Barsana + Nandgaon", places: ["Radha Rani Temple, Nand Bhawan"], food: "Village meals", tip: "Hire a local guide for stories." },
-      { title: "Day 5 — Gokul + Govardhan", places: ["Raman Reti, Govardhan Hill"], food: "Temple prasad", tip: "Carry water for parikrama." },
-      { title: "Day 6–7 — 84 Kos Parikrama start", places: ["Begin the sacred circuit"], food: "Langars along the route", tip: "This needs physical preparation." },
+      { title: "Day 1–2 — Vrindavan", slots: [
+        { label: "Morning", time: "morning", text: "All major temples + hidden gems" },
+        { label: "Afternoon", time: "afternoon", text: "Traditional ashram stay" },
+        { label: "Evening", time: "evening", text: "Full Braj cuisine exploration" },
+      ]},
+      { title: "Day 3 — Mathura", slots: [
+        { label: "Morning", time: "morning", text: "Janmabhoomi darshan" },
+        { label: "Afternoon", time: "afternoon", text: "Mathura Museum — Krishna artifacts" },
+        { label: "Evening", time: "evening", text: "Street food tour" },
+      ]},
+      { title: "Day 4 — Barsana + Nandgaon", slots: [
+        { label: "Morning", time: "morning", text: "Radha Rani Temple" },
+        { label: "Afternoon", time: "afternoon", text: "Nand Bhawan + village meals" },
+        { label: "Evening", time: "evening", text: "Hire a local guide for stories" },
+      ]},
+      { title: "Day 5 — Gokul + Govardhan", slots: [
+        { label: "Morning", time: "morning", text: "Raman Reti" },
+        { label: "Afternoon", time: "afternoon", text: "Govardhan Hill darshan" },
+        { label: "Evening", time: "evening", text: "Temple prasad — carry water for parikrama" },
+      ]},
+      { title: "Day 6–7 — 84 Kos Parikrama", slots: [
+        { label: "Morning", time: "morning", text: "Begin the sacred circuit" },
+        { label: "Afternoon", time: "afternoon", text: "Langars along the route" },
+        { label: "Evening", time: "evening", text: "Needs physical preparation" },
+      ]},
     ],
   },
 };
+
+const slotBorder = (t: DaySlot["time"]) =>
+  t === "morning" ? "border-orange-400" : t === "afternoon" ? "border-yellow-600/60" : "border-orange-700";
 
 const YatraPlanner = () => {
   const [step, setStep] = useState(0);
@@ -89,11 +157,11 @@ const YatraPlanner = () => {
 
   const { user } = useAuth();
   const itinerary = itineraries[duration] || itineraries["2–3 Days"];
-  const budgetLabel = budget <= 5000 ? "Budget" : budget <= 15000 ? "Mid-range" : "Premium";
+  const budgetLabel = budget <= 5000 ? "🙏 Bhakti Yatra" : budget <= 12000 ? "✨ Comfort Yatra" : "🌟 Grand Yatra";
+  const budgetTier: 0 | 1 | 2 = budget <= 5000 ? 0 : budget <= 12000 ? 1 : 2;
 
   const next = async () => {
     if (step === 3) {
-      // Save to database if logged in
       if (user) {
         try {
           await supabase.from("yatra_submissions").insert({
@@ -105,7 +173,7 @@ const YatraPlanner = () => {
           });
           toast.success("आपकी यात्रा योजना सेव हो गई! 🙏");
         } catch {
-          // Non-blocking — still show itinerary
+          // non-blocking
         }
       }
     }
@@ -119,6 +187,22 @@ const YatraPlanner = () => {
     (step === 2 && selectedInterests.length > 0) ||
     step === 3;
 
+  const buildShareText = () => {
+    const towns = itinerary.towns.join(", ");
+    const daySummaries = itinerary.days
+      .map((d) => `${d.title}\n${d.slots.map((s) => `• ${s.label}: ${s.text}`).join("\n")}`)
+      .join("\n\n");
+    return `🙏 मेरी ब्रज यात्रा योजना — BrajSoul
+📍 From: ${city} | 📅 ${duration} | 🕌 ${towns}
+
+${daySummaries}
+
+Plan yours:
+brajsoul.com/yatra-planner
+
+Jai Shri Krishna 🦚`;
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -131,47 +215,65 @@ const YatraPlanner = () => {
           >
             Yatra <span className="text-primary">Planner</span>
           </motion.h1>
-          <p className="text-center text-muted-foreground mb-12">Plan your sacred journey to Braj Bhumi</p>
+          <p className="text-center text-muted-foreground mb-10">Plan your sacred journey to Braj Bhumi</p>
 
-          {/* Progress */}
-          <div className="flex items-center justify-center gap-2 mb-12">
-            {[0, 1, 2, 3, 4].map((s) => (
-              <div
-                key={s}
-                className={`h-2 rounded-full transition-all ${
-                  s === step ? "w-8 bg-primary" : s < step ? "w-4 bg-primary/50" : "w-4 bg-border"
-                }`}
-              />
-            ))}
+          {/* Step bar */}
+          <div className="flex items-center justify-center flex-wrap gap-x-6 gap-y-2 text-sm mb-10 no-print">
+            {stepLabels.map((label, i) => {
+              const isCurrent = i === step;
+              const isDone = i < step;
+              return (
+                <span
+                  key={label}
+                  className={
+                    isCurrent
+                      ? "text-primary font-semibold border-b-2 border-primary pb-1"
+                      : isDone
+                      ? "text-muted-foreground"
+                      : "text-muted-foreground/40"
+                  }
+                >
+                  {isDone ? "✓ " : ""}
+                  {label}
+                </span>
+              );
+            })}
           </div>
 
           <AnimatePresence mode="wait">
             {step === 0 && (
-              <StepWrapper key="s0" title="आप कहाँ से आ रहे हैं?">
+              <StepWrapper key="s0" title="आप कहाँ से आ रहे हैं?" subtitle={stepSubtitles[0]}>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {cities.map((c) => (
                     <button
-                      key={c}
-                      onClick={() => setCity(c)}
+                      key={c.name}
+                      onClick={() => setCity(c.name)}
                       className={`p-4 rounded-lg border text-sm font-medium transition-all ${
-                        city === c ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"
+                        city === c.name
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/50"
                       }`}
                     >
-                      {c}
+                      <div>{c.name}</div>
+                      <span className="bg-primary/10 text-primary text-xs rounded-full px-2 py-0.5 inline-block mt-1">
+                        {c.distance}
+                      </span>
                     </button>
                   ))}
                 </div>
               </StepWrapper>
             )}
             {step === 1 && (
-              <StepWrapper key="s1" title="कितने दिन हैं?">
+              <StepWrapper key="s1" title="कितने दिन हैं?" subtitle={stepSubtitles[1]}>
                 <div className="grid grid-cols-2 gap-3">
                   {durations.map((d) => (
                     <button
                       key={d}
                       onClick={() => setDuration(d)}
                       className={`p-4 rounded-lg border text-sm font-medium transition-all ${
-                        duration === d ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"
+                        duration === d
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/50"
                       }`}
                     >
                       {d}
@@ -181,24 +283,31 @@ const YatraPlanner = () => {
               </StepWrapper>
             )}
             {step === 2 && (
-              <StepWrapper key="s2" title="क्या देखना है?">
-                <div className="flex flex-wrap gap-3">
-                  {interests.map((i) => (
-                    <button
-                      key={i}
-                      onClick={() => toggleInterest(i)}
-                      className={`px-5 py-3 rounded-lg border text-sm font-medium transition-all ${
-                        selectedInterests.includes(i) ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50"
-                      }`}
-                    >
-                      {i}
-                    </button>
-                  ))}
+              <StepWrapper key="s2" title="क्या देखना है?" subtitle={stepSubtitles[2]}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {interestOptions.map((opt) => {
+                    const active = selectedInterests.includes(opt.id);
+                    return (
+                      <div
+                        key={opt.id}
+                        onClick={() => toggleInterest(opt.id)}
+                        className={`rounded-xl border p-4 text-center cursor-pointer transition ${
+                          active
+                            ? "border-primary bg-primary/10"
+                            : "border-border hover:border-primary/50"
+                        }`}
+                      >
+                        <div className="text-2xl mb-1">{opt.emoji}</div>
+                        <div className={`font-semibold ${active ? "text-primary" : "text-foreground"}`}>{opt.title}</div>
+                        <div className="text-xs text-muted-foreground">{opt.subtitle}</div>
+                      </div>
+                    );
+                  })}
                 </div>
               </StepWrapper>
             )}
             {step === 3 && (
-              <StepWrapper key="s3" title="Budget?">
+              <StepWrapper key="s3" title="Budget?" subtitle={stepSubtitles[3]}>
                 <div className="space-y-6">
                   <input
                     type="range"
@@ -211,8 +320,22 @@ const YatraPlanner = () => {
                   />
                   <div className="flex justify-between text-sm text-muted-foreground">
                     <span>₹2,000</span>
-                    <span className="text-primary font-semibold text-lg">₹{budget.toLocaleString("en-IN")} — {budgetLabel}</span>
+                    <span className="text-primary font-semibold text-lg">₹{budget.toLocaleString("en-IN")}</span>
                     <span>₹20,000+</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    {["🙏 Bhakti Yatra", "✨ Comfort Yatra", "🌟 Grand Yatra"].map((tier, i) => (
+                      <div
+                        key={tier}
+                        className={
+                          budgetTier === i
+                            ? "text-primary font-semibold text-sm"
+                            : "text-muted-foreground text-xs"
+                        }
+                      >
+                        {tier}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </StepWrapper>
@@ -223,42 +346,87 @@ const YatraPlanner = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
+                className="space-y-6"
               >
-                <div className="bg-card border border-primary/30 rounded-2xl p-6 sm:p-8 space-y-6">
-                  <div className="text-center">
-                    <h2 className="font-display text-2xl text-foreground mb-2">Your Braj Yatra Itinerary</h2>
-                    <p className="text-sm text-muted-foreground">
-                      From {city} · {duration} · {budgetLabel}
-                    </p>
+                {/* Yatra Passport */}
+                <div className="border border-primary/30 rounded-2xl bg-primary/5 p-6">
+                  <h2 className="font-display text-2xl text-foreground text-center mb-4">Yatra Passport</h2>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">📍 {city}</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">📅 {duration}</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">🕌 {itinerary.towns.length} towns</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">💰 {budgetLabel}</span>
                   </div>
+                  <p className="text-primary/60 italic text-sm text-center mt-4">
+                    राधे राधे 🙏 — May your Braj Yatra be blessed
+                  </p>
+                </div>
 
-                  {itinerary.days.map((day, i) => (
-                    <div key={i} className="border border-border rounded-lg p-5 space-y-3">
-                      <h3 className="font-display text-lg text-primary">{day.title}</h3>
-                      <div className="flex items-start gap-2">
-                        <MapPin size={16} className="text-primary mt-1 shrink-0" />
-                        <p className="text-sm text-foreground">{day.places.join(" → ")}</p>
+                {/* Timeline */}
+                <div className="relative pl-8">
+                  <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-primary/40" />
+                  <div className="space-y-6">
+                    {itinerary.days.map((day, i) => (
+                      <div key={i} className="relative">
+                        <div className="absolute -left-[1.4rem] top-1.5 w-3 h-3 bg-primary rounded-full ring-4 ring-background" />
+                        <h3 className="font-display text-lg text-primary mb-3">{day.title}</h3>
+                        <div className="space-y-2">
+                          {day.slots.map((slot, j) => (
+                            <div key={j} className={`border-l-2 pl-3 ${slotBorder(slot.time)}`}>
+                              <div className="text-xs uppercase text-muted-foreground mb-1 tracking-wide">
+                                {slot.label}
+                              </div>
+                              <div className="text-sm text-foreground">{slot.text}</div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <Utensils size={16} className="text-primary mt-1 shrink-0" />
-                        <p className="text-sm text-muted-foreground">{day.food}</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <Lightbulb size={16} className="text-primary mt-1 shrink-0" />
-                        <p className="text-sm text-muted-foreground italic">{day.tip}</p>
-                      </div>
-                    </div>
-                  ))}
-
-                  <div className="text-center pt-4">
-                    <button
-                      onClick={() => window.print()}
-                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full hover:brightness-110 transition-all"
-                    >
-                      <Download size={18} /> Download as PDF
-                    </button>
+                    ))}
                   </div>
                 </div>
+
+                {/* WhatsApp share */}
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(buildShareText())}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-center bg-[#25D366] hover:bg-[#1da851] text-white rounded-xl py-3 w-full font-semibold transition-colors no-print"
+                >
+                  📲 Share on WhatsApp
+                </a>
+
+                {/* PDF */}
+                <div className="text-center no-print">
+                  <button
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full hover:brightness-110 transition-all"
+                  >
+                    <Download size={18} /> Download as PDF
+                  </button>
+                </div>
+
+                {/* Braj Gyaan tips */}
+                <div className="bg-primary/5 border-l-4 border-primary rounded-r-xl p-5">
+                  <h3 className="font-display text-lg text-primary mb-3">🦚 ब्रज ज्ञान</h3>
+                  <ul className="space-y-2 text-sm text-foreground">
+                    <li>• Wear comfortable footwear — temples require shoes off</li>
+                    <li>• Carry cash — prasad stalls don't accept cards</li>
+                    <li>• Dress modestly — shoulders and knees covered</li>
+                    <li>• Start before 9 AM — temples are peaceful at dawn</li>
+                    <li>• Say "Radhe Radhe" — the traditional Braj greeting</li>
+                  </ul>
+                  <p className="text-primary/60 italic text-xs mt-3">
+                    Shared lovingly by the BrajSoul community 🙏
+                  </p>
+                </div>
+
+                {/* Reset */}
+                <button
+                  onClick={() => setStep(0)}
+                  className="block w-full border border-primary text-primary hover:bg-primary/10 rounded-xl py-3 font-medium transition-colors no-print"
+                >
+                  ← नई यात्रा बनाएं | Plan Another Yatra
+                </button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -282,17 +450,6 @@ const YatraPlanner = () => {
               </button>
             </div>
           )}
-
-          {step === 4 && (
-            <div className="text-center mt-8">
-              <button
-                onClick={() => setStep(0)}
-                className="text-primary hover:underline font-medium"
-              >
-                ← Plan another Yatra
-              </button>
-            </div>
-          )}
         </div>
       </div>
       <Footer />
@@ -300,14 +457,24 @@ const YatraPlanner = () => {
   );
 };
 
-const StepWrapper = ({ title, children }: { title: string; children: React.ReactNode }) => (
+const StepWrapper = ({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) => (
   <motion.div
     initial={{ opacity: 0, x: 30 }}
     animate={{ opacity: 1, x: 0 }}
     exit={{ opacity: 0, x: -30 }}
     transition={{ duration: 0.3 }}
   >
-    <h2 className="font-display text-xl sm:text-2xl text-foreground mb-6">{title}</h2>
+    <h2 className="font-display text-xl sm:text-2xl text-foreground">{title}</h2>
+    {subtitle && <p className="text-primary/60 italic text-sm mt-1 mb-6">{subtitle}</p>}
+    {!subtitle && <div className="mb-6" />}
     {children}
   </motion.div>
 );
