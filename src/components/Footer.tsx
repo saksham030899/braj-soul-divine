@@ -14,6 +14,7 @@ const info = [
   { name: "Yatra Planner", path: "/yatra-planner" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
+
 ];
 
 const Footer = () => (
