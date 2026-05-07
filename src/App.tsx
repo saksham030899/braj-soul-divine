@@ -45,6 +45,7 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <BrajBot />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
