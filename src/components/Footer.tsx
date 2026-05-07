@@ -12,6 +12,7 @@ const dhams = [
 const info = [
   { name: "Home", path: "/" },
   { name: "Yatra Planner", path: "/yatra-planner" },
+  { name: "Get Custom Plan", path: "/yatra-plan" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
 

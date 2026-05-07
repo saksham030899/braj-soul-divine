@@ -10,6 +10,7 @@ import Barsana from "./pages/Barsana";
 import Nandgaon from "./pages/Nandgaon";
 import Gokul from "./pages/Gokul";
 import YatraPlanner from "./pages/YatraPlanner";
+import YatraPlan from "./pages/YatraPlan";
 import BrajKahaniyan from "./pages/BrajKahaniyan";
 import BrajYatra from "./pages/BrajYatra";
 import BrajBazaar from "./pages/BrajBazaar";
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/nandgaon" element={<Nandgaon />} />
             <Route path="/gokul" element={<Gokul />} />
             <Route path="/yatra-planner" element={<YatraPlanner />} />
+            <Route path="/yatra-plan" element={<YatraPlan />} />
             <Route path="/kahaniyan" element={<BrajKahaniyan />} />
             <Route path="/yatra" element={<BrajYatra />} />
             <Route path="/bazaar" element={<BrajBazaar />} />

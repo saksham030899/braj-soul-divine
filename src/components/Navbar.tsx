@@ -22,6 +22,7 @@ const navLinks = [
   { to: "/nandgaon", label: "Nandgaon" },
   { to: "/gokul", label: "Gokul" },
   { to: "/yatra-planner", label: "Yatra Planner" },
+  { to: "/yatra-plan", label: "Get Plan" },
 ];
 
 const Navbar = () => {
