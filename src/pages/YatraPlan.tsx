@@ -28,7 +28,7 @@ import {
   Send,
 } from "lucide-react";
 
-const WHATSAPP = "https://wa.me/919999999999?text=Namaste%20BrajSoul%20%F0%9F%99%8F%20Mujhe%20Yatra%20Plan%20chahiye";
+const WHATSAPP = "https://wa.me/919335940131?text=Namaste%20BrajSoul%20%F0%9F%99%8F%20Mujhe%20Yatra%20Plan%20chahiye";
 
 const included = [
   { icon: CalendarDays, title: "Day-by-Day Schedule", hindi: "दिनवार योजना", desc: "Hour-by-hour plan with timings & buffer" },
