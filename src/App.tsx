@@ -37,6 +37,7 @@ const App = () => (
             <Route path="/nandgaon" element={<Nandgaon />} />
             <Route path="/gokul" element={<Gokul />} />
             <Route path="/yatra-planner" element={<YatraPlanner />} />
+            <Route path="/yatra-plan" element={<YatraPlan />} />
             <Route path="/kahaniyan" element={<BrajKahaniyan />} />
             <Route path="/yatra" element={<BrajYatra />} />
             <Route path="/bazaar" element={<BrajBazaar />} />
