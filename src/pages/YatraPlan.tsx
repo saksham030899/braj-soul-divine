@@ -95,15 +95,21 @@ const YatraPlan = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.name || !form.email || !form.whatsapp || form.towns.length === 0) {
-      toast.error("Kripya saari zaruri jaankari bharein 🙏");
-      return;
-    }
-    toast.success("Order received! Payment link 1 hour mein bheja jayega 🙏");
-    setForm({ ...form, name: "", email: "", whatsapp: "", towns: [], travelDate: "", days: "", groupSize: "", budget: "", requirements: "" });
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!form.name || !form.email || !form.whatsapp || form.towns.length === 0) {
+    toast.error("Kripya saari zaruri jaankari bharein 🙏");
+    return;
+  }
+    
+  await fetch("https://formspree.io/f/TUMHARA_FORM_ID", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(form),
+  });
+
+  toast.success("Order received! Payment link 1 hour mein bheja jayega 🙏");
+};
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
