@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -73,6 +75,7 @@ const steps = [
 const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"];
 
 const YatraPlan = () => {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -96,20 +99,32 @@ const YatraPlan = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!form.name || !form.email || !form.whatsapp || form.towns.length === 0) {
-    toast.error("Kripya saari zaruri jaankari bharein 🙏");
-    return;
-  }
-    
-  await fetch("https://formspree.io/f/mvzlbzkr", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(form),
-  });
-
-  toast.success("Order received! Payment link 1 hour mein bheja jayega 🙏");
-};
+    e.preventDefault();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast.error("🙏 Order karne ke liye pehle Login karein!", {
+        description: "Apna free BrajSoul account banayein ya login karein.",
+        action: {
+          label: "Login Karein →",
+          onClick: () => navigate("/auth"),
+        },
+      });
+      return;
+    }
+  
+    if (!form.name || !form.email || !form.whatsapp || form.towns.length === 0) {
+      toast.error("Kripya saari zaruri jaankari bharein 🙏");
+      return;
+    }
+  
+    await fetch("https://formspree.io/f/mvzlbzkr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
+  
+    toast.success("Order received! Payment link 1 hour mein bheja jayega 🙏");
+  };
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
