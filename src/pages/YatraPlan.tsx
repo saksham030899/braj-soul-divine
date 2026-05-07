@@ -102,7 +102,7 @@ const YatraPlan = () => {
     return;
   }
     
-  await fetch("https://formspree.io/f/xbjnkpqz", {
+  await fetch("https://formspree.io/f/mvzlbzkr", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(form),
