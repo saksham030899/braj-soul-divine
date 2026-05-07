@@ -102,7 +102,7 @@ const YatraPlan = () => {
     return;
   }
     
-  await fetch("https://formspree.io/f/TUMHARA_FORM_ID", {
+  await fetch("https://formspree.io/f/xbjnkpqz", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(form),
