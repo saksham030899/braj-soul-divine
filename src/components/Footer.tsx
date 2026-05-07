@@ -33,7 +33,7 @@ const Footer = () => (
             <a href="https://www.youtube.com/@BrajSoul108" aria-label="YouTube" className="text-muted-foreground hover:text-primary transition-colors">
               <Youtube size={20} />
             </a>
-            <a href="#" aria-label="Instagram" className="text-muted-foreground hover:text-primary transition-colors">
+            <a href="https://www.instagram.com/brajsoul108?igsh=NTdrYWVkajUyNzBs" aria-label="Instagram" className="text-muted-foreground hover:text-primary transition-colors">
               <Instagram size={20} />
             </a>
           </div>
