@@ -221,6 +221,32 @@ const TownPageLayout = ({
       </motion.div>
     </section>
 
+    {relatedPosts && relatedPosts.length > 0 && (
+      <section className="py-16 px-4 bg-card/30">
+        <div className="max-w-4xl mx-auto">
+          <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-2">
+            पढ़ें और जानें
+          </motion.h2>
+          <motion.p {...fadeIn} className="text-center text-muted-foreground mb-8">
+            Related Reads from the Blog
+          </motion.p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {relatedPosts.map((p) => (
+              <Link
+                key={p.slug}
+                to={`/blog/${p.slug}`}
+                className="bg-card/40 border border-border/50 hover:border-primary/50 rounded-lg p-5 transition-all hover:scale-[1.01]"
+              >
+                <span className="text-xs text-primary uppercase tracking-wide">Blog</span>
+                <h3 className="font-display text-lg text-foreground mt-1">{p.title}</h3>
+                <span className="text-sm text-primary mt-2 inline-block">Read more →</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
     {/* Explore Other Towns */}
     <section className="py-16 px-4">
       <div className="max-w-5xl mx-auto">
