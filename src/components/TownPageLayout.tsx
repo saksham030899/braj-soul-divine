@@ -54,6 +54,7 @@ const TownPageLayout = ({
   festivals,
   routes,
   otherTowns,
+  relatedPosts,
   extra,
 }: TownPageLayoutProps) => (
   <div className="min-h-screen bg-background">
