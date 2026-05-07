@@ -13,6 +13,7 @@ const info = [
   { name: "Home", path: "/" },
   { name: "Yatra Planner", path: "/yatra-planner" },
   { name: "Get Custom Plan", path: "/yatra-plan" },
+  { name: "Blog", path: "/blog" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
 
