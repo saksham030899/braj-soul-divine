@@ -30,7 +30,7 @@ const Footer = () => (
             ब्रज भूमि का डिजिटल घर 🙏
           </p>
           <div className="flex gap-4 mt-4">
-            <a href="#" aria-label="YouTube" className="text-muted-foreground hover:text-primary transition-colors">
+            <a href="https://www.youtube.com/@BrajSoul108" aria-label="YouTube" className="text-muted-foreground hover:text-primary transition-colors">
               <Youtube size={20} />
             </a>
             <a href="#" aria-label="Instagram" className="text-muted-foreground hover:text-primary transition-colors">
