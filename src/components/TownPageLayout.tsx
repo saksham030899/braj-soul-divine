@@ -10,6 +10,7 @@ export type Aarti = { temple: string; morning: string; evening: string };
 export type Festival = { name: string; month: string; description: string };
 export type Route = { from: string; distance: string; time: string; mode: string; icon?: any };
 export type OtherTown = { hindi: string; english: string; path: string };
+export type RelatedPost = { title: string; slug: string };
 
 export interface TownPageLayoutProps {
   hindiName: string;
@@ -22,6 +23,7 @@ export interface TownPageLayoutProps {
   festivals: Festival[];
   routes: Route[];
   otherTowns: OtherTown[];
+  relatedPosts?: RelatedPost[];
   extra?: ReactNode; // for any town-specific extra section (e.g., Lathmar Holi)
 }
 
