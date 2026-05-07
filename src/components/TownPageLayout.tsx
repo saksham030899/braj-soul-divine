@@ -10,6 +10,7 @@ export type Aarti = { temple: string; morning: string; evening: string };
 export type Festival = { name: string; month: string; description: string };
 export type Route = { from: string; distance: string; time: string; mode: string; icon?: any };
 export type OtherTown = { hindi: string; english: string; path: string };
+export type RelatedPost = { title: string; slug: string };
 
 export interface TownPageLayoutProps {
   hindiName: string;
@@ -22,6 +23,7 @@ export interface TownPageLayoutProps {
   festivals: Festival[];
   routes: Route[];
   otherTowns: OtherTown[];
+  relatedPosts?: RelatedPost[];
   extra?: ReactNode; // for any town-specific extra section (e.g., Lathmar Holi)
 }
 
@@ -52,6 +54,7 @@ const TownPageLayout = ({
   festivals,
   routes,
   otherTowns,
+  relatedPosts,
   extra,
 }: TownPageLayoutProps) => (
   <div className="min-h-screen bg-background">
@@ -217,6 +220,32 @@ const TownPageLayout = ({
         </Link>
       </motion.div>
     </section>
+
+    {relatedPosts && relatedPosts.length > 0 && (
+      <section className="py-16 px-4 bg-card/30">
+        <div className="max-w-4xl mx-auto">
+          <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-2">
+            पढ़ें और जानें
+          </motion.h2>
+          <motion.p {...fadeIn} className="text-center text-muted-foreground mb-8">
+            Related Reads from the Blog
+          </motion.p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {relatedPosts.map((p) => (
+              <Link
+                key={p.slug}
+                to={`/blog/${p.slug}`}
+                className="bg-card/40 border border-border/50 hover:border-primary/50 rounded-lg p-5 transition-all hover:scale-[1.01]"
+              >
+                <span className="text-xs text-primary uppercase tracking-wide">Blog</span>
+                <h3 className="font-display text-lg text-foreground mt-1">{p.title}</h3>
+                <span className="text-sm text-primary mt-2 inline-block">Read more →</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
 
     {/* Explore Other Towns */}
     <section className="py-16 px-4">

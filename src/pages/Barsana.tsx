@@ -46,6 +46,10 @@ const Barsana = () => (
       { from: "Lucknow", distance: "300 km", time: "~5 hrs", mode: "Train to Mathura then bus/taxi" },
     ]}
     otherTowns={otherTownsExcept("/barsana")}
+    relatedPosts={[
+      { title: "Barsana Lathmar Holi Guide 2026", slug: "barsana-lathmar-holi-guide-2026" },
+      { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
+    ]}
   />
 );
 

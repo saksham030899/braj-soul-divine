@@ -47,6 +47,10 @@ const Mathura = () => (
       { from: "Lucknow", distance: "260 km", time: "~4 hrs", mode: "Train (Mathura Express) / Road via NH19" },
     ]}
     otherTowns={otherTownsExcept("/mathura")}
+    relatedPosts={[
+      { title: "Mathura Vrindavan 2-Day Itinerary", slug: "mathura-vrindavan-2-day-itinerary" },
+      { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
+    ]}
   />
 );
 

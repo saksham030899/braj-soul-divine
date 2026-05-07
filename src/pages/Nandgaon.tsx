@@ -49,6 +49,10 @@ const Nandgaon = () => (
       { from: "Lucknow", distance: "305 km", time: "~5.5 hrs", mode: "Train to Mathura then bus" },
     ]}
     otherTowns={otherTownsExcept("/nandgaon")}
+    relatedPosts={[
+      { title: "Barsana Lathmar Holi Guide 2026", slug: "barsana-lathmar-holi-guide-2026" },
+      { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
+    ]}
     extra={
       <section className="py-20 px-4">
         <div className="max-w-4xl mx-auto">
