@@ -18,6 +18,8 @@ import Login from "./pages/Login";
 import Admin from "./pages/Admin";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 import BrajBot from "./components/BrajBot";
 
