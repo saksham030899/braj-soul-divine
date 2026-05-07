@@ -106,7 +106,7 @@ const YatraPlan = () => {
         description: "Apna free BrajSoul account banayein ya login karein.",
         action: {
           label: "Login Karein →",
-          onClick: () => navigate("/auth"),
+          onClick: () => navigate("/login"),
         },
       });
       return;
