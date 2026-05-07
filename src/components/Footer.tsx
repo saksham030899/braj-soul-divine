@@ -38,7 +38,6 @@ const Footer = () => (
             </a>
           </div>
         </div>
-
         {/* CENTER */}
         <div>
           <h3 className="font-display text-lg text-primary mb-3">पवित्र धाम</h3>
