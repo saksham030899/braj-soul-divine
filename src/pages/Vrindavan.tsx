@@ -48,6 +48,10 @@ const Vrindavan = () => (
       { from: "Lucknow", distance: "275 km", time: "~4.5 hrs", mode: "Train to Mathura then auto" },
     ]}
     otherTowns={otherTownsExcept("/vrindavan")}
+    relatedPosts={[
+      { title: "Mathura Vrindavan 2-Day Itinerary", slug: "mathura-vrindavan-2-day-itinerary" },
+      { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
+    ]}
   />
 );
 
