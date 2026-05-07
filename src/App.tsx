@@ -18,6 +18,7 @@ import Admin from "./pages/Admin";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import BrajBot from "./components/BrajBot";
 
 const queryClient = new QueryClient();
 
