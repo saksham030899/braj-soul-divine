@@ -215,7 +215,15 @@ Jai Shri Krishna 🦚`;
           >
             Yatra <span className="text-primary">Planner</span>
           </motion.h1>
-          <p className="text-center text-muted-foreground mb-10">Plan your sacred journey to Braj Bhumi</p>
+          <p className="text-center text-muted-foreground mb-6">Plan your sacred journey to Braj Bhumi</p>
+
+          <a
+            href="/yatra-plan"
+            className="block mb-10 rounded-xl border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors px-4 py-3 text-center text-sm"
+          >
+            <span className="text-foreground">Personalized plan chahiye? </span>
+            <span className="text-primary font-semibold">→ Get Custom Itinerary ₹99 onwards</span>
+          </a>
 
           {/* Step bar */}
           <div className="flex items-center justify-center flex-wrap gap-x-6 gap-y-2 text-sm mb-10 no-print">
