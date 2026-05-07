@@ -1,0 +1,342 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { toast } from "sonner";
+import {
+  CalendarDays,
+  Hotel,
+  Landmark,
+  CheckCircle2,
+  MessageCircle,
+  ClipboardList,
+  CreditCard,
+  Clock,
+  Send,
+} from "lucide-react";
+
+const WHATSAPP = "https://wa.me/919999999999?text=Namaste%20BrajSoul%20%F0%9F%99%8F%20Mujhe%20Yatra%20Plan%20chahiye";
+
+const included = [
+  { icon: CalendarDays, title: "Day-by-Day Schedule", hindi: "दिनवार योजना", desc: "Hour-by-hour plan with timings & buffer" },
+  { icon: Landmark, title: "Temple Timings + Tips", hindi: "मंदिर समय", desc: "Darshan windows, aarti times, local tips" },
+  { icon: Hotel, title: "Stay + Food Guide", hindi: "रहना + भोजन", desc: "Trusted dharamshalas & prasad spots" },
+];
+
+const packages = [
+  {
+    id: "basic",
+    name: "Basic",
+    price: "₹99",
+    tag: "1 Town · 1 Day",
+    features: ["Single town focus", "1-day PDF itinerary", "Temple timings", "Email delivery"],
+    highlight: false,
+  },
+  {
+    id: "standard",
+    name: "Standard",
+    price: "₹299",
+    tag: "2–3 Towns · 3 Days",
+    features: ["Multi-town route", "3-day PDF plan", "Hotel & stay links", "Food guide", "Email + WhatsApp"],
+    highlight: true,
+  },
+  {
+    id: "premium",
+    name: "Premium",
+    price: "₹499",
+    tag: "Full Braj · 7 Days",
+    features: ["All 5 dhams covered", "7-day complete plan", "Premium stay options", "WhatsApp support", "Local guide contacts"],
+    highlight: false,
+  },
+];
+
+const steps = [
+  { icon: ClipboardList, title: "Form Bharo", desc: "Apni preferences share karein" },
+  { icon: CreditCard, title: "Payment Karo", desc: "Secure link WhatsApp pe" },
+  { icon: Clock, title: "24h Mein Ready", desc: "Hand-crafted by Braj experts" },
+  { icon: Send, title: "PDF Delivery", desc: "Email + WhatsApp pe milega" },
+];
+
+const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"];
+
+const YatraPlan = () => {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    whatsapp: "",
+    towns: [] as string[],
+    travelDate: "",
+    days: "",
+    groupSize: "",
+    budget: "",
+    requirements: "",
+    package: "standard",
+  });
+
+  const update = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
+
+  const toggleTown = (t: string) => {
+    setForm((f) => ({
+      ...f,
+      towns: f.towns.includes(t) ? f.towns.filter((x) => x !== t) : [...f.towns, t],
+    }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.whatsapp || form.towns.length === 0) {
+      toast.error("Kripya saari zaruri jaankari bharein 🙏");
+      return;
+    }
+    toast.success("Order received! Payment link 1 hour mein bheja jayega 🙏");
+    setForm({ ...form, name: "", email: "", whatsapp: "", towns: [], travelDate: "", days: "", groupSize: "", budget: "", requirements: "" });
+  };
+
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      {/* Hero */}
+      <section className="pt-28 pb-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="text-sm text-primary mb-3">🗺️ अपनी यात्रा बनवाएं</div>
+          <h1 className="font-display text-3xl sm:text-5xl text-foreground mb-4 leading-tight">
+            आपकी ब्रज यात्रा — <span className="text-primary">हमारे हाथों में</span> 🙏
+          </h1>
+          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto mb-8">
+            Personalized itinerary with temples, routes, stay & food — crafted by local Braj experts.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button onClick={() => scrollTo("pricing")} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+              📋 अपना Plan Order करें
+            </Button>
+            <a href={WHATSAPP} target="_blank" rel="noreferrer">
+              <Button variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">
+                📞 WhatsApp pe Poochein
+              </Button>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Included */}
+      <section className="px-4 pb-16">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl sm:text-3xl text-center text-foreground mb-2">क्या मिलेगा / What's Included</h2>
+          <p className="text-center text-muted-foreground mb-10 text-sm">Everything you need for a smooth Braj Yatra</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {included.map((it) => (
+              <div key={it.title} className="rounded-xl border border-border bg-card p-6 hover:border-primary/40 transition-colors">
+                <it.icon className="text-primary mb-3" size={28} />
+                <div className="font-display text-primary text-lg">{it.hindi}</div>
+                <div className="text-foreground font-semibold mb-2">{it.title}</div>
+                <p className="text-sm text-muted-foreground">{it.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="px-4 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="font-display text-2xl sm:text-3xl text-center text-foreground mb-2">Pricing / मूल्य</h2>
+          <p className="text-center text-muted-foreground mb-10 text-sm">Choose the package that fits your yatra</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {packages.map((p) => (
+              <div
+                key={p.id}
+                className={`rounded-xl p-6 border transition-all ${
+                  p.highlight
+                    ? "border-primary bg-primary/5 md:scale-105 shadow-lg shadow-primary/10"
+                    : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                {p.highlight && (
+                  <div className="text-xs font-semibold text-primary mb-2">⭐ MOST POPULAR</div>
+                )}
+                <div className="font-display text-xl text-foreground">{p.name}</div>
+                <div className="text-3xl font-bold text-primary mt-2">{p.price}</div>
+                <div className="text-xs text-muted-foreground mb-4">{p.tag}</div>
+                <ul className="space-y-2 mb-6">
+                  {p.features.map((f) => (
+                    <li key={f} className="text-sm text-foreground flex gap-2">
+                      <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  onClick={() => {
+                    update("package", p.id);
+                    scrollTo("order-form");
+                  }}
+                  className={`w-full ${p.highlight ? "bg-primary hover:bg-primary/90 text-primary-foreground" : ""}`}
+                  variant={p.highlight ? "default" : "outline"}
+                >
+                  Order Karein →
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="px-4 pb-16">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-display text-2xl sm:text-3xl text-center text-foreground mb-10">How It Works / कैसे काम करता है</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+            {steps.map((s, i) => (
+              <div key={s.title} className="text-center">
+                <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 mx-auto flex items-center justify-center mb-3">
+                  <s.icon className="text-primary" size={22} />
+                </div>
+                <div className="text-xs text-primary mb-1">Step {i + 1}</div>
+                <div className="font-semibold text-foreground">{s.title}</div>
+                <p className="text-xs text-muted-foreground mt-1">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Order Form */}
+      <section id="order-form" className="px-4 pb-16">
+        <div className="max-w-2xl mx-auto">
+          <div className="rounded-2xl border border-primary/30 bg-card p-6 sm:p-8">
+            <h2 className="font-display text-2xl sm:text-3xl text-center text-foreground mb-2">अपना Plan Order करें</h2>
+            <p className="text-center text-muted-foreground mb-8 text-sm">Fill the form — we'll handle the rest 🙏</p>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label>Name *</Label>
+                  <Input value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Apna naam" />
+                </div>
+                <div>
+                  <Label>Email *</Label>
+                  <Input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@email.com" />
+                </div>
+                <div>
+                  <Label>WhatsApp *</Label>
+                  <Input value={form.whatsapp} onChange={(e) => update("whatsapp", e.target.value)} placeholder="+91 ..." />
+                </div>
+                <div>
+                  <Label>Travel Date</Label>
+                  <Input type="date" value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} />
+                </div>
+                <div>
+                  <Label>Days</Label>
+                  <Input type="number" min={1} value={form.days} onChange={(e) => update("days", e.target.value)} placeholder="e.g. 3" />
+                </div>
+                <div>
+                  <Label>Group Size</Label>
+                  <Input type="number" min={1} value={form.groupSize} onChange={(e) => update("groupSize", e.target.value)} placeholder="e.g. 4" />
+                </div>
+              </div>
+
+              <div>
+                <Label className="mb-2 block">Towns to Visit *</Label>
+                <div className="flex flex-wrap gap-3">
+                  {TOWNS.map((t) => (
+                    <label key={t} className="flex items-center gap-2 px-3 py-2 border border-border rounded-md hover:border-primary/50 cursor-pointer">
+                      <Checkbox checked={form.towns.includes(t)} onCheckedChange={() => toggleTown(t)} />
+                      <span className="text-sm text-foreground">{t}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label>Budget</Label>
+                <Select value={form.budget} onValueChange={(v) => update("budget", v)}>
+                  <SelectTrigger><SelectValue placeholder="Choose budget" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="bhakti">Bhakti — ₹1k–3k/day</SelectItem>
+                    <SelectItem value="comfort">Comfort — ₹3k–6k/day</SelectItem>
+                    <SelectItem value="grand">Grand — ₹6k+/day</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Special Requirements</Label>
+                <Textarea value={form.requirements} onChange={(e) => update("requirements", e.target.value)} placeholder="Senior citizens, dietary needs, etc." />
+              </div>
+
+              <div>
+                <Label className="mb-2 block">Package *</Label>
+                <RadioGroup value={form.package} onValueChange={(v) => update("package", v)} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {packages.map((p) => (
+                    <label
+                      key={p.id}
+                      className={`flex items-center gap-2 p-3 rounded-md border cursor-pointer ${
+                        form.package === p.id ? "border-primary bg-primary/5" : "border-border"
+                      }`}
+                    >
+                      <RadioGroupItem value={p.id} />
+                      <div>
+                        <div className="text-sm font-semibold text-foreground">{p.name}</div>
+                        <div className="text-xs text-primary">{p.price}</div>
+                      </div>
+                    </label>
+                  ))}
+                </RadioGroup>
+              </div>
+
+              <Button type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                🙏 Plan Order Karein
+              </Button>
+              <p className="text-xs text-center text-muted-foreground">
+                Payment link WhatsApp/Email pe 1 hour mein bheja jayega
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust */}
+      <section className="px-4 pb-20">
+        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          {[
+            { t: "24h Delivery", s: "Fast turnaround" },
+            { t: "WhatsApp Support", s: "Premium plans" },
+            { t: "Devotion-First", s: "Bhakti planning" },
+            { t: "Local Expertise", s: "Born in Braj" },
+          ].map((x) => (
+            <div key={x.t} className="rounded-lg border border-border bg-card p-4">
+              <div className="text-primary mb-1">✅</div>
+              <div className="text-sm font-semibold text-foreground">{x.t}</div>
+              <div className="text-xs text-muted-foreground">{x.s}</div>
+            </div>
+          ))}
+        </div>
+        <div className="text-center mt-8">
+          <a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-primary hover:underline text-sm">
+            <MessageCircle size={16} /> Koi sawaal? WhatsApp karein
+          </a>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default YatraPlan;
