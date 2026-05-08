@@ -62,7 +62,7 @@ const Hero = () => (
         Mathura · Vrindavan · Barsana · Gokul · Nandgaon
       </p>
       <Link
-        to="/yatra-planner"
+        to="/yatra-plan"
         className="inline-block bg-primary text-primary-foreground font-body font-semibold px-8 py-4 rounded-full text-lg hover:brightness-110 transition-all"
       >
         शुरू करें यात्रा →
