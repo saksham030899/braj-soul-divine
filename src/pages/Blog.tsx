@@ -67,16 +67,14 @@ const Blog = () => {
                   to={`/blog/${p.slug}`}
                   className="group bg-card/40 border border-border/50 hover:border-primary/50 rounded-xl overflow-hidden transition-all hover:scale-[1.01]"
                 >
-                  {p.cover_image_url && (
-                    <div className="aspect-[16/9] overflow-hidden bg-card">
-                      <img
-                        src={p.cover_image_url || "https://images.unsplash.com/photo-1609947017136-9daf32a5e0cd?w=800&q=80"}
-                        alt={p.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  )}
+                  <div className="aspect-[16/9] overflow-hidden bg-card">
+                    <img
+                      src={p.cover_image_url || "https://images.unsplash.com/photo-1609947017136-9daf32a5e0cd?w=800&q=80"}
+                      alt={p.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
                   <div className="p-5">
                     <div className="flex flex-wrap gap-2 mb-3">
                       {p.tags.slice(0, 3).map((t) => (
