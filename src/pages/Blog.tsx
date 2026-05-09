@@ -70,7 +70,7 @@ const Blog = () => {
                   {p.cover_image_url && (
                     <div className="aspect-[16/9] overflow-hidden bg-card">
                       <img
-                        src={p.cover_image_url}
+                        src={p.cover_image_url || "https://images.unsplash.com/photo-1609947017136-9daf32a5e0cd?w=800&q=80"}
                         alt={p.title}
                         loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
