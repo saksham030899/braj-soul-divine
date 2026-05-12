@@ -137,6 +137,7 @@ const YatraPlan = () => {
     
     Payment kaise karein? 🙏`
     );
+    window.open(`https://wa.me/919335940131?text=${msg}`, "_blank");
   };
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
