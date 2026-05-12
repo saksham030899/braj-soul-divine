@@ -206,21 +206,6 @@ const TownPageLayout = ({
 
     {extra}
 
-    {/* CTA Banner */}
-    <section className="py-16 px-4">
-      <motion.div {...fadeIn} className="max-w-4xl mx-auto bg-primary rounded-2xl p-8 sm:p-12 text-center">
-        <h2 className="font-display text-2xl sm:text-3xl text-primary-foreground mb-4">
-          Plan Your Braj Yatra
-        </h2>
-        <Link
-          to="/yatra-planner"
-          className="inline-block bg-primary-foreground text-primary font-semibold px-8 py-3 rounded-full hover:brightness-90 transition-all"
-        >
-          Start Planning →
-        </Link>
-      </motion.div>
-    </section>
-
     {relatedPosts && relatedPosts.length > 0 && (
       <section className="py-16 px-4 bg-card/30">
         <div className="max-w-4xl mx-auto">
