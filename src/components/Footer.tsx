@@ -20,7 +20,7 @@ const info = [
 
 const Footer = () => (
   <footer className="bg-card border-t-2 border-primary/40">
-    <div className="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+    <div className="max-w-7xl mx-auto px-4 pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
         {/* LEFT */}
         <div>
