@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import StickyYatraPlanCTA from "@/components/StickyYatraPlanCTA";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
