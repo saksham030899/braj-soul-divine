@@ -258,6 +258,7 @@ const TownPageLayout = ({
     </section>
 
     <Footer />
+    <StickyYatraPlanCTA />
   </div>
 );
 
