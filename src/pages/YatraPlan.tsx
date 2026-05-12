@@ -123,7 +123,13 @@ const YatraPlan = () => {
       body: JSON.stringify(form),
     });
   
-    toast.success("Order received! Payment link 1 hour mein bheja jayega 🙏");
+    toast.success("Order received! Ab WhatsApp pe confirm karein 🙏");
+
+    const pkg = packages.find(p => p.id === form.package);
+    const msg = encodeURIComponent(
+      `Namaste BrajSoul 🙏\n\nMera Order:\n➤ Naam: ${form.name}\n➤ Package: ${pkg?.name} (${pkg?.price})\n➤ Towns: ${form.towns.join(", ")}\n➤ Travel Date: ${form.travelDate}\n➤ Group Size: ${form.groupSize}\n\nPayment kaise karein? 🙏`
+    );
+    window.open(`https://wa.me/919335940131?text=${msg}`, "_blank");
   };
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
