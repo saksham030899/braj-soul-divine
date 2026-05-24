@@ -6,6 +6,9 @@ import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/applySeo";
 import { routeSeo } from "@/lib/seo";
+import barsanaHero from "@/assets/barsana-hero.jpg";
+import brajPilgrimage from "@/assets/braj-pilgrimage.jpg";
+import heroBg from "@/assets/hero-bg.jpg";
 
 type Post = {
   id: string;
@@ -16,6 +19,15 @@ type Post = {
   tags: string[];
   published_at: string;
 };
+
+const blogCardImages: Record<string, string> = {
+  "mathura-vrindavan-2-day-itinerary": brajPilgrimage,
+  "barsana-lathmar-holi-guide-2026": barsanaHero,
+  "best-time-to-visit-braj-bhumi": heroBg,
+};
+
+const getCardImage = (post: Post) =>
+  blogCardImages[post.slug] || post.cover_image_url || heroBg;
 
 const Blog = () => {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -63,7 +75,7 @@ const Blog = () => {
                 >
                   <div className="aspect-[16/9] overflow-hidden bg-card">
                     <img
-                      src={p.cover_image_url || "https://images.unsplash.com/photo-1609947017136-9daf32a5e0cd?w=800&q=80"}
+                      src={getCardImage(p)}
                       alt={p.title}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
