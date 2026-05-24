@@ -3,6 +3,8 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+const getErrorMessage = (err: unknown) => (err instanceof Error ? err.message : "कुछ गलत हो गया");
+
 const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -23,8 +25,8 @@ const Newsletter = () => {
         }
       }
       setSubmitted(true);
-    } catch (err: any) {
-      toast.error(err.message || "कुछ गलत हो गया");
+    } catch (err) {
+      toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

@@ -22,6 +22,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 import BrajBot from "./components/BrajBot";
+import SEO from "./components/SEO";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <SEO />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/vrindavan" element={<Vrindavan />} />

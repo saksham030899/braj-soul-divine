@@ -16,6 +16,15 @@ import {
 } from "@/components/ui/dialog";
 import loginBg from "@/assets/login-bg.jpg";
 
+type LoginForm = {
+  name: string;
+  email: string;
+  password: string;
+  confirm: string;
+};
+
+const getErrorMessage = (err: unknown) => (err instanceof Error ? err.message : "कुछ गलत हो गया");
+
 const Login = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -26,7 +35,7 @@ const Login = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<LoginForm>({
     name: "",
     email: "",
     password: "",
@@ -44,7 +53,7 @@ const Login = () => {
     return null;
   }
 
-  const set = (k: string, v: string) => {
+  const set = (k: keyof LoginForm, v: string) => {
     setForm((p) => ({ ...p, [k]: v }));
     setErrors((p) => ({ ...p, [k]: "" }));
   };
@@ -77,7 +86,7 @@ const Login = () => {
         });
         if (error) throw error;
         const displayName =
-          (data.user?.user_metadata as any)?.full_name ||
+          (data.user?.user_metadata as Record<string, unknown> | undefined)?.full_name?.toString() ||
           data.user?.email?.split("@")[0] ||
           "Bhakt";
         setWelcome({ open: true, name: displayName, mode: "login" });
@@ -96,8 +105,8 @@ const Login = () => {
         if (error) throw error;
         setWelcome({ open: true, name: form.name || "Bhakt", mode: "register" });
       }
-    } catch (err: any) {
-      toast.error(err.message || "कुछ गलत हो गया");
+    } catch (err) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

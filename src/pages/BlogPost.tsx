@@ -4,6 +4,7 @@ import { Calendar, ArrowLeft, Tag } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
+import { applySeo } from "@/lib/applySeo";
 
 type Post = {
   id: string;
@@ -33,8 +34,15 @@ const renderContent = (md: string) => {
       list = [];
     }
   };
+  const escapeHtml = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   const inline = (s: string) =>
-    s.replace(/\*\*(.+?)\*\*/g, '<strong class="text-foreground">$1</strong>');
+    escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-foreground">$1</strong>');
 
   lines.forEach((raw, i) => {
     const line = raw.trim();
@@ -91,12 +99,13 @@ const BlogPost = () => {
 
   useEffect(() => {
     if (!post) return;
-    document.title = `${post.title} | BrajSoul Blog`;
-    const meta =
-      document.querySelector('meta[name="description"]') ||
-      Object.assign(document.createElement("meta"), { name: "description" });
-    meta.setAttribute("content", post.excerpt || post.title);
-    if (!meta.parentElement) document.head.appendChild(meta);
+    applySeo({
+      title: `${post.title} | BrajSoul Blog`,
+      description: post.excerpt || post.title,
+      path: `/blog/${post.slug}`,
+      image: post.cover_image_url || undefined,
+      type: "article",
+    });
   }, [post]);
 
   return (

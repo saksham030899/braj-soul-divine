@@ -24,6 +24,8 @@ const fadeIn = {
   viewport: { once: true },
 };
 
+const getErrorMessage = (err: unknown) => (err instanceof Error ? err.message : "कुछ गलत हो गया");
+
 const ComingSoonPage = ({ title, subtitle, features }: ComingSoonPageProps) => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -45,8 +47,8 @@ const ComingSoonPage = ({ title, subtitle, features }: ComingSoonPageProps) => {
       }
       setSubmitted(true);
       toast.success("आपको सूचित किया जाएगा! 🙏");
-    } catch (err: any) {
-      toast.error(err.message || "कुछ गलत हो गया");
+    } catch (err) {
+      toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

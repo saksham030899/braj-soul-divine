@@ -754,8 +754,8 @@ const SubscribersView = ({ subs, setSubs }: { subs: Subscriber[]; setSubs: (s: S
 
   const exportCSV = () => {
     if (!subs.length) return;
-    const headers = ["email", "name", "date", "status"];
-    const csv = [headers.join(","), ...subs.map((s) => headers.map((h) => `"${String((s as any)[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+    const headers: Array<keyof Pick<Subscriber, "email" | "name" | "date" | "status">> = ["email", "name", "date", "status"];
+    const csv = [headers.join(","), ...subs.map((s) => headers.map((h) => `"${String(s[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

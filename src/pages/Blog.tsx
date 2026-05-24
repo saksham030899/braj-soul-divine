@@ -4,6 +4,8 @@ import { Calendar, Tag } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
+import { applySeo } from "@/lib/applySeo";
+import { routeSeo } from "@/lib/seo";
 
 type Post = {
   id: string;
@@ -20,15 +22,7 @@ const Blog = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = "Braj Blog — Stories, Itineraries & Festival Guides | BrajSoul";
-    const meta =
-      document.querySelector('meta[name="description"]') ||
-      Object.assign(document.createElement("meta"), { name: "description" });
-    meta.setAttribute(
-      "content",
-      "Devotional travel stories, temple guides, festival calendars and yatra itineraries from Mathura, Vrindavan, Barsana, Gokul & Nandgaon."
-    );
-    if (!meta.parentElement) document.head.appendChild(meta);
+    applySeo(routeSeo["/blog"]);
 
     (async () => {
       const { data } = await supabase

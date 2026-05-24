@@ -4,12 +4,13 @@ import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Clock, Car, Train, Bus, ChevronDown, PartyPopper } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
 
 export type Temple = { name: string; timings: string; tip: string };
 export type Aarti = { temple: string; morning: string; evening: string };
 export type Festival = { name: string; month: string; description: string };
-export type Route = { from: string; distance: string; time: string; mode: string; icon?: any };
+export type Route = { from: string; distance: string; time: string; mode: string; icon?: LucideIcon };
 export type OtherTown = { hindi: string; english: string; path: string };
 export type RelatedPost = { title: string; slug: string };
 

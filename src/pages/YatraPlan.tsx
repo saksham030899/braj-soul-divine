@@ -74,9 +74,22 @@ const steps = [
 
 const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"];
 
+type YatraForm = {
+  name: string;
+  email: string;
+  whatsapp: string;
+  towns: string[];
+  travelDate: string;
+  days: string;
+  groupSize: string;
+  budget: string;
+  requirements: string;
+  package: string;
+};
+
 const YatraPlan = () => {
   const navigate = useNavigate();
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<YatraForm>({
     name: "",
     email: "",
     whatsapp: "",
@@ -89,7 +102,8 @@ const YatraPlan = () => {
     package: "standard",
   });
 
-  const update = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
+  const update = <K extends keyof YatraForm>(k: K, v: YatraForm[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
 
   const toggleTown = (t: string) => {
     setForm((f) => ({
@@ -125,6 +139,7 @@ const YatraPlan = () => {
   
     toast.success("Order received! Ab WhatsApp pe confirm karein 🙏");
 
+    const pkg = packages.find((p) => p.id === form.package);
     const msg = encodeURIComponent(
       `Namaste BrajSoul 🙏
     
