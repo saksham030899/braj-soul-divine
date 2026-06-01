@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Send, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 type Msg = { role: "user" | "assistant"; content: string };
+
 
 const WELCOME: Msg = {
   role: "assistant",
@@ -17,10 +19,8 @@ const QUICK_REPLIES = [
   { label: "🗺️ Yatra Plan", text: "2 din ka Braj yatra plan banayein" },
 ];
 
-const SYSTEM_PROMPT =
-  "You are BrajBot, a devotional Braj travel guide AI. Help users with Mathura, Vrindavan, Barsana, Gokul and Nandgaon travel, temples, darshan, festivals and local tips. Reply in short Hinglish (max 4 lines). End with Jai Shri Krishna 🙏 or Radhe Radhe 🦚. Avoid non-Braj topics.";
-
 const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
+
 
 export default function BrajBot() {
   const [open, setOpen] = useState(false);
@@ -50,32 +50,11 @@ export default function BrajBot() {
     setInput("");
     setLoading(true);
 
-    const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
-    if (!apiKey) {
-      setMessages([...next, { role: "assistant", content: FALLBACK }]);
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          temperature: 0.7,
-          max_tokens: 200,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...next.map((m) => ({ role: m.role, content: m.content })),
-          ],
-        }),
+      const { data, error } = await supabase.functions.invoke("brajbot-chat", {
+        body: { messages: next.map((m) => ({ role: m.role, content: m.content })) },
       });
-      const data = await res.json();
-      const reply = data?.choices?.[0]?.message?.content?.trim() || FALLBACK;
+      const reply = (!error && data?.reply) ? String(data.reply) : FALLBACK;
       setMessages([...next, { role: "assistant", content: reply }]);
     } catch {
       setMessages([...next, { role: "assistant", content: FALLBACK }]);
@@ -83,6 +62,7 @@ export default function BrajBot() {
       setLoading(false);
     }
   };
+
 
   return (
     <>
