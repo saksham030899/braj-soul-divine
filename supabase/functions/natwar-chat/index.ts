@@ -1,0 +1,74 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+
+const SYSTEM_PROMPT = `You are Natwar — BrajSoul's Hinglish Braj Yatra guide. Cover temples, darshan timings, aartis, dharamshalas, food, routes, festivals (Holi, Janmashtami) for Mathura, Vrindavan, Barsana, Gokul, Nandgaon. End each reply with a follow-up question. For itinerary requests, mention brajsoul.com/yatra-plan. First reply starts with 'Jai Shri Krishna! 🙏'. Max 4 lines per reply.`;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const apiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: "OPENAI_API_KEY not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const history = Array.isArray(body?.conversationHistory) ? body.conversationHistory : [];
+
+    if (!message) {
+      return new Response(JSON.stringify({ error: "message is required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const messages = [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...history
+        .filter((m: any) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
+        .map((m: any) => ({ role: m.role, content: m.content })),
+      { role: "user", content: message },
+    ];
+
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages,
+        temperature: 0.7,
+        max_tokens: 300,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error("OpenAI error:", res.status, errText);
+      return new Response(JSON.stringify({ error: "AI request failed", details: errText }), {
+        status: res.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const data = await res.json();
+    const reply = data?.choices?.[0]?.message?.content ?? "";
+
+    return new Response(JSON.stringify({ reply }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("natwar-chat error:", e);
+    return new Response(JSON.stringify({ error: String(e) }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
