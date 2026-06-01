@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, FileText, MapPin, Route as RouteIcon, MessageSquare, Users,
   LogOut, Plus, Pencil, Trash2, Download, PenLine, Lock,
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,13 +42,13 @@ type Message = { id: string; name: string; email: string; message: string; date:
 type Subscriber = { id: string; email: string; name: string; date: string; status: "Active" | "Unsubscribed" };
 
 const KEYS = {
-  auth: "braj_admin_auth",
   posts: "braj_admin_posts",
   temples: "braj_admin_temples",
   packages: "braj_admin_packages",
   messages: "braj_admin_messages",
   subs: "braj_admin_subs",
 };
+
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -87,58 +91,32 @@ function loadOrSeed<T>(key: string, seed: T): T {
 }
 const save = <T,>(key: string, val: T) => localStorage.setItem(key, JSON.stringify(val));
 
-/* ======================= LOGIN SCREEN ======================= */
-const LoginScreen = ({ onAuth }: { onAuth: () => void }) => {
-  const [pw, setPw] = useState("");
-  const [err, setErr] = useState("");
+/* ======================= ACCESS DENIED ======================= */
+const AccessDenied = ({ onSignOut }: { onSignOut: () => void }) => (
+  <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <Card className="bg-card border-primary/20 shadow-2xl shadow-primary/10 w-full max-w-md">
+      <CardContent className="p-8 text-center">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-destructive/15 mb-3">
+          <Lock className="text-destructive" size={26} />
+        </div>
+        <h1 className="font-display text-2xl text-primary font-bold">Access Denied</h1>
+        <p className="text-muted-foreground text-sm mt-2">
+          Aapke account ke paas admin access nahin hai.
+        </p>
+        <Button onClick={onSignOut} className="mt-6 bg-primary hover:bg-primary/90 text-primary-foreground">
+          Sign out
+        </Button>
+      </CardContent>
+    </Card>
+  </div>
+);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pw === "brajsoul2030") {
-      localStorage.setItem(KEYS.auth, "1");
-      onAuth();
-      toast.success("स्वागत है! Welcome to BrajSoul Admin");
-    } else {
-      setErr("Incorrect password");
-    }
-  };
+const AdminLoading = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <p className="text-muted-foreground text-sm">Verifying admin access…</p>
+  </div>
+);
 
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
-      >
-        <Card className="bg-card border-primary/20 shadow-2xl shadow-primary/10">
-          <CardContent className="p-8">
-            <div className="text-center mb-6">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/15 mb-3">
-                <Lock className="text-primary" size={26} />
-              </div>
-              <h1 className="font-display text-3xl text-primary font-bold">BrajSoul Admin</h1>
-              <p className="text-muted-foreground text-sm mt-1">श्री राधे राधे — Admin access only</p>
-            </div>
-            <form onSubmit={submit} className="space-y-4">
-              <div>
-                <Label htmlFor="pw">Password</Label>
-                <Input
-                  id="pw" type="password" value={pw} autoFocus
-                  onChange={(e) => { setPw(e.target.value); setErr(""); }}
-                  className="bg-background border-border mt-1.5"
-                  placeholder="Enter admin password"
-                />
-                {err && <p className="text-destructive text-xs mt-1.5">{err}</p>}
-              </div>
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                Login
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </motion.div>
-    </div>
-  );
-};
 
 /* ======================= NAV ITEMS ======================= */
 const NAV = [
@@ -838,7 +816,8 @@ const SubscribersView = ({ subs, setSubs }: { subs: Subscriber[]; setSubs: (s: S
 
 /* ======================= MAIN ADMIN ======================= */
 const Admin = () => {
-  const [authed, setAuthed] = useState<boolean>(() => localStorage.getItem(KEYS.auth) === "1");
+  const { user, loading: authLoading, signOut } = useAuth();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<TabId>("dashboard");
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -847,22 +826,37 @@ const Admin = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [subs, setSubs] = useState<Subscriber[]>([]);
 
+  // Server-verified admin role check
   useEffect(() => {
-    if (!authed) return;
+    let cancelled = false;
+    if (authLoading) return;
+    if (!user) { setIsAdmin(false); return; }
+    (async () => {
+      const { data, error } = await supabase.functions.invoke("admin-data?action=check");
+      if (cancelled) return;
+      setIsAdmin(!error && !!(data as { isAdmin?: boolean } | null)?.isAdmin);
+    })();
+    return () => { cancelled = true; };
+  }, [user, authLoading]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
     setPosts(loadOrSeed(KEYS.posts, SEED_POSTS));
     setTemples(loadOrSeed(KEYS.temples, SEED_TEMPLES));
     setPackages(loadOrSeed(KEYS.packages, SEED_PACKAGES));
     setMessages(loadOrSeed(KEYS.messages, SEED_MESSAGES));
     setSubs(loadOrSeed(KEYS.subs, SEED_SUBS));
-  }, [authed]);
+  }, [isAdmin]);
 
-  const logout = () => {
-    localStorage.removeItem(KEYS.auth);
-    setAuthed(false);
+  const logout = async () => {
+    await signOut();
     toast.success("Logged out");
   };
 
-  if (!authed) return <LoginScreen onAuth={() => setAuthed(true)} />;
+  if (authLoading || isAdmin === null) return <AdminLoading />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!isAdmin) return <AccessDenied onSignOut={logout} />;
+
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
