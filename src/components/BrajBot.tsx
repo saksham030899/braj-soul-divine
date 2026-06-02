@@ -52,6 +52,12 @@ export default function BrajBot() {
     setInput("");
     setLoading(true);
 
+    if (!user) {
+      setMessages([...next, { role: "assistant", content: "Kripya pehle Login/Register kijiye 🙏" }]);
+      setLoading(false);
+      return;
+    }
+
     try {
       const conversationHistory = messages
         .slice(-10)
