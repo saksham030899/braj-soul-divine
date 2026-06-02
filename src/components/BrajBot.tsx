@@ -13,10 +13,10 @@ const WELCOME: Msg = {
 };
 
 const QUICK_REPLIES = [
-  { label: "🛕 Mathura Darshan", text: "Mathura darshan ke liye guide karein" },
-  { label: "🌸 Vrindavan Guide", text: "Vrindavan ka complete guide chahiye" },
-  { label: "🗓️ Festival Dates", text: "Braj ke aane wale festivals ki dates batayein" },
-  { label: "🗺️ Yatra Plan", text: "2 din ka Braj yatra plan banayein" },
+  { label: "Vrindavan temples?", text: "Vrindavan temples?" },
+  { label: "Mathura darshan plan?", text: "Mathura darshan plan?" },
+  { label: "Barsana Holi?", text: "Barsana Holi?" },
+  { label: "Yatra Plan 🗺️", text: "Yatra Plan 🗺️" },
 ];
 
 const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
@@ -51,8 +51,11 @@ export default function BrajBot() {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke("brajbot-chat", {
-        body: { messages: next.map((m) => ({ role: m.role, content: m.content })) },
+      const conversationHistory = messages
+        .slice(-10)
+        .map((m) => ({ role: m.role, content: m.content }));
+      const { data, error } = await supabase.functions.invoke("natwar-chat", {
+        body: { message: content, conversationHistory },
       });
       const reply = (!error && data?.reply) ? String(data.reply) : FALLBACK;
       setMessages([...next, { role: "assistant", content: reply }]);
