@@ -24,6 +24,7 @@ const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
 
 
 export default function BrajBot() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
