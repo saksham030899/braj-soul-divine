@@ -8,9 +8,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const apiKey = Deno.env.get("OPENAI_API_KEY");
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: "OPENAI_API_KEY not configured" }), {
+      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY not configured" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -35,14 +35,14 @@ Deno.serve(async (req) => {
       { role: "user", content: message },
     ];
 
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "google/gemini-3-flash-preview",
         messages,
         temperature: 0.7,
         max_tokens: 300,
@@ -51,7 +51,19 @@ Deno.serve(async (req) => {
 
     if (!res.ok) {
       const errText = await res.text();
-      console.error("OpenAI error:", res.status, errText);
+      console.error("AI gateway error:", res.status, errText);
+      if (res.status === 429) {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded, try again shortly." }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (res.status === 402) {
+        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in workspace settings." }), {
+          status: 402,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       return new Response(JSON.stringify({ error: "AI request failed", details: errText }), {
         status: res.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
