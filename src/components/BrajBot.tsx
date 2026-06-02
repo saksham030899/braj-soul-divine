@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -23,6 +24,7 @@ const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
 
 
 export default function BrajBot() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,6 +51,12 @@ export default function BrajBot() {
     setMessages(next);
     setInput("");
     setLoading(true);
+
+    if (!user) {
+      setMessages([...next, { role: "assistant", content: "Kripya pehle Login/Register kijiye 🙏" }]);
+      setLoading(false);
+      return;
+    }
 
     try {
       const conversationHistory = messages
