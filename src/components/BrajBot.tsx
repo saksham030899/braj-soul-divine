@@ -13,10 +13,10 @@ const WELCOME: Msg = {
 };
 
 const QUICK_REPLIES = [
-  { label: "🛕 Mathura Darshan", text: "Mathura darshan ke liye guide karein" },
-  { label: "🌸 Vrindavan Guide", text: "Vrindavan ka complete guide chahiye" },
-  { label: "🗓️ Festival Dates", text: "Braj ke aane wale festivals ki dates batayein" },
-  { label: "🗺️ Yatra Plan", text: "2 din ka Braj yatra plan banayein" },
+  { label: "Vrindavan temples?", text: "Vrindavan temples?" },
+  { label: "Mathura darshan plan?", text: "Mathura darshan plan?" },
+  { label: "Barsana Holi?", text: "Barsana Holi?" },
+  { label: "Yatra Plan 🗺️", text: "Yatra Plan 🗺️" },
 ];
 
 const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
