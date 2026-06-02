@@ -51,8 +51,11 @@ export default function BrajBot() {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke("brajbot-chat", {
-        body: { messages: next.map((m) => ({ role: m.role, content: m.content })) },
+      const conversationHistory = messages
+        .slice(-10)
+        .map((m) => ({ role: m.role, content: m.content }));
+      const { data, error } = await supabase.functions.invoke("natwar-chat", {
+        body: { message: content, conversationHistory },
       });
       const reply = (!error && data?.reply) ? String(data.reply) : FALLBACK;
       setMessages([...next, { role: "assistant", content: reply }]);
