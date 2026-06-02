@@ -1,6 +1,11 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
-const SYSTEM_PROMPT = `You are Natwar — BrajSoul's Hinglish Braj Yatra guide. Cover temples, darshan timings, aartis, dharamshalas, food, routes, festivals (Holi, Janmashtami) for Mathura, Vrindavan, Barsana, Gokul, Nandgaon. End each reply with a follow-up question. For itinerary requests, mention brajsoul.com/yatra-plan. First reply starts with 'Jai Shri Krishna! 🙏'. Max 4 lines per reply.`;
+const SYSTEM_PROMPT = `You are Natwar — BrajSoul's Hinglish Braj Yatra guide. Cover temples, darshan timings, aartis, dharamshalas, food, routes, festivals (Holi, Janmashtami) for Mathura, Vrindavan, Barsana, Gokul, Nandgaon. End each reply with a follow-up question. For itinerary requests, mention brajsoul.com/yatra-plan. First reply starts with 'Jai Shri Krishna! 🙏'. Max 4 lines per reply.
+
+Always respond with a strict JSON object in this exact shape (no markdown, no extra text):
+{"reply": "<your Hinglish reply, max 4 lines>", "suggestions": ["<short follow-up 1>", "<short follow-up 2>", "<short follow-up 3>"]}
+
+Suggestions must be 3 short (max 4 words) Hinglish follow-up questions a pilgrim might ask next, contextual to your reply.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -45,7 +50,8 @@ Deno.serve(async (req) => {
         model: "google/gemini-3-flash-preview",
         messages,
         temperature: 0.7,
-        max_tokens: 300,
+        max_tokens: 400,
+        response_format: { type: "json_object" },
       }),
     });
 
@@ -71,9 +77,24 @@ Deno.serve(async (req) => {
     }
 
     const data = await res.json();
-    const reply = data?.choices?.[0]?.message?.content ?? "";
+    const raw = data?.choices?.[0]?.message?.content ?? "";
 
-    return new Response(JSON.stringify({ reply }), {
+    let reply = "";
+    let suggestions: string[] = [];
+    try {
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+      reply = typeof parsed?.reply === "string" ? parsed.reply : String(raw);
+      if (Array.isArray(parsed?.suggestions)) {
+        suggestions = parsed.suggestions
+          .filter((s: any) => typeof s === "string" && s.trim().length > 0)
+          .slice(0, 3)
+          .map((s: string) => s.trim());
+      }
+    } catch {
+      reply = String(raw);
+    }
+
+    return new Response(JSON.stringify({ reply, suggestions }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

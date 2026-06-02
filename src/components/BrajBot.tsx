@@ -1,27 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Send, X } from "lucide-react";
+import { RotateCcw, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-type Msg = { role: "user" | "assistant"; content: string };
-
+type Msg = { role: "user" | "assistant"; content: string; suggestions?: string[] };
 
 const WELCOME: Msg = {
   role: "assistant",
   content:
     "Jai Shri Krishna! 🙏 Main Natwar hoon — aapka Braj yatra guide. Mathura, Vrindavan, Barsana aur Braj se related sawaal pooch sakte hain. 🦚",
+  suggestions: ["Vrindavan temples?", "Mathura darshan plan?", "Barsana Holi?", "Yatra Plan 🗺️"],
 };
 
-const QUICK_REPLIES = [
-  { label: "Vrindavan temples?", text: "Vrindavan temples?" },
-  { label: "Mathura darshan plan?", text: "Mathura darshan plan?" },
-  { label: "Barsana Holi?", text: "Barsana Holi?" },
-  { label: "Yatra Plan 🗺️", text: "Yatra Plan 🗺️" },
+const INITIAL_QUICK_REPLIES = [
+  "Vrindavan temples?",
+  "Mathura darshan plan?",
+  "Barsana Holi?",
+  "Yatra Plan 🗺️",
 ];
 
 const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
-
 
 export default function BrajBot() {
   const { user } = useAuth();
@@ -44,16 +43,26 @@ export default function BrajBot() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, open]);
 
+  const restart = () => {
+    if (loading) return;
+    setMessages([WELCOME]);
+    setInput("");
+    sessionStorage.removeItem("brajbot:msgs");
+  };
+
   const send = async (text: string) => {
     const content = text.trim();
     if (!content || loading) return;
-    const next = [...messages, { role: "user", content } as Msg];
+    const next: Msg[] = [...messages, { role: "user", content }];
     setMessages(next);
     setInput("");
     setLoading(true);
 
     if (!user) {
-      setMessages([...next, { role: "assistant", content: "Kripya pehle Login/Register kijiye 🙏" }]);
+      setMessages([
+        ...next,
+        { role: "assistant", content: "Kripya pehle Login/Register kijiye 🙏" },
+      ]);
       setLoading(false);
       return;
     }
@@ -65,8 +74,11 @@ export default function BrajBot() {
       const { data, error } = await supabase.functions.invoke("natwar-chat", {
         body: { message: content, conversationHistory },
       });
-      const reply = (!error && data?.reply) ? String(data.reply) : FALLBACK;
-      setMessages([...next, { role: "assistant", content: reply }]);
+      const reply = !error && data?.reply ? String(data.reply) : FALLBACK;
+      const suggestions = Array.isArray(data?.suggestions)
+        ? (data.suggestions as unknown[]).filter((s): s is string => typeof s === "string").slice(0, 3)
+        : [];
+      setMessages([...next, { role: "assistant", content: reply, suggestions }]);
     } catch {
       setMessages([...next, { role: "assistant", content: FALLBACK }]);
     } finally {
@@ -74,6 +86,15 @@ export default function BrajBot() {
     }
   };
 
+  const lastAssistantIdx = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === "assistant") return i;
+    }
+    return -1;
+  })();
+  const lastSuggestions =
+    !loading && lastAssistantIdx >= 0 ? messages[lastAssistantIdx].suggestions ?? [] : [];
+  const showInitialQuickReplies = messages.length <= 1 && lastSuggestions.length === 0 && !loading;
 
   return (
     <>
@@ -113,13 +134,24 @@ export default function BrajBot() {
                 <h3 className="font-display text-primary text-lg leading-none">🦚 Natwar</h3>
                 <p className="text-[11px] text-muted-foreground mt-1 font-body">Aapka Braj Yatra Guide</p>
               </div>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close chat"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={restart}
+                  disabled={loading}
+                  aria-label="Restart chat"
+                  title="Restart chat"
+                  className="text-muted-foreground hover:text-primary transition-colors p-1 disabled:opacity-40"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close chat"
+                  className="text-muted-foreground hover:text-primary transition-colors p-1"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             {/* Messages */}
@@ -151,15 +183,29 @@ export default function BrajBot() {
                 </div>
               )}
 
-              {messages.length <= 1 && !loading && (
+              {showInitialQuickReplies && (
                 <div className="pt-2 grid grid-cols-2 gap-2">
-                  {QUICK_REPLIES.map((q) => (
+                  {INITIAL_QUICK_REPLIES.map((q) => (
                     <button
-                      key={q.label}
-                      onClick={() => send(q.text)}
+                      key={q}
+                      onClick={() => send(q)}
                       className="text-xs font-body text-left rounded-lg border border-[#D97706]/30 hover:border-[#D97706] hover:bg-[#D97706]/10 px-2 py-2 transition-colors text-foreground"
                     >
-                      {q.label}
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {!showInitialQuickReplies && lastSuggestions.length > 0 && (
+                <div className="pt-1 flex flex-wrap gap-2">
+                  {lastSuggestions.map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => send(q)}
+                      className="text-xs font-body rounded-full border border-[#D97706]/30 hover:border-[#D97706] hover:bg-[#D97706]/10 px-3 py-1.5 transition-colors text-foreground"
+                    >
+                      {q}
                     </button>
                   ))}
                 </div>
