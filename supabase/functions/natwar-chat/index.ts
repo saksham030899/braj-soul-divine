@@ -7,6 +7,23 @@ Always respond with a strict JSON object in this exact shape (no markdown, no ex
 
 Suggestions must be 3 short (max 4 words) Hinglish follow-up questions a pilgrim might ask next, contextual to your reply.`;
 
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+const isChatMessage = (value: unknown): value is ChatMessage => {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as { role?: unknown; content?: unknown };
+  return (
+    typeof candidate.content === "string" &&
+    (candidate.role === "user" || candidate.role === "assistant")
+  );
+};
+
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -35,8 +52,8 @@ Deno.serve(async (req) => {
     const messages = [
       { role: "system", content: SYSTEM_PROMPT },
       ...history
-        .filter((m: any) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
-        .map((m: any) => ({ role: m.role, content: m.content })),
+        .filter(isChatMessage)
+        .map((m) => ({ role: m.role, content: m.content })),
       { role: "user", content: message },
     ];
 
@@ -86,9 +103,9 @@ Deno.serve(async (req) => {
       reply = typeof parsed?.reply === "string" ? parsed.reply : String(raw);
       if (Array.isArray(parsed?.suggestions)) {
         suggestions = parsed.suggestions
-          .filter((s: any) => typeof s === "string" && s.trim().length > 0)
+          .filter(isNonEmptyString)
           .slice(0, 3)
-          .map((s: string) => s.trim());
+          .map((s) => s.trim());
       }
     } catch {
       reply = String(raw);

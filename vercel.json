@@ -1,5 +1,23 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/mathura", "destination": "/index.html" },
+    { "source": "/vrindavan", "destination": "/index.html" },
+    { "source": "/barsana", "destination": "/index.html" },
+    { "source": "/nandgaon", "destination": "/index.html" },
+    { "source": "/gokul", "destination": "/index.html" },
+    { "source": "/yatra-planner", "destination": "/index.html" },
+    { "source": "/yatra-plan", "destination": "/index.html" },
+    { "source": "/kahaniyan", "destination": "/index.html" },
+    { "source": "/yatra", "destination": "/index.html" },
+    { "source": "/bazaar", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/blog", "destination": "/index.html" },
+    { "source": "/blog/mathura-vrindavan-2-day-itinerary", "destination": "/index.html" },
+    { "source": "/blog/barsana-lathmar-holi-guide-2026", "destination": "/index.html" },
+    { "source": "/blog/best-time-to-visit-braj-bhumi", "destination": "/index.html" }
   ]
 }

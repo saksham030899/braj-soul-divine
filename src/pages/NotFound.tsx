@@ -1,10 +1,17 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { applySeo } from "@/lib/applySeo";
 
 const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
+    applySeo({
+      title: "Page Not Found | BrajSoul",
+      description: "This BrajSoul page could not be found.",
+      path: location.pathname,
+      noindex: true,
+    });
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
 

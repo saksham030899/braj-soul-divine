@@ -133,10 +133,10 @@ export const getSeoForPath = (pathname: string): SeoConfig => {
 
   return (
     routeSeo[pathname] || {
-      title: "BrajSoul - Braj Bhumi Stories and Yatra Guide",
-      description:
-        "Explore Braj Bhumi with stories, temple guides, yatra planning and devotional travel guidance from BrajSoul.",
+      title: "Page Not Found | BrajSoul",
+      description: "This BrajSoul page could not be found.",
       path: pathname,
+      noindex: true,
     }
   );
 };
