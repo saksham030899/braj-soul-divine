@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +25,7 @@ const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
 
 export default function BrajBot() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -236,6 +238,27 @@ export default function BrajBot() {
                 <Send className="h-4 w-4" />
               </button>
             </form>
+
+            {/* Quick reply chips below input */}
+            <div className="flex flex-wrap gap-2 px-3 pb-3 border-t border-[#D97706]/20 pt-2">
+              {INITIAL_QUICK_REPLIES.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => {
+                    if (q === "Yatra Plan 🗺️") {
+                      navigate("/yatra-plan");
+                      setOpen(false);
+                      return;
+                    }
+                    send(q);
+                  }}
+                  disabled={loading}
+                  className="text-xs font-body rounded-full border border-[#D97706]/30 hover:border-[#D97706] hover:bg-[#D97706]/10 px-3 py-1.5 transition-colors text-foreground disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
