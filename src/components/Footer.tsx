@@ -15,7 +15,7 @@ const info = [
   { name: "Blog", path: "/blog" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
-
+  { name: "Trust & Privacy", path: "/trust" },
 ];
 
 const Footer = () => (

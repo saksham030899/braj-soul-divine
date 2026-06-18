@@ -21,6 +21,7 @@ import Contact from "./pages/Contact";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import Story from "./pages/Story";
+import Trust from "./pages/Trust";
 import NotFound from "./pages/NotFound";
 import BrajBot from "./components/BrajBot";
 import SEO from "./components/SEO";
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/stories/:slug" element={<Story />} />
+            <Route path="/trust" element={<Trust />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <BrajBot />
