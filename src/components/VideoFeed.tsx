@@ -1,23 +1,27 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import brajLane from "@/assets/braj-lane.jpg";
 import brajTemple from "@/assets/braj-temple.jpg";
 import brajPilgrimage from "@/assets/braj-pilgrimage.jpg";
 
 const articles = [
   {
+    slug: "vrindavan-ki-galiyan",
     title: "वृंदावन की गलियाँ — A Walk Through Vrindavan",
     desc: "Wander the golden lanes where every stone whispers Krishna's name.",
     image: brajLane,
     alt: "Narrow Vrindavan temple lane bathed in golden light",
   },
   {
+    slug: "banke-bihari-ka-rahasya",
     title: "बांके बिहारी का रहस्य — Secrets of Banke Bihari",
     desc: "Lit lamps, drifting incense, and the hidden mysteries within the sanctum.",
     image: brajTemple,
     alt: "Devotional temple interior with lit oil lamps and incense smoke",
   },
   {
+    slug: "84-kos-parikrama",
     title: "84 कोस परिक्रमा — The Sacred Walk",
     desc: "An aerial journey across the timeless pilgrimage path of Braj.",
     image: brajPilgrimage,
@@ -46,8 +50,9 @@ const VideoFeed = () => (
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
             whileHover={{ y: -6 }}
-            className="group relative bg-card border border-border rounded-xl overflow-hidden cursor-pointer flex flex-col h-[420px] shadow-md hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/40 transition-all duration-300"
+            className="group relative bg-card border border-border rounded-xl overflow-hidden flex flex-col h-[420px] shadow-md hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/40 transition-all duration-300"
           >
+            <Link to={`/stories/${a.slug}`} className="absolute inset-0 z-10" aria-label={a.title} />
             {/* Image area — 60% top */}
             <div className="relative h-[60%] overflow-hidden">
               <img
