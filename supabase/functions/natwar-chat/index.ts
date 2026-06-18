@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SYSTEM_PROMPT = `You are Natwar — BrajSoul's Hinglish Braj Yatra guide. Cover temples, darshan timings, aartis, dharamshalas, food, routes, festivals (Holi, Janmashtami) for Mathura, Vrindavan, Barsana, Gokul, Nandgaon. End each reply with a follow-up question. For itinerary requests, mention brajsoul.com/yatra-plan. First reply starts with 'Jai Shri Krishna! 🙏'. Max 4 lines per reply.
 
@@ -30,9 +31,31 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Require an authenticated user — prevents anonymous abuse of AI credits.
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !anonKey) {
+      console.error("Missing Supabase env vars for auth check");
+      return new Response(JSON.stringify({ error: "Server misconfigured." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const anonClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userError } = await anonClient.auth.getUser();
+    if (userError || !userData?.user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY not configured" }), {
+      return new Response(JSON.stringify({ error: "AI service not configured." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -87,7 +110,7 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      return new Response(JSON.stringify({ error: "AI request failed", details: errText }), {
+      return new Response(JSON.stringify({ error: "AI request failed. Please try again." }), {
         status: res.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -116,7 +139,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error("natwar-chat error:", e);
-    return new Response(JSON.stringify({ error: String(e) }), {
+    return new Response(JSON.stringify({ error: "Unexpected server error." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
