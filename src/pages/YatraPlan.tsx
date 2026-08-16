@@ -466,10 +466,10 @@ const YatraPlan = () => {
       <section className="px-4 pb-20">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
           {[
-            { t: "24h Delivery", s: "Fast turnaround" },
-            { t: "WhatsApp Support", s: "Premium plans" },
-            { t: "Devotion-First", s: "Bhakti planning" },
-            { t: "Local Expertise", s: "Born in Braj" },
+            { t: "24h Personalized Plan", s: "Fast turnaround after payment" },
+            { t: "WhatsApp Support", s: "Available with Standard & Premium" },
+            { t: "Bhakti-First Planning", s: "Darshan, temples & spiritual experiences" },
+            { t: "Local Braj Knowledge", s: "Routes, temples, food & local insights" },
           ].map((x) => (
             <div key={x.t} className="rounded-lg border border-border bg-card p-4">
               <div className="text-primary mb-1">✅</div>
