@@ -43,36 +43,67 @@ const packages = [
     id: "basic",
     name: "Basic",
     price: "₹99",
-    tag: "1 Town · 1 Day",
-    features: ["Single town focus", "1-day PDF itinerary", "Temple timings", "Email delivery"],
+    tag: "1 Town • 1 Day",
+    features: ["Single town focus", "1-day personalized itinerary", "Temple timings", "Email delivery"],
     highlight: false,
   },
   {
     id: "standard",
     name: "Standard",
     price: "₹299",
-    tag: "2–3 Towns · 3 Days",
-    features: ["Multi-town route", "3-day PDF plan", "Hotel & stay links", "Food guide", "Email + WhatsApp"],
+    tag: "2–3 Towns • 3 Days",
+    features: [
+      "Multi-town route",
+      "3-day personalized itinerary",
+      "Hotel & stay recommendations",
+      "Food guide",
+      "Email + WhatsApp delivery",
+    ],
     highlight: true,
   },
   {
     id: "premium",
     name: "Premium",
     price: "₹499",
-    tag: "Full Braj · 7 Days",
-    features: ["All 5 dhams covered", "7-day complete plan", "Premium stay options", "WhatsApp support", "Local guide contacts"],
+    tag: "Full Braj • 7 Days",
+    features: [
+      "All 5 sacred towns",
+      "7-day personalized itinerary",
+      "Recommended premium stays",
+      "WhatsApp support",
+      "Local guide information",
+    ],
     highlight: false,
   },
 ];
 
 const steps = [
-  { icon: ClipboardList, title: "Form Bharo", desc: "Apni preferences share karein" },
-  { icon: CreditCard, title: "Payment Karo", desc: "Secure link WhatsApp pe" },
-  { icon: Clock, title: "24h Mein Ready", desc: "Hand-crafted by Braj experts" },
-  { icon: Send, title: "PDF Delivery", desc: "Email + WhatsApp pe milega" },
+  {
+    icon: ClipboardList,
+    title: "अपनी पसंद बताएं",
+    desc: "Share your travel dates, group size, towns and preferences",
+  },
+  {
+    icon: MessageCircle,
+    title: "Payment Link पाएं",
+    desc: "Payment link WhatsApp/Email पर प्राप्त करें",
+  },
+  {
+    icon: CreditCard,
+    title: "भुगतान करें",
+    desc: "Payment ke baad hum aapka personalized Braj plan taiyaar karenge",
+  },
+  {
+    icon: Send,
+    title: "24 घंटे में Plan पाएं",
+    desc: "Personalized itinerary Email + WhatsApp पर प्राप्त करें",
+  },
 ];
 
 const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"];
+const START_POINTS = ["Delhi", "Agra", "Mathura", "Vrindavan", "Bharatpur", "Other"];
+const TRAVEL_MODES = ["Own Vehicle", "Cab", "Train + Local Transport", "Bus", "Not Decided"];
+
 
 type YatraForm = {
   name: string;
@@ -82,6 +113,8 @@ type YatraForm = {
   travelDate: string;
   days: string;
   groupSize: string;
+  startingFrom: string;
+  travelMode: string;
   budget: string;
   requirements: string;
   package: string;
@@ -97,10 +130,13 @@ const YatraPlan = () => {
     travelDate: "",
     days: "",
     groupSize: "",
+    startingFrom: "",
+    travelMode: "",
     budget: "",
     requirements: "",
     package: "standard",
   });
+
 
   const update = <K extends keyof YatraForm>(k: K, v: YatraForm[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -126,10 +162,43 @@ const YatraPlan = () => {
       return;
     }
   
-    if (!form.name || !form.email || !form.whatsapp || form.towns.length === 0) {
-      toast.error("Kripya saari zaruri jaankari bharein 🙏");
+    if (!form.name.trim()) {
+      toast.error("Kripya apna naam bharein 🙏");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      toast.error("Kripya sahi email address bharein 🙏");
+      return;
+    }
+    if (!form.whatsapp.trim()) {
+      toast.error("Kripya WhatsApp number bharein 🙏");
+      return;
+    }
+    if (!form.travelDate) {
+      toast.error("Kripya travel date choose karein 🙏");
+      return;
+    }
+    if (!form.days) {
+      toast.error("Kripya yatra ki avadhi (days) batayein 🙏");
+      return;
+    }
+    if (!form.groupSize) {
+      toast.error("Kripya yatriyon ki sankhya batayein 🙏");
+      return;
+    }
+    if (!form.startingFrom) {
+      toast.error("Kripya batayein yatra kahaan se shuru hogi 🙏");
+      return;
+    }
+    if (form.towns.length === 0) {
+      toast.error("Kripya kam se kam ek town choose karein 🙏");
+      return;
+    }
+    if (!form.package) {
+      toast.error("Kripya ek package choose karein 🙏");
+      return;
+    }
+
   
     await fetch("https://formspree.io/f/mvzlbzkr", {
       method: "POST",
@@ -168,19 +237,28 @@ const YatraPlan = () => {
           <h1 className="font-display text-3xl sm:text-5xl text-foreground mb-4 leading-tight">
             आपकी ब्रज यात्रा — <span className="text-primary">हमारे हाथों में</span> 🙏
           </h1>
-          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto mb-8">
-            Personalized itinerary with temples, routes, stay & food — crafted by local Braj experts.
+          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto mb-6">
+            Personalized itinerary with temples, routes, stay & food — thoughtfully planned for your Braj Yatra.
           </p>
+          <div className="flex flex-wrap justify-center gap-2 mb-8 text-xs sm:text-sm">
+            <span className="rounded-full border border-primary/40 bg-primary/5 text-primary px-3 py-1">
+              ⏱️ Payment Link Within 1 Hour
+            </span>
+            <span className="rounded-full border border-primary/40 bg-primary/5 text-primary px-3 py-1">
+              📋 Personalized Plan Within 24 Hours After Payment
+            </span>
+          </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Button onClick={() => scrollTo("pricing")} className="bg-primary hover:bg-primary/90 text-primary-foreground">
               📋 अपना Plan Order करें
             </Button>
             <a href={WHATSAPP} target="_blank" rel="noreferrer">
               <Button variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">
-                📞 WhatsApp pe Poochein
+                📞 WhatsApp पर पूछें
               </Button>
             </a>
           </div>
+
         </div>
       </section>
 
@@ -288,17 +366,40 @@ const YatraPlan = () => {
                   <Input value={form.whatsapp} onChange={(e) => update("whatsapp", e.target.value)} placeholder="+91 ..." />
                 </div>
                 <div>
-                  <Label>Travel Date</Label>
+                  <Label>Travel Date *</Label>
                   <Input type="date" value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} />
                 </div>
                 <div>
-                  <Label>Days</Label>
-                  <Input type="number" min={1} value={form.days} onChange={(e) => update("days", e.target.value)} placeholder="e.g. 3" />
+                  <Label>यात्रा की अवधि / Trip Duration *</Label>
+                  <Input type="number" min={1} value={form.days} onChange={(e) => update("days", e.target.value)} placeholder="e.g. 3 days" />
                 </div>
                 <div>
-                  <Label>Group Size</Label>
+                  <Label>यात्रियों की संख्या / Travellers *</Label>
                   <Input type="number" min={1} value={form.groupSize} onChange={(e) => update("groupSize", e.target.value)} placeholder="e.g. 4" />
                 </div>
+                <div>
+                  <Label>यात्रा कहाँ से शुरू होगी? / Starting From *</Label>
+                  <Select value={form.startingFrom} onValueChange={(v) => update("startingFrom", v)}>
+                    <SelectTrigger><SelectValue placeholder="Choose starting city" /></SelectTrigger>
+                    <SelectContent>
+                      {START_POINTS.map((s) => (
+                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>यात्रा का साधन / Travel Mode</Label>
+                  <Select value={form.travelMode} onValueChange={(v) => update("travelMode", v)}>
+                    <SelectTrigger><SelectValue placeholder="Choose travel mode" /></SelectTrigger>
+                    <SelectContent>
+                      {TRAVEL_MODES.map((m) => (
+                        <SelectItem key={m} value={m}>{m}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
               </div>
 
               <div>
@@ -314,7 +415,7 @@ const YatraPlan = () => {
               </div>
 
               <div>
-                <Label>Budget</Label>
+                <Label>अनुमानित बजट / Approx. Budget</Label>
                 <Select value={form.budget} onValueChange={(v) => update("budget", v)}>
                   <SelectTrigger><SelectValue placeholder="Choose budget" /></SelectTrigger>
                   <SelectContent>
@@ -365,10 +466,10 @@ const YatraPlan = () => {
       <section className="px-4 pb-20">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
           {[
-            { t: "24h Delivery", s: "Fast turnaround" },
-            { t: "WhatsApp Support", s: "Premium plans" },
-            { t: "Devotion-First", s: "Bhakti planning" },
-            { t: "Local Expertise", s: "Born in Braj" },
+            { t: "24h Personalized Plan", s: "Fast turnaround after payment" },
+            { t: "WhatsApp Support", s: "Available with Standard & Premium" },
+            { t: "Bhakti-First Planning", s: "Darshan, temples & spiritual experiences" },
+            { t: "Local Braj Knowledge", s: "Routes, temples, food & local insights" },
           ].map((x) => (
             <div key={x.t} className="rounded-lg border border-border bg-card p-4">
               <div className="text-primary mb-1">✅</div>
