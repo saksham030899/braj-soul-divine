@@ -191,17 +191,49 @@ const YatraPlan = () => {
       return;
     }
 
+    const pkg = packages.find((p) => p.id === form.package);
 
-  
+    const payload = {
+      _subject: `🙏 New Braj Yatra Plan Request – ${form.name.trim()}`,
+      "Status": "⚠️ Payment Pending / Action Required — share payment link within 1 hour",
+
+      "— Customer Details —": "",
+      "Name": form.name.trim(),
+      "Email": form.email.trim(),
+      "WhatsApp": form.whatsapp.trim(),
+
+      "— Yatra Details —": " ",
+      "Travel Date": form.travelDate,
+      "Trip Duration": `${form.days} day(s)`,
+      "Travellers": `${form.groupSize} person(s)`,
+      "Starting From": form.startingFrom,
+      "Towns to Visit": form.towns.join(", "),
+
+      "— Preferences —": "  ",
+      "Travel Mode": form.travelMode || "Not specified",
+      "Approx. Budget": form.budget ? `₹${form.budget}` : "Not specified",
+      "Special Requirements": form.requirements.trim() || "None",
+
+      "— Package —": "   ",
+      "Package Selected": pkg ? `${pkg.name} — ${pkg.price} (${pkg.tag})` : form.package,
+      "Amount Payable": pkg?.price ?? "—",
+      "Payment Status": "Pending — payment link not yet sent",
+
+      "Request Received At": new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+    };
+
     await fetch("https://formspree.io/f/mvzlbzkr", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify(payload),
     });
-  
-    toast.success("Order received! Ab WhatsApp pe confirm karein 🙏");
 
-    const pkg = packages.find((p) => p.id === form.package);
+    toast.success("🙏 Aapki request mil gayi hai!", {
+      description:
+        "Hum aapki details review kar rahe hain. Payment instructions WhatsApp/Email par 1 ghante mein bheje jayenge. Payment ke baad 24 ghante mein aapka personalized plan taiyaar hoga.",
+      duration: 8000,
+    });
+
     const msg = encodeURIComponent(
       `Namaste BrajSoul 🙏
     
