@@ -344,105 +344,158 @@ const YatraPlan = () => {
             <h2 className="font-display text-2xl sm:text-3xl text-center text-foreground mb-2">अपना Plan Order करें</h2>
             <p className="text-center text-muted-foreground mb-8 text-sm">Fill the form — we'll handle the rest 🙏</p>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label>Name *</Label>
-                  <Input value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Apna naam" />
+            <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+              {/* 1. Contact details */}
+              <fieldset className="space-y-4">
+                <legend className="font-display text-lg text-primary">1. आपकी जानकारी / Your Details</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="yp-name">पूरा नाम / Full Name *</Label>
+                    <Input id="yp-name" className={`mt-1 ${errClass("name")}`} value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="e.g. Radha Sharma" maxLength={100} />
+                    {fieldError("name")}
+                  </div>
+                  <div>
+                    <Label htmlFor="yp-email">ईमेल / Email *</Label>
+                    <Input id="yp-email" type="email" className={`mt-1 ${errClass("email")}`} value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@email.com" />
+                    {fieldError("email")}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <Label htmlFor="yp-wa">WhatsApp Number *</Label>
+                    <Input id="yp-wa" type="tel" inputMode="tel" className={`mt-1 ${errClass("whatsapp")}`} value={form.whatsapp} onChange={(e) => update("whatsapp", e.target.value)} placeholder="+91 98765 43210" />
+                    {fieldError("whatsapp") ?? (
+                      <p className="text-xs text-muted-foreground mt-1">Payment link aur plan isi number par bheja jayega</p>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <Label>Email *</Label>
-                  <Input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@email.com" />
-                </div>
-                <div>
-                  <Label>WhatsApp *</Label>
-                  <Input value={form.whatsapp} onChange={(e) => update("whatsapp", e.target.value)} placeholder="+91 ..." />
-                </div>
-                <div>
-                  <Label>Travel Date *</Label>
-                  <Input type="date" value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} />
-                </div>
-                <div>
-                  <Label>यात्रा की अवधि / Trip Duration *</Label>
-                  <Input type="number" min={1} value={form.days} onChange={(e) => update("days", e.target.value)} placeholder="e.g. 3 days" />
-                </div>
-                <div>
-                  <Label>यात्रियों की संख्या / Travellers *</Label>
-                  <Input type="number" min={1} value={form.groupSize} onChange={(e) => update("groupSize", e.target.value)} placeholder="e.g. 4" />
-                </div>
-                <div>
-                  <Label>यात्रा कहाँ से शुरू होगी? / Starting From *</Label>
-                  <Select value={form.startingFrom} onValueChange={(v) => update("startingFrom", v)}>
-                    <SelectTrigger><SelectValue placeholder="Choose starting city" /></SelectTrigger>
-                    <SelectContent>
-                      {START_POINTS.map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>यात्रा का साधन / Travel Mode</Label>
-                  <Select value={form.travelMode} onValueChange={(v) => update("travelMode", v)}>
-                    <SelectTrigger><SelectValue placeholder="Choose travel mode" /></SelectTrigger>
-                    <SelectContent>
-                      {TRAVEL_MODES.map((m) => (
-                        <SelectItem key={m} value={m}>{m}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+              </fieldset>
+
+              {/* 2. Yatra details */}
+              <fieldset className="space-y-4">
+                <legend className="font-display text-lg text-primary">2. यात्रा विवरण / Yatra Details</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="yp-date">यात्रा की तारीख / Travel Date *</Label>
+                    <Input id="yp-date" type="date" className={`mt-1 ${errClass("travelDate")}`} value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} min={new Date().toISOString().slice(0, 10)} />
+                    {fieldError("travelDate")}
+                  </div>
+                  <div>
+                    <Label htmlFor="yp-days">कितने दिन / Trip Duration (days) *</Label>
+                    <Input id="yp-days" type="number" min={1} max={30} className={`mt-1 ${errClass("days")}`} value={form.days} onChange={(e) => update("days", e.target.value)} placeholder="e.g. 3" />
+                    {fieldError("days")}
+                  </div>
+                  <div>
+                    <Label htmlFor="yp-group">यात्रियों की संख्या / Travellers *</Label>
+                    <Input id="yp-group" type="number" min={1} max={100} className={`mt-1 ${errClass("groupSize")}`} value={form.groupSize} onChange={(e) => update("groupSize", e.target.value)} placeholder="e.g. 4" />
+                    {fieldError("groupSize")}
+                  </div>
+                  <div>
+                    <Label>यात्रा कहाँ से शुरू होगी? / Starting From *</Label>
+                    <Select value={form.startingFrom} onValueChange={(v) => update("startingFrom", v)}>
+                      <SelectTrigger className={`mt-1 ${errClass("startingFrom")}`}><SelectValue placeholder="Select your city" /></SelectTrigger>
+                      <SelectContent>
+                        {START_POINTS.map((s) => (
+                          <SelectItem key={s} value={s}>{s}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldError("startingFrom")}
+                  </div>
                 </div>
 
-              </div>
-
-              <div>
-                <Label className="mb-2 block">Towns to Visit *</Label>
-                <div className="flex flex-wrap gap-3">
-                  {TOWNS.map((t) => (
-                    <label key={t} className="flex items-center gap-2 px-3 py-2 border border-border rounded-md hover:border-primary/50 cursor-pointer">
-                      <Checkbox checked={form.towns.includes(t)} onCheckedChange={() => toggleTown(t)} />
-                      <span className="text-sm text-foreground">{t}</span>
-                    </label>
-                  ))}
+                <div>
+                  <Label className="mb-1 block">कौन-कौन से धाम? / Towns to Visit *</Label>
+                  <p className="text-xs text-muted-foreground mb-2">Ek ya zyada select karein</p>
+                  <div className="flex flex-wrap gap-3">
+                    {TOWNS.map((t) => (
+                      <label
+                        key={t}
+                        className={`flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer transition-colors ${
+                          form.towns.includes(t) ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
+                        }`}
+                      >
+                        <Checkbox checked={form.towns.includes(t)} onCheckedChange={() => toggleTown(t)} />
+                        <span className="text-sm text-foreground">{t}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {fieldError("towns")}
                 </div>
-              </div>
+              </fieldset>
 
-              <div>
-                <Label>अनुमानित बजट / Approx. Budget</Label>
-                <Select value={form.budget} onValueChange={(v) => update("budget", v)}>
-                  <SelectTrigger><SelectValue placeholder="Choose budget" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="bhakti">Bhakti — ₹1k–3k/day</SelectItem>
-                    <SelectItem value="comfort">Comfort — ₹3k–6k/day</SelectItem>
-                    <SelectItem value="grand">Grand — ₹6k+/day</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* 3. Preferences */}
+              <fieldset className="space-y-4">
+                <legend className="font-display text-lg text-primary">3. आपकी पसंद / Preferences <span className="text-xs text-muted-foreground font-sans">(optional)</span></legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label>यात्रा का साधन / Travel Mode</Label>
+                    <Select value={form.travelMode} onValueChange={(v) => update("travelMode", v)}>
+                      <SelectTrigger className="mt-1"><SelectValue placeholder="How will you travel?" /></SelectTrigger>
+                      <SelectContent>
+                        {TRAVEL_MODES.map((m) => (
+                          <SelectItem key={m} value={m}>{m}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>अनुमानित बजट / Approx. Budget</Label>
+                    <Select value={form.budget} onValueChange={(v) => update("budget", v)}>
+                      <SelectTrigger className="mt-1"><SelectValue placeholder="Per day budget" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="bhakti">Bhakti — ₹1k–3k/day</SelectItem>
+                        <SelectItem value="comfort">Comfort — ₹3k–6k/day</SelectItem>
+                        <SelectItem value="grand">Grand — ₹6k+/day</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="yp-req">खास ज़रूरतें / Special Requirements</Label>
+                  <Textarea
+                    id="yp-req"
+                    className={`mt-1 ${errClass("requirements")}`}
+                    value={form.requirements}
+                    onChange={(e) => update("requirements", e.target.value)}
+                    placeholder="Senior citizens, wheelchair, food preference, temple wish-list..."
+                    maxLength={1000}
+                    rows={3}
+                  />
+                  {fieldError("requirements") ?? (
+                    <p className="text-xs text-muted-foreground mt-1">{form.requirements.length}/1000</p>
+                  )}
+                </div>
+              </fieldset>
 
-              <div>
-                <Label>Special Requirements</Label>
-                <Textarea value={form.requirements} onChange={(e) => update("requirements", e.target.value)} placeholder="Senior citizens, dietary needs, etc." />
-              </div>
-
-              <div>
-                <Label className="mb-2 block">Package *</Label>
+              {/* 4. Package */}
+              <fieldset className="space-y-3">
+                <legend className="font-display text-lg text-primary">4. Package चुनें / Choose Package *</legend>
                 <RadioGroup value={form.package} onValueChange={(v) => update("package", v)} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {packages.map((p) => (
-                    <label
-                      key={p.id}
-                      className={`flex items-center gap-2 p-3 rounded-md border cursor-pointer ${
-                        form.package === p.id ? "border-primary bg-primary/5" : "border-border"
-                      }`}
-                    >
-                      <RadioGroupItem value={p.id} />
-                      <div>
-                        <div className="text-sm font-semibold text-foreground">{p.name}</div>
-                        <div className="text-xs text-primary">{p.price}</div>
-                      </div>
-                    </label>
-                  ))}
+                  {packages.map((p) => {
+                    const selected = form.package === p.id;
+                    return (
+                      <label
+                        key={p.id}
+                        className={`relative flex items-center gap-2 p-3 rounded-md border cursor-pointer transition-all ${
+                          selected
+                            ? "border-primary bg-primary/10 ring-1 ring-primary shadow-sm shadow-primary/20"
+                            : "border-border hover:border-primary/50"
+                        }`}
+                      >
+                        <RadioGroupItem value={p.id} />
+                        <div>
+                          <div className="text-sm font-semibold text-foreground">{p.name}</div>
+                          <div className="text-xs text-primary">{p.price} • {p.tag}</div>
+                        </div>
+                        {selected && (
+                          <CheckCircle2 size={16} className="text-primary absolute top-2 right-2" />
+                        )}
+                      </label>
+                    );
+                  })}
                 </RadioGroup>
-              </div>
+                {fieldError("package")}
+              </fieldset>
+
 
               <Button type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                 🙏 Plan Order Karein
