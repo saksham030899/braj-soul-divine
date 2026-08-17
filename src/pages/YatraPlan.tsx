@@ -136,17 +136,26 @@ const YatraPlan = () => {
     requirements: "",
     package: "standard",
   });
+  const [errors, setErrors] = useState<Partial<Record<keyof YatraForm, string>>>({});
 
-
-  const update = <K extends keyof YatraForm>(k: K, v: YatraForm[K]) =>
+  const update = <K extends keyof YatraForm>(k: K, v: YatraForm[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
+    setErrors((prev) => (prev[k] ? { ...prev, [k]: undefined } : prev));
+  };
 
   const toggleTown = (t: string) => {
     setForm((f) => ({
       ...f,
       towns: f.towns.includes(t) ? f.towns.filter((x) => x !== t) : [...f.towns, t],
     }));
+    setErrors((prev) => (prev.towns ? { ...prev, towns: undefined } : prev));
   };
+
+  const fieldError = (k: keyof YatraForm) =>
+    errors[k] ? <p className="text-xs text-destructive mt-1">{errors[k]}</p> : null;
+
+  const errClass = (k: keyof YatraForm) => (errors[k] ? "border-destructive" : "");
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
