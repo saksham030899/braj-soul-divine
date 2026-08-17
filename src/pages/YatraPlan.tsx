@@ -170,43 +170,27 @@ const YatraPlan = () => {
       });
       return;
     }
-  
-    if (!form.name.trim()) {
-      toast.error("Kripya apna naam bharein 🙏");
+
+    const errs: Partial<Record<keyof YatraForm, string>> = {};
+    if (!form.name.trim()) errs.name = "Kripya apna naam bharein";
+    else if (form.name.trim().length > 100) errs.name = "Naam 100 characters se kam hona chahiye";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = "Sahi email address bharein";
+    if (!/^[+\d][\d\s-]{7,15}$/.test(form.whatsapp.trim())) errs.whatsapp = "10 digit ka sahi WhatsApp number bharein";
+    if (!form.travelDate) errs.travelDate = "Travel date choose karein";
+    if (!form.days || Number(form.days) < 1) errs.days = "Kitne din ki yatra hai?";
+    if (!form.groupSize || Number(form.groupSize) < 1) errs.groupSize = "Kitne yatri ja rahe hain?";
+    if (!form.startingFrom) errs.startingFrom = "Yatra kahaan se shuru hogi?";
+    if (form.towns.length === 0) errs.towns = "Kam se kam ek town choose karein";
+    if (!form.package) errs.package = "Ek package choose karein";
+    if (form.requirements.trim().length > 1000) errs.requirements = "Maximum 1000 characters";
+
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      toast.error("Kripya highlighted fields sahi bharein 🙏");
+      document.getElementById("order-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      toast.error("Kripya sahi email address bharein 🙏");
-      return;
-    }
-    if (!form.whatsapp.trim()) {
-      toast.error("Kripya WhatsApp number bharein 🙏");
-      return;
-    }
-    if (!form.travelDate) {
-      toast.error("Kripya travel date choose karein 🙏");
-      return;
-    }
-    if (!form.days) {
-      toast.error("Kripya yatra ki avadhi (days) batayein 🙏");
-      return;
-    }
-    if (!form.groupSize) {
-      toast.error("Kripya yatriyon ki sankhya batayein 🙏");
-      return;
-    }
-    if (!form.startingFrom) {
-      toast.error("Kripya batayein yatra kahaan se shuru hogi 🙏");
-      return;
-    }
-    if (form.towns.length === 0) {
-      toast.error("Kripya kam se kam ek town choose karein 🙏");
-      return;
-    }
-    if (!form.package) {
-      toast.error("Kripya ek package choose karein 🙏");
-      return;
-    }
+
 
   
     await fetch("https://formspree.io/f/mvzlbzkr", {
