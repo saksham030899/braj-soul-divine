@@ -193,40 +193,61 @@ const YatraPlan = () => {
 
     const pkg = packages.find((p) => p.id === form.package);
 
+    const summary = `BrajSoul — Yatra Plan Order Summary
+=====================================
+
+CUSTOMER
+Name: ${form.name.trim()}
+Email: ${form.email.trim()}
+WhatsApp: ${form.whatsapp.trim()}
+
+YATRA
+Travel Date: ${form.travelDate}
+Duration: ${form.days} day(s)
+Travellers: ${form.groupSize} person(s)
+Starting From: ${form.startingFrom}
+Towns: ${form.towns.join(", ")}
+
+PREFERENCES
+Travel Mode: ${form.travelMode || "Not specified"}
+Approx. Budget: ${form.budget ? `₹${form.budget}` : "Not specified"}
+Special Requirements: ${form.requirements.trim() || "None"}
+
+PACKAGE
+Name: ${pkg?.name ?? form.package}
+Price: ${pkg?.price ?? "—"}
+Tag: ${pkg?.tag ?? "—"}
+
+STATUS
+New Request / Payment Pending
+
+Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`;
+
     const payload = {
       _subject: `🙏 New Braj Yatra Plan Request – ${form.name.trim()}`,
-      "Status": "⚠️ Payment Pending / Action Required — share payment link within 1 hour",
-
-      "— Customer Details —": "",
-      "Name": form.name.trim(),
-      "Email": form.email.trim(),
-      "WhatsApp": form.whatsapp.trim(),
-
-      "— Yatra Details —": " ",
-      "Travel Date": form.travelDate,
-      "Trip Duration": `${form.days} day(s)`,
-      "Travellers": `${form.groupSize} person(s)`,
-      "Starting From": form.startingFrom,
-      "Towns to Visit": form.towns.join(", "),
-
-      "— Preferences —": "  ",
-      "Travel Mode": form.travelMode || "Not specified",
-      "Approx. Budget": form.budget ? `₹${form.budget}` : "Not specified",
-      "Special Requirements": form.requirements.trim() || "None",
-
-      "— Package —": "   ",
-      "Package Selected": pkg ? `${pkg.name} — ${pkg.price} (${pkg.tag})` : form.package,
-      "Amount Payable": pkg?.price ?? "—",
-      "Payment Status": "Pending — payment link not yet sent",
-
-      "Request Received At": new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+      _replyto: form.email.trim(),
+      message: summary,
     };
 
-    await fetch("https://formspree.io/f/mvzlbzkr", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    let ok = false;
+    try {
+      const response = await fetch("https://formspree.io/f/mvzlbzkr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      ok = response.ok;
+    } catch {
+      ok = false;
+    }
+
+    if (!ok) {
+      toast.error("Request bhejne mein dikkat aayi 😔", {
+        description: "Kripya thodi der baad dobara try karein ya WhatsApp par sampark karein.",
+        duration: 8000,
+      });
+      return;
+    }
 
     toast.success("🙏 Aapki request mil gayi hai!", {
       description:
@@ -236,15 +257,23 @@ const YatraPlan = () => {
 
     const msg = encodeURIComponent(
       `Namaste BrajSoul 🙏
-    
-    Mera Order:
-    ➤ Naam: ${form.name}
-    ➤ Package: ${pkg?.name} (${pkg?.price})
-    ➤ Towns: ${form.towns.join(", ")}
-    ➤ Travel Date: ${form.travelDate}
-    ➤ Group Size: ${form.groupSize}
-    
-    Payment kaise karein? 🙏`
+
+Mera Order:
+➤ Naam: ${form.name.trim()}
+➤ Email: ${form.email.trim()}
+➤ WhatsApp: ${form.whatsapp.trim()}
+➤ Travel Date: ${form.travelDate}
+➤ Duration: ${form.days} day(s)
+➤ Travellers: ${form.groupSize}
+➤ Starting From: ${form.startingFrom}
+➤ Towns: ${form.towns.join(", ")}
+➤ Travel Mode: ${form.travelMode || "Not specified"}
+➤ Budget: ${form.budget ? `₹${form.budget}` : "Not specified"}
+➤ Requirements: ${form.requirements.trim() || "None"}
+➤ Package: ${pkg?.name ?? form.package} (${pkg?.price ?? "—"}${pkg?.tag ? ` — ${pkg.tag}` : ""})
+➤ Status: New Request / Payment Pending
+
+Payment kaise karein? 🙏`
     );
     window.open(`https://wa.me/919335940131?text=${msg}`, "_blank");
   };
