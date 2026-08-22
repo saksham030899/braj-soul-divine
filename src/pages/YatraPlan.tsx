@@ -193,6 +193,13 @@ const YatraPlan = () => {
 
     const pkg = packages.find((p) => p.id === form.package);
 
+    const BUDGET_LABELS: Record<string, string> = {
+      bhakti: "Bhakti — ₹1k–3k/day",
+      comfort: "Comfort — ₹3k–6k/day",
+      grand: "Grand — ₹6k+/day",
+    };
+    const budgetLabel = BUDGET_LABELS[form.budget] || "Not specified";
+
     const summary = `BrajSoul — Yatra Plan Order Summary
 =====================================
 
@@ -210,7 +217,7 @@ Towns: ${form.towns.join(", ")}
 
 PREFERENCES
 Travel Mode: ${form.travelMode || "Not specified"}
-Approx. Budget: ${form.budget ? `₹${form.budget}` : "Not specified"}
+Approx. Budget: ${budgetLabel}
 Special Requirements: ${form.requirements.trim() || "None"}
 
 PACKAGE
