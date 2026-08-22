@@ -217,7 +217,7 @@ Towns: ${form.towns.join(", ")}
 
 PREFERENCES
 Travel Mode: ${form.travelMode || "Not specified"}
-Approx. Budget: ${form.budget ? `₹${form.budget}` : "Not specified"}
+Approx. Budget: ${budgetLabel}
 Special Requirements: ${form.requirements.trim() || "None"}
 
 PACKAGE
