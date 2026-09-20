@@ -1,5 +1,27 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/mathura", "destination": "/mathura/index.html" },
+    { "source": "/vrindavan", "destination": "/vrindavan/index.html" },
+    { "source": "/barsana", "destination": "/barsana/index.html" },
+    { "source": "/nandgaon", "destination": "/nandgaon/index.html" },
+    { "source": "/gokul", "destination": "/gokul/index.html" },
+    { "source": "/yatra-planner", "destination": "/yatra-planner/index.html" },
+    { "source": "/yatra-plan", "destination": "/yatra-plan/index.html" },
+    { "source": "/kahaniyan", "destination": "/kahaniyan/index.html" },
+    { "source": "/yatra", "destination": "/yatra/index.html" },
+    { "source": "/bazaar", "destination": "/bazaar/index.html" },
+    { "source": "/login", "destination": "/login/index.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/contact", "destination": "/contact/index.html" },
+    { "source": "/trust", "destination": "/trust/index.html" },
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/mathura-vrindavan-2-day-itinerary", "destination": "/blog/mathura-vrindavan-2-day-itinerary/index.html" },
+    { "source": "/blog/barsana-lathmar-holi-guide-2026", "destination": "/blog/barsana-lathmar-holi-guide-2026/index.html" },
+    { "source": "/blog/best-time-to-visit-braj-bhumi", "destination": "/blog/best-time-to-visit-braj-bhumi/index.html" },
+    { "source": "/stories/vrindavan-ki-galiyan", "destination": "/stories/vrindavan-ki-galiyan/index.html" },
+    { "source": "/stories/banke-bihari-ka-rahasya", "destination": "/stories/banke-bihari-ka-rahasya/index.html" },
+    { "source": "/stories/84-kos-parikrama", "destination": "/stories/84-kos-parikrama/index.html" }
   ]
 }
