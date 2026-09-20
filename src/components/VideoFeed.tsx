@@ -87,7 +87,7 @@ const VideoFeed = () => (
 
       <div className="text-center mt-10">
         <a
-          href="https://youtube.com"
+          href="https://www.youtube.com/@BrajSoul108"
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary font-medium hover:underline"
