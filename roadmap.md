@@ -1,0 +1,3 @@
+- [ ] Persist public contact submissions, protect admin access, notify the owner, and show stored messages in Admin.
+- [ ] Link existing StorySlider cards to published story routes; label unavailable items Coming Soon.
+- [ ] Verify contact submission end-to-end, story destinations, and compilation; remove only the test submission.
