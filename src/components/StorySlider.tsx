@@ -1,24 +1,24 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const stories = [
   {
-    q: "औरंगज़ेब ने वृंदावन में दीपक क्यों जलाया?",
-    teaser: "The Mughal emperor who bowed before Vrindavan's magic",
+    "slug": "vrindavan-ki-galiyan",
+    "q": "वृंदावन की गलियाँ",
+    "teaser": "Wander the golden lanes where every stone whispers Krishna's name."
   },
   {
-    q: "राधा रानी का बरसाना — जहाँ देवी की पूजा पति से पहले होती है",
-    teaser: "In Barsana, Radha is worshipped even before Krishna",
+    "slug": "banke-bihari-ka-rahasya",
+    "q": "बांके बिहारी का रहस्य",
+    "teaser": "Lit lamps, drifting incense, and the hidden mysteries within the sanctum."
   },
   {
-    q: "गोकुल का वह घाट जहाँ आज भी रात को बाँसुरी सुनाई देती है",
-    teaser: "The ghat where a flute plays at midnight, even today",
-  },
-  {
-    q: "84 कोस परिक्रमा — दुनिया की सबसे पवित्र पैदल यात्रा",
-    teaser: "The world's most sacred walking pilgrimage — 268 km on foot",
-  },
+    "slug": "84-kos-parikrama",
+    "q": "84 कोस परिक्रमा",
+    "teaser": "An aerial journey across the timeless pilgrimage path of Braj."
+  }
 ];
 
 const StorySlider = () => {
@@ -63,21 +63,26 @@ const StorySlider = () => {
           >
             {stories.map((s, i) => (
               <motion.div
-                key={i}
+                key={s.slug}
                 initial={{ opacity: 0, x: 30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="snap-start bg-background border border-border rounded-lg p-6 flex flex-col shrink-0 w-[280px] sm:w-[calc((100%-3rem)/3)]"
+                className="snap-start shrink-0 w-[280px] sm:w-[calc((100%-3rem)/3)]"
               >
-                <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full self-start mb-4">
-                  क्या आप जानते हैं?
-                </span>
-                <h3 className="font-display text-lg text-foreground mb-3 leading-snug">{s.q}</h3>
-                <p className="text-sm text-muted-foreground mb-4 flex-1">{s.teaser}</p>
-                <span className="text-primary text-sm font-medium cursor-pointer hover:underline">
-                  पूरी कहानी पढ़ें →
-                </span>
+                <Link
+                  to={`/stories/${s.slug}`}
+                  className="flex h-full flex-col rounded-lg border border-border bg-background p-6 hover:border-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                >
+                  <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full self-start mb-4">
+                    क्या आप जानते हैं?
+                  </span>
+                  <h3 className="font-display text-lg text-foreground mb-3 leading-snug">{s.q}</h3>
+                  <p className="text-sm text-muted-foreground mb-4 flex-1">{s.teaser}</p>
+                  <span className="text-primary text-sm font-medium cursor-pointer hover:underline">
+                    पूरी कहानी पढ़ें →
+                  </span>
+                </Link>
               </motion.div>
             ))}
           </div>
