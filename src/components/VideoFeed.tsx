@@ -1,102 +1,60 @@
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import brajLane from "@/assets/braj-lane.jpg";
-import brajTemple from "@/assets/braj-temple.jpg";
-import brajPilgrimage from "@/assets/braj-pilgrimage.jpg";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, PlayCircle } from "lucide-react";
 
-const articles = [
-  {
-    slug: "vrindavan-ki-galiyan",
-    title: "वृंदावन की गलियाँ — A Walk Through Vrindavan",
-    desc: "Wander the golden lanes where every stone whispers Krishna's name.",
-    image: brajLane,
-    alt: "Narrow Vrindavan temple lane bathed in golden light",
-  },
-  {
-    slug: "banke-bihari-ka-rahasya",
-    title: "बांके बिहारी का रहस्य — Secrets of Banke Bihari",
-    desc: "Lit lamps, drifting incense, and the hidden mysteries within the sanctum.",
-    image: brajTemple,
-    alt: "Devotional temple interior with lit oil lamps and incense smoke",
-  },
-  {
-    slug: "84-kos-parikrama",
-    title: "84 कोस परिक्रमा — The Sacred Walk",
-    desc: "An aerial journey across the timeless pilgrimage path of Braj.",
-    image: brajPilgrimage,
-    alt: "Aerial view of a sacred pilgrimage path through Braj countryside",
-  },
-];
+const channel = "https://www.youtube.com/@brajsoul108";
+type Clip = { id: string; title: string };
 
-const VideoFeed = () => (
-  <section className="py-[60px] px-4 bg-card/50">
-    <div className="max-w-6xl mx-auto">
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="font-display text-3xl sm:text-4xl text-center mb-10 text-foreground"
-      >
-        Latest from <span className="text-primary">BrajSoul</span>
-      </motion.h2>
+function parseFeed(xml: string): Clip[] {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  return Array.from(doc.getElementsByTagName("entry")).map(entry => ({
+    id: entry.getElementsByTagName("yt:videoId")[0]?.textContent?.trim() ?? "",
+    title: entry.getElementsByTagName("title")[0]?.textContent?.trim() ?? "",
+  })).filter(item => /^[\w-]{11}$/.test(item.id) && item.title).slice(0, 3);
+}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {articles.map((a, i) => (
-          <motion.article
-            key={i}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
-            whileHover={{ y: -6 }}
-            className="group relative bg-card border border-border rounded-xl overflow-hidden flex flex-col h-[420px] shadow-md hover:shadow-2xl hover:shadow-primary/20 hover:border-primary/40 transition-all duration-300"
-          >
-            <Link to={`/stories/${a.slug}`} className="absolute inset-0 z-10" aria-label={a.title} />
-            {/* Image area — 60% top */}
-            <div className="relative h-[60%] overflow-hidden">
-              <img
-                src={a.image}
-                alt={a.alt}
-                loading="lazy"
-                width={1024}
-                height={768}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-              {/* Dark gradient overlay for readability */}
-              <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/30 to-background/90" />
-            </div>
+export default function VideoFeed() {
+  const [clips, setClips] = useState<Clip[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/braj-youtube", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data?.xml && !controller.signal.aborted) setClips(parseFeed(data.xml));
+      })
+      .catch(() => { /* The two channel links stay available offline from the feed. */ });
+    return () => controller.abort();
+  }, []);
 
-            {/* Text area — 40% bottom */}
-            <div className="relative h-[40%] p-5 flex flex-col justify-between">
-              <div>
-                <h3 className="font-display text-lg text-foreground leading-snug mb-2 group-hover:text-primary transition-colors">
-                  {a.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
-                  {a.desc}
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-primary font-medium text-sm opacity-60 group-hover:opacity-100 group-hover:gap-3 transition-all duration-300">
-                पढ़ें <ArrowRight size={16} />
-              </span>
-            </div>
-          </motion.article>
-        ))}
+  return (
+    <section className="py-[60px] px-4 bg-card/50" aria-labelledby="youtube-heading">
+      <div className="max-w-6xl mx-auto">
+        <h2 id="youtube-heading" className="font-display text-3xl sm:text-4xl text-center text-foreground">
+          Latest from <span className="text-primary">BrajSoul</span>
+        </h2>
+        <p className="mt-3 text-center text-muted-foreground">YouTube पर देखें ब्रज की कथाएँ और भक्ति प्रसंग</p>
+        {clips.length > 0 && (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {clips.map(({ id, title }) => (
+              <a key={id} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer"
+                className="group rounded-xl overflow-hidden border border-border bg-card hover:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <div className="relative">
+                  <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+                  <PlayCircle aria-hidden="true" className="absolute bottom-3 left-3 w-10 h-10 text-white bg-black/60 rounded-full" />
+                </div>
+                <h3 className="p-4 font-display text-lg group-hover:text-primary">{title}</h3>
+              </a>
+            ))}
+          </div>
+        )}
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          {["Videos", "Shorts"].map(label => (
+            <a key={label} href={channel + "/" + label.toLowerCase()} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full px-6 py-3 border border-primary text-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary">
+              {label} देखें <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div>
-
-      <div className="text-center mt-10">
-        <a
-          href="https://www.youtube.com/@BrajSoul108"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary font-medium hover:underline"
-        >
-          और देखें →
-        </a>
-      </div>
-    </div>
-  </section>
-);
-
-export default VideoFeed;
+    </section>
+  );
+}
