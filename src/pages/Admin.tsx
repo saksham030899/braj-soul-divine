@@ -38,14 +38,13 @@ const CATEGORIES = [...TOWNS, "General"] as const;
 type Post = { id: string; title: string; category: string; status: "Draft" | "Published"; content: string; image: string; date: string };
 type Temple = { id: string; name: string; town: string; openTime: string; closeTime: string; famousFor: string; address: string };
 type Package = { id: string; name: string; duration: string; price: number; towns: string[]; highlights: string; maxGroup: number };
-type Message = { id: string; name: string; email: string; message: string; date: string; status: "New" | "Read" };
+type Message = { subject: string; id: string; name: string; email: string; message: string; date: string; status: "New" | "Read" };
 type Subscriber = { id: string; email: string; name: string; date: string; status: "Active" | "Unsubscribed" };
 
 const KEYS = {
   posts: "braj_admin_posts",
   temples: "braj_admin_temples",
   packages: "braj_admin_packages",
-  messages: "braj_admin_messages",
   subs: "braj_admin_subs",
 };
 
@@ -69,11 +68,7 @@ const SEED_PACKAGES: Package[] = [
   { id: uid(), name: "Braj Darshan Express", duration: "2 Days / 1 Night", price: 4999, towns: ["Mathura", "Vrindavan"], highlights: "Janmabhoomi, Banke Bihari, Yamuna Aarti", maxGroup: 20 },
   { id: uid(), name: "Complete Braj Parikrama", duration: "5 Days / 4 Nights", price: 14999, towns: [...TOWNS], highlights: "All 5 sacred dhams, Govardhan parikrama, Lathmar Holi sites", maxGroup: 30 },
 ];
-const SEED_MESSAGES: Message[] = [
-  { id: uid(), name: "Aarav Sharma", email: "aarav@example.com", message: "Namaste, I want to book a Vrindavan tour next month. Please share details.", date: "2026-05-01", status: "New" },
-  { id: uid(), name: "Priya Mehta", email: "priya@example.com", message: "Beautiful website! Can you suggest the best time for Govardhan parikrama?", date: "2026-04-29", status: "Read" },
-  { id: uid(), name: "Rohit Verma", email: "rohit@example.com", message: "Need a custom 3-day yatra for a family of 6.", date: "2026-04-25", status: "New" },
-];
+
 const SEED_SUBS: Subscriber[] = [
   { id: uid(), email: "devotee1@example.com", name: "Sita", date: "2026-03-12", status: "Active" },
   { id: uid(), email: "krishna.bhakt@example.com", name: "Mohan", date: "2026-03-20", status: "Active" },
@@ -146,7 +141,7 @@ const DashboardView = ({
   const stats = [
     { label: "Total Posts", value: posts.length, icon: FileText },
     { label: "Total Temples", value: temples.length, icon: MapPin },
-    { label: "Total Messages", value: messages.length, icon: MessageSquare },
+    { label: "Latest Messages (up to 100)", value: messages.length, icon: MessageSquare },
     { label: "Total Subscribers", value: subs.filter(s => s.status === "Active").length, icon: Users },
   ];
   const recent = [...messages].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -183,7 +178,7 @@ const DashboardView = ({
                     <p className="text-foreground font-medium">{m.name} <span className="text-muted-foreground text-xs">· {m.email}</span></p>
                     <p className="text-muted-foreground text-sm truncate">{m.message}</p>
                   </div>
-                  <span className="text-xs text-muted-foreground shrink-0">{m.date}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{new Date(m.date).toLocaleDateString("en-IN")}</span>
                 </li>
               ))}
             </ul>
@@ -633,16 +628,20 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
   const [view, setView] = useState<Message | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
 
-  const markRead = (id: string) => {
+  const markRead = async (id: string) => {
+    const { error } = await supabase.from("contact_messages").update({ status: "Read" }).eq("id", id).select("id").single();
+    if (error) { toast.error("Could not mark as read"); return; }
     const next = messages.map((m) => m.id === id ? { ...m, status: "Read" as const } : m);
-    setMessages(next); save(KEYS.messages, next);
+    setMessages(next);
     if (view?.id === id) setView({ ...view, status: "Read" });
     toast.success("Marked as read");
   };
-  const del = () => {
+  const del = async () => {
     if (!delId) return;
+    const { error } = await supabase.from("contact_messages").delete().eq("id", delId).select("id").single();
+    if (error) { toast.error("Could not delete message"); return; }
     const next = messages.filter((m) => m.id !== delId);
-    setMessages(next); save(KEYS.messages, next); setDelId(null);
+    setMessages(next); setDelId(null);
     if (view?.id === delId) setView(null);
     toast.success("Message deleted");
   };
@@ -671,8 +670,8 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
                 <TableRow key={m.id} className="cursor-pointer" onClick={() => setView(m)}>
                   <TableCell className="font-medium">{m.name}</TableCell>
                   <TableCell className="text-muted-foreground text-xs">{m.email}</TableCell>
-                  <TableCell className="max-w-xs truncate text-sm">{m.message}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">{m.date}</TableCell>
+                  <TableCell className="max-w-xs truncate text-sm">{m.subject} · {m.message}</TableCell>
+                  <TableCell className="text-muted-foreground text-xs">{new Date(m.date).toLocaleDateString("en-IN")}</TableCell>
                   <TableCell>
                     <span className={cn("px-2 py-0.5 rounded-full text-xs",
                       m.status === "New" ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground")}>
@@ -692,8 +691,9 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
             <>
               <DialogHeader><DialogTitle className="text-primary font-display text-2xl">{view.name}</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">{view.email} · {view.date}</p>
-                <p className="text-foreground whitespace-pre-wrap">{view.message}</p>
+                <p className="text-sm text-muted-foreground">{view.email} · {new Date(view.date).toLocaleString("en-IN")}</p>
+                <p className="font-medium">{view.subject}</p>
+                <p className="text-foreground whitespace-pre-wrap break-words">{view.message}</p>
               </div>
               <DialogFooter className="gap-2">
                 <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setDelId(view.id)}>
@@ -824,6 +824,21 @@ const Admin = () => {
   const [temples, setTemples] = useState<Temple[]>([]);
   const [packages, setPackages] = useState<Package[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [inbox, setInbox] = useState<"loading" | "error" | "ready">("loading");
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    setInbox("loading");
+    void (async () => {
+      const { data, error } = await supabase.from("contact_messages")
+        .select("id,name,email,subject,message,date,status").order("date", { ascending: false }).limit(100);
+      if (cancelled) return;
+      setMessages(data ?? []);
+      setInbox(error ? "error" : "ready");
+    })();
+    return () => { cancelled = true; };
+  }, [isAdmin, reload, tab]);
   const [subs, setSubs] = useState<Subscriber[]>([]);
 
   // Server-verified admin role check
@@ -844,7 +859,7 @@ const Admin = () => {
     setPosts(loadOrSeed(KEYS.posts, SEED_POSTS));
     setTemples(loadOrSeed(KEYS.temples, SEED_TEMPLES));
     setPackages(loadOrSeed(KEYS.packages, SEED_PACKAGES));
-    setMessages(loadOrSeed(KEYS.messages, SEED_MESSAGES));
+
     setSubs(loadOrSeed(KEYS.subs, SEED_SUBS));
   }, [isAdmin]);
 
@@ -920,7 +935,13 @@ const Admin = () => {
               {tab === "posts" && <PostsView posts={posts} setPosts={setPosts} />}
               {tab === "temples" && <TemplesView temples={temples} setTemples={setTemples} />}
               {tab === "packages" && <PackagesView packages={packages} setPackages={setPackages} />}
-              {tab === "messages" && <MessagesView messages={messages} setMessages={setMessages} />}
+              {(tab === "dashboard" || tab === "messages") && (
+                <div className="mb-4 flex flex-wrap items-center gap-3" role="status">
+                  {inbox === "error" ? "Inbox unavailable. Message counts may be incomplete." : inbox === "loading" ? "Loading messages…" : "Latest 100 enquiries"}
+                  <Button variant="outline" disabled={inbox === "loading"} onClick={() => setReload(n => n + 1)}>Refresh inbox</Button>
+                </div>
+              )}
+              {tab === "messages" && inbox === "ready" && <MessagesView messages={messages} setMessages={setMessages} />}
               {tab === "subscribers" && <SubscribersView subs={subs} setSubs={setSubs} />}
             </motion.div>
           </AnimatePresence>

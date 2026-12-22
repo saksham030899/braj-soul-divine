@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      contact_messages: {
+        Row: { id: string; name: string; email: string; subject: string; message: string; date: string; status: "New" | "Read" }
+        Insert: { name: string; email: string; subject: string; message: string }
+        Update: { status?: "Read" }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           content: string
