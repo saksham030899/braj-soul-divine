@@ -56,3 +56,36 @@ it("distinguishes empty results", async () => {
   await screen.findByText("No subscribers yet.");
   expect(screen.getByText("Export visible CSV")).toBeDisabled();
 });
+
+it("does not show incomplete data as an empty list", async () => {
+  invoke.mockResolvedValue({ data: { total: 1, subscribers: [] } });
+  render(<SubscribersView />);
+  await screen.findByRole("alert");
+  expect(screen.queryByText("No subscribers yet.")).toBeNull();
+});
+
+it("exports only displayed emails and dates and protects spreadsheet cells", async () => {
+  invoke.mockResolvedValue({ data: { total: 2, subscribers: [
+    { id: "private-id", email: "+qa@example.com", created_at: "2026-12-01" },
+  ] } });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const create = vi.fn((blob: Blob) => "blob:test-" + blob.size);
+  const revoke = vi.fn();
+  try {
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = create;
+      static revokeObjectURL = revoke;
+    });
+    render(<SubscribersView />);
+    await screen.findByText("Showing 1 of 2 subscribers");
+    fireEvent.click(screen.getByText("Export visible CSV"));
+    expect(click).toHaveBeenCalledOnce();
+    const reader = new FileReader();
+    const content = new Promise(resolve => { reader.onload = () => resolve(reader.result); });
+    reader.readAsText(create.mock.calls[0][0]);
+    expect(await content).toBe("Email,Subscribed UTC\r\n\"'+qa@example.com\",\"2026-12-01T00:00:00.000Z\"");
+  } finally {
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

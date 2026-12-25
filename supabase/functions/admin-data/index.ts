@@ -71,10 +71,11 @@ Deno.serve(async (req) => {
         adminClient.from("yatra_submissions").select("*", { count: "exact", head: true }),
         adminClient.from("newsletter_subscribers").select("*", { count: "exact", head: true }),
       ]);
+      if (newsletter.error || newsletter.count === null) throw new Error("Newsletter count unavailable");
       data = {
         totalUsers: profiles.count ?? 0,
         totalYatra: yatra.count ?? 0,
-        totalNewsletter: newsletter.count ?? 0,
+        totalNewsletter: newsletter.count,
       };
     } else if (tab === "users") {
       const { data: rows } = await adminClient
@@ -89,11 +90,12 @@ Deno.serve(async (req) => {
         .order("created_at", { ascending: false });
       data = { submissions: rows ?? [] };
     } else if (tab === "newsletter") {
-      const [countRes, rowsRes] = await Promise.all([
-        adminClient.from("newsletter_subscribers").select("*", { count: "exact", head: true }),
-        adminClient.from("newsletter_subscribers").select("*").order("created_at", { ascending: false }),
-      ]);
-      data = { total: countRes.count ?? 0, subscribers: rowsRes.data ?? [] };
+      const { data: subscribers, count, error } = await adminClient
+        .from("newsletter_subscribers")
+        .select("id,email,created_at", { count: "exact" })
+        .order("created_at", { ascending: false });
+      if (error || count === null || !subscribers) throw new Error("Subscribers unavailable");
+      data = { total: count, subscribers };
     }
 
     return new Response(JSON.stringify(data), {

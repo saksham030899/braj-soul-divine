@@ -754,7 +754,7 @@ export function SubscribersView() {
     link.href = URL.createObjectURL(new Blob([["Email,Subscribed UTC", ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" }));
     link.download = "subscribers.csv";
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    window.setTimeout(URL.revokeObjectURL.bind(URL, link.href), 1000);
   }
 
   return <section className="space-y-4">
