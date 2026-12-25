@@ -39,13 +39,11 @@ type Post = { id: string; title: string; category: string; status: "Draft" | "Pu
 type Temple = { id: string; name: string; town: string; openTime: string; closeTime: string; famousFor: string; address: string };
 type Package = { id: string; name: string; duration: string; price: number; towns: string[]; highlights: string; maxGroup: number };
 type Message = { subject: string; id: string; name: string; email: string; message: string; date: string; status: "New" | "Read" };
-type Subscriber = { id: string; email: string; name: string; date: string; status: "Active" | "Unsubscribed" };
-
+type Subscriber = { id: string; email: string; created_at: string };
 const KEYS = {
   posts: "braj_admin_posts",
   temples: "braj_admin_temples",
   packages: "braj_admin_packages",
-  subs: "braj_admin_subs",
 };
 
 
@@ -67,14 +65,6 @@ const SEED_TEMPLES: Temple[] = [
 const SEED_PACKAGES: Package[] = [
   { id: uid(), name: "Braj Darshan Express", duration: "2 Days / 1 Night", price: 4999, towns: ["Mathura", "Vrindavan"], highlights: "Janmabhoomi, Banke Bihari, Yamuna Aarti", maxGroup: 20 },
   { id: uid(), name: "Complete Braj Parikrama", duration: "5 Days / 4 Nights", price: 14999, towns: [...TOWNS], highlights: "All 5 sacred dhams, Govardhan parikrama, Lathmar Holi sites", maxGroup: 30 },
-];
-
-const SEED_SUBS: Subscriber[] = [
-  { id: uid(), email: "devotee1@example.com", name: "Sita", date: "2026-03-12", status: "Active" },
-  { id: uid(), email: "krishna.bhakt@example.com", name: "Mohan", date: "2026-03-20", status: "Active" },
-  { id: uid(), email: "radhe@example.com", name: "", date: "2026-04-02", status: "Active" },
-  { id: uid(), email: "yamuna@example.com", name: "Geeta", date: "2026-04-15", status: "Unsubscribed" },
-  { id: uid(), email: "vraj@example.com", name: "Arjun", date: "2026-04-22", status: "Active" },
 ];
 
 function loadOrSeed<T>(key: string, seed: T): T {
@@ -137,12 +127,12 @@ const EmptyState = ({ label, onAdd }: { label: string; onAdd: () => void }) => (
 /* ======================= DASHBOARD ======================= */
 const DashboardView = ({
   posts, temples, messages, subs, goPosts,
-}: { posts: Post[]; temples: Temple[]; messages: Message[]; subs: Subscriber[]; goPosts: () => void }) => {
+}: { posts: Post[]; temples: Temple[]; messages: Message[]; subs: number | null; goPosts: () => void }) => {
   const stats = [
     { label: "Total Posts", value: posts.length, icon: FileText },
     { label: "Total Temples", value: temples.length, icon: MapPin },
     { label: "Latest Messages (up to 100)", value: messages.length, icon: MessageSquare },
-    { label: "Total Subscribers", value: subs.filter(s => s.status === "Active").length, icon: Users },
+    { label: "Total Subscribers", value: subs ?? "—", icon: Users },
   ];
   const recent = [...messages].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   return (
@@ -727,92 +717,66 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
 };
 
 /* ======================= SUBSCRIBERS ======================= */
-const SubscribersView = ({ subs, setSubs }: { subs: Subscriber[]; setSubs: (s: Subscriber[]) => void }) => {
-  const [delId, setDelId] = useState<string | null>(null);
+export function SubscribersView() {
+  const [result, setResult] = useState<{ total: number; subscribers: Subscriber[] } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setFailed(false);
+    setResult(null);
+    async function load() {
+      try {
+        const { data, error } = await supabase.functions.invoke("admin-data?tab=newsletter");
+        if (error || !Number.isSafeInteger(data?.total) || !Array.isArray(data.subscribers)
+          || data.total < data.subscribers.length || (data.total && !data.subscribers.length)
+          || !data.subscribers.every((row: Subscriber) => typeof row?.email === "string"
+            && typeof row.id === "string" && Number.isFinite(Date.parse(row.created_at)))) {
+          throw new Error("Invalid subscriber response");
+        }
+        if (!cancelled) setResult(data);
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
+    }
+    void load();
+    return () => { cancelled = true; };
+  }, [refresh]);
 
-  const exportCSV = () => {
-    if (!subs.length) return;
-    const headers: Array<keyof Pick<Subscriber, "email" | "name" | "date" | "status">> = ["email", "name", "date", "status"];
-    const csv = [headers.join(","), ...subs.map((s) => headers.map((h) => `"${String(s[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "subscribers.csv"; a.click();
-    toast.success("CSV exported");
-  };
-  const del = () => {
-    if (!delId) return;
-    const next = subs.filter((s) => s.id !== delId);
-    setSubs(next); save(KEYS.subs, next); setDelId(null); toast.success("Subscriber removed");
-  };
+  function exportCSV() {
+    if (!result?.subscribers.length) return;
+    const cell = (value: string) => {
+      const safe = /^[\s\p{Cc}]*[=+@-]/u.test(value) ? "'" + value : value;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const rows = result.subscribers.map(row => [row.email, new Date(row.created_at).toISOString()].map(cell).join(","));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([["Email,Subscribed UTC", ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    link.download = "subscribers.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
 
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 className="font-display text-2xl text-primary">Subscribers</h2>
-          <p className="text-muted-foreground text-sm">Total: <span className="text-primary font-bold">{subs.length}</span></p>
-        </div>
-        <Button onClick={exportCSV} variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
-          <Download size={14} className="mr-1" /> Export CSV
-        </Button>
-      </div>
-
-      {subs.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-border rounded-lg bg-card/40">
-          <p className="text-muted-foreground">No subscribers yet.</p>
-        </div>
-      ) : (
-        <div className="rounded-lg border border-border overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-card">
-                <TableHead>Email</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Date Subscribed</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {subs.map((s) => (
-                <TableRow key={s.id}>
-                  <TableCell>{s.email}</TableCell>
-                  <TableCell>{s.name || "—"}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">{s.date}</TableCell>
-                  <TableCell>
-                    <span className={cn("px-2 py-0.5 rounded-full text-xs",
-                      s.status === "Active" ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground")}>
-                      {s.status}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button size="icon" variant="ghost" onClick={() => setDelId(s.id)} className="text-destructive hover:text-destructive">
-                      <Trash2 size={15} />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-
-      <AlertDialog open={!!delId} onOpenChange={(o) => !o && setDelId(null)}>
-        <AlertDialogContent className="bg-card border-border">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this subscriber?</AlertDialogTitle>
-            <AlertDialogDescription>Are you sure? This action cannot be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={del} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+  return <section className="space-y-4">
+    <div className="flex flex-wrap items-center gap-3">
+      <h2 className="mr-auto font-display text-2xl text-primary">Subscribers</h2>
+      <Button variant="outline" disabled={!failed && !result} onClick={() => setRefresh(n => n + 1)}>Refresh</Button>
+      <Button disabled={!result?.subscribers.length} onClick={exportCSV}><Download size={16} className="mr-2" />Export visible CSV</Button>
     </div>
-  );
-};
+    {failed ? <p role="alert">Could not load subscribers. Please refresh.</p> :
+      !result ? <p role="status">Loading subscribers…</p> :
+      !result.total ? <p>No subscribers yet.</p> : <>
+        <p>Showing {result.subscribers.length} of {result.total} subscribers</p>
+        <Table>
+          <TableHeader><TableRow><TableHead>Email</TableHead><TableHead>Subscribed</TableHead></TableRow></TableHeader>
+          <TableBody>{result.subscribers.map(row => <TableRow key={row.id}>
+            <TableCell className="break-all">{row.email}</TableCell>
+            <TableCell>{new Date(row.created_at).toLocaleDateString("en-IN")}</TableCell>
+          </TableRow>)}</TableBody>
+        </Table>
+      </>}
+  </section>;
+}
 
 /* ======================= MAIN ADMIN ======================= */
 const Admin = () => {
@@ -839,7 +803,16 @@ const Admin = () => {
     })();
     return () => { cancelled = true; };
   }, [isAdmin, reload, tab]);
-  const [subs, setSubs] = useState<Subscriber[]>([]);
+  const [subs, setSubs] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isAdmin || tab !== "dashboard") return;
+    let cancelled = false;
+    setSubs(null);
+    void supabase.functions.invoke("admin-data?tab=overview").then(({ data, error }) => {
+      if (!cancelled && !error && Number.isSafeInteger(data?.totalNewsletter)) setSubs(data.totalNewsletter);
+    }).catch(() => { /* Keep unavailable counts distinct from zero. */ });
+    return () => { cancelled = true; };
+  }, [isAdmin, tab, reload]);
 
   // Server-verified admin role check
   useEffect(() => {
@@ -860,7 +833,7 @@ const Admin = () => {
     setTemples(loadOrSeed(KEYS.temples, SEED_TEMPLES));
     setPackages(loadOrSeed(KEYS.packages, SEED_PACKAGES));
 
-    setSubs(loadOrSeed(KEYS.subs, SEED_SUBS));
+
   }, [isAdmin]);
 
   const logout = async () => {
@@ -942,7 +915,7 @@ const Admin = () => {
                 </div>
               )}
               {tab === "messages" && inbox === "ready" && <MessagesView messages={messages} setMessages={setMessages} />}
-              {tab === "subscribers" && <SubscribersView subs={subs} setSubs={setSubs} />}
+              {tab === "subscribers" && <SubscribersView />}
             </motion.div>
           </AnimatePresence>
         </main>

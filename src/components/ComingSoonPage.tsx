@@ -1,9 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
-import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { SignupForm } from "./Newsletter";
 import { Bell, Sparkles } from "lucide-react";
 
 interface FeatureCard {
@@ -24,36 +22,7 @@ const fadeIn = {
   viewport: { once: true },
 };
 
-const getErrorMessage = (err: unknown) => (err instanceof Error ? err.message : "कुछ गलत हो गया");
-
 const ComingSoonPage = ({ title, subtitle, features }: ComingSoonPageProps) => {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleNotify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const { error } = await supabase
-        .from("newsletter_subscribers")
-        .insert({ email });
-      if (error) {
-        if (error.code === "23505") {
-          toast.info("आप पहले से subscribed हैं! 🙏");
-        } else {
-          throw error;
-        }
-      }
-      setSubmitted(true);
-      toast.success("आपको सूचित किया जाएगा! 🙏");
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -158,37 +127,12 @@ const ComingSoonPage = ({ title, subtitle, features }: ComingSoonPageProps) => {
         >
           <Bell size={28} className="text-primary mx-auto mb-4" />
           <h2 className="font-display text-xl text-foreground mb-2">
-            सूचित करें जब यह पेज लाइव हो
+            ब्रज सोल न्यूज़लेटर
           </h2>
           <p className="text-sm text-muted-foreground mb-6">
-            Be the first to know when this launches.
+            Get Braj stories and updates by email.
           </p>
-          {submitted ? (
-            <p className="text-primary font-medium">
-              🙏 आपको सूचित किया जाएगा!
-            </p>
-          ) : (
-            <form
-              onSubmit={handleNotify}
-              className="flex flex-col sm:flex-row gap-3"
-            >
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                className="flex-1 px-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:brightness-110 transition-all disabled:opacity-50 whitespace-nowrap"
-              >
-                {loading ? "..." : "Subscribe"}
-              </button>
-            </form>
-          )}
+          <SignupForm />
         </motion.div>
       </section>
 
