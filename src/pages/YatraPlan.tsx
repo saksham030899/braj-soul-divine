@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
@@ -122,6 +122,8 @@ type YatraForm = {
 
 const YatraPlan = () => {
   const navigate = useNavigate();
+  const pending = useRef(false);
+  const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<YatraForm>({
     name: "",
     email: "",
@@ -159,6 +161,10 @@ const YatraPlan = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       toast.error("🙏 Order karne ke liye pehle Login karein!", {
@@ -176,9 +182,9 @@ const YatraPlan = () => {
     else if (form.name.trim().length > 100) errs.name = "Naam 100 characters se kam hona chahiye";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = "Sahi email address bharein";
     if (!/^[+\d][\d\s-]{7,15}$/.test(form.whatsapp.trim())) errs.whatsapp = "10 digit ka sahi WhatsApp number bharein";
-    if (!form.travelDate) errs.travelDate = "Travel date choose karein";
-    if (!form.days || Number(form.days) < 1) errs.days = "Kitne din ki yatra hai?";
-    if (!form.groupSize || Number(form.groupSize) < 1) errs.groupSize = "Kitne yatri ja rahe hain?";
+    if (!form.travelDate || form.travelDate < new Date().toLocaleDateString("en-CA")) errs.travelDate = "Travel date choose karein";
+    if (!Number.isInteger(Number(form.days)) || Number(form.days) < 1 || Number(form.days) > 30) errs.days = "Kitne din ki yatra hai?";
+    if (!Number.isInteger(Number(form.groupSize)) || Number(form.groupSize) < 1 || Number(form.groupSize) > 100) errs.groupSize = "Kitne yatri ja rahe hain?";
     if (!form.startingFrom) errs.startingFrom = "Yatra kahaan se shuru hogi?";
     if (form.towns.length === 0) errs.towns = "Kam se kam ek town choose karein";
     if (!form.package) errs.package = "Ek package choose karein";
@@ -282,7 +288,13 @@ Mera Order:
 
 Payment kaise karein? 🙏`
     );
-    window.open(`https://wa.me/919335940131?text=${msg}`, "_blank");
+    window.open(`https://wa.me/919335940131?text=${msg}`, "_blank", "noopener,noreferrer");
+    } catch {
+      toast.error("Request could not be completed. Please try again.");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   };
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -565,7 +577,7 @@ Payment kaise karein? 🙏`
               </fieldset>
 
 
-              <Button type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Button disabled={busy} type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                 🙏 Plan Order Karein
               </Button>
               <p className="text-xs text-center text-muted-foreground">
