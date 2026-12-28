@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { RotateCcw, Send, X } from "lucide-react";
+import { MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -102,17 +102,16 @@ export default function BrajBot() {
     <>
       {/* Floating button */}
       <div className="fixed bottom-5 right-5 z-50 group">
-        <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#0A0500] border border-[#D97706]/40 text-primary px-3 py-1.5 text-xs font-body opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
+        <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-card border border-[#126158]/40 text-primary px-3 py-1.5 text-xs font-body opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
           Natwar — Yatra Guide 🙏
         </span>
         <button
           aria-label="Open BrajBot chat"
           onClick={() => setOpen((v) => !v)}
           className="relative h-14 w-14 rounded-full flex items-center justify-center text-white text-2xl shadow-xl transition-transform hover:scale-105"
-          style={{ backgroundColor: "#D97706" }}
+          style={{ backgroundColor: "#12534b", border: "2px solid #fff9eb" }}
         >
-          <span className="absolute inset-0 rounded-full animate-ping opacity-40" style={{ backgroundColor: "#D97706" }} />
-          <span className="relative">🦚</span>
+          <MessageCircle size={26} aria-hidden="true" />
         </button>
       </div>
 
@@ -127,11 +126,11 @@ export default function BrajBot() {
             className="fixed z-50 flex flex-col overflow-hidden shadow-2xl
               inset-0 sm:inset-auto sm:bottom-24 sm:right-5
               sm:w-[360px] sm:h-[480px] sm:rounded-2xl
-              border border-[#D97706]"
-            style={{ backgroundColor: "#0A0500" }}
+              border border-[#126158]"
+            style={{ backgroundColor: "#fffdf7" }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#D97706]/40">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#126158]/40">
               <div>
                 <h3 className="font-display text-primary text-lg leading-none">🦚 Natwar</h3>
                 <p className="text-[11px] text-muted-foreground mt-1 font-body">Aapka Braj Yatra Guide</p>
@@ -163,8 +162,8 @@ export default function BrajBot() {
                   <div
                     className={`max-w-[80%] rounded-xl px-3 py-2 text-sm font-body whitespace-pre-wrap ${
                       m.role === "user"
-                        ? "bg-[#D97706] text-white rounded-br-sm"
-                        : "bg-[#1a0e05] text-foreground border border-[#D97706]/20 rounded-bl-sm"
+                        ? "bg-[#126158] text-white rounded-br-sm"
+                        : "bg-background text-foreground border border-[#126158]/20 rounded-bl-sm"
                     }`}
                   >
                     {m.content}
@@ -173,7 +172,7 @@ export default function BrajBot() {
               ))}
               {loading && (
                 <div className="flex justify-start">
-                  <div className="bg-[#1a0e05] border border-[#D97706]/20 rounded-xl rounded-bl-sm px-3 py-2 flex gap-1">
+                  <div className="bg-background border border-[#126158]/20 rounded-xl rounded-bl-sm px-3 py-2 flex gap-1">
                     {[0, 1, 2].map((i) => (
                       <span
                         key={i}
@@ -191,7 +190,7 @@ export default function BrajBot() {
                     <button
                       key={q}
                       onClick={() => send(q)}
-                      className="text-xs font-body text-left rounded-lg border border-[#D97706]/30 hover:border-[#D97706] hover:bg-[#D97706]/10 px-2 py-2 transition-colors text-foreground"
+                      className="text-xs font-body text-left rounded-lg border border-[#126158]/30 hover:border-[#126158] hover:bg-[#126158]/10 px-2 py-2 transition-colors text-foreground"
                     >
                       {q}
                     </button>
@@ -205,7 +204,7 @@ export default function BrajBot() {
                     <button
                       key={q}
                       onClick={() => send(q)}
-                      className="text-xs font-body rounded-full border border-[#D97706]/30 hover:border-[#D97706] hover:bg-[#D97706]/10 px-3 py-1.5 transition-colors text-foreground"
+                      className="text-xs font-body rounded-full border border-[#126158]/30 hover:border-[#126158] hover:bg-[#126158]/10 px-3 py-1.5 transition-colors text-foreground"
                     >
                       {q}
                     </button>
@@ -220,27 +219,27 @@ export default function BrajBot() {
                 e.preventDefault();
                 send(input);
               }}
-              className="flex items-center gap-2 p-3 border-t border-[#D97706]/40"
+              className="flex items-center gap-2 p-3 border-t border-[#126158]/40"
             >
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Apna sawaal poochein... 🙏"
-                className="flex-1 bg-[#1a0e05] border border-[#D97706]/30 focus:border-[#D97706] outline-none rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground font-body"
+                className="flex-1 bg-background border border-[#126158]/30 focus:border-[#126158] outline-none rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground font-body"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Send"
                 className="h-10 w-10 flex items-center justify-center rounded-lg text-white disabled:opacity-50 transition-opacity"
-                style={{ backgroundColor: "#D97706" }}
+                style={{ backgroundColor: "#126158" }}
               >
                 <Send className="h-4 w-4" />
               </button>
             </form>
 
             {/* Quick reply chips below input */}
-            <div className="flex flex-wrap gap-2 px-3 pb-3 border-t border-[#D97706]/20 pt-2">
+            <div className="flex flex-wrap gap-2 px-3 pb-3 border-t border-[#126158]/20 pt-2">
               {INITIAL_QUICK_REPLIES.map((q) => (
                 <button
                   key={q}
@@ -253,7 +252,7 @@ export default function BrajBot() {
                     send(q);
                   }}
                   disabled={loading}
-                  className="text-xs font-body rounded-full border border-[#D97706]/30 hover:border-[#D97706] hover:bg-[#D97706]/10 px-3 py-1.5 transition-colors text-foreground disabled:opacity-50"
+                  className="text-xs font-body rounded-full border border-[#126158]/30 hover:border-[#126158] hover:bg-[#126158]/10 px-3 py-1.5 transition-colors text-foreground disabled:opacity-50"
                 >
                   {q}
                 </button>

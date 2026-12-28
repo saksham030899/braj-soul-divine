@@ -5,19 +5,19 @@ import { Link } from "react-router-dom";
 const pillars = [
   {
     icon: Clapperboard,
-    title: "🎬 Braj Kahaniyan",
+    title: "Braj Kahaniyan",
     desc: "Hidden stories of the land Krishna walked",
     to: "/kahaniyan",
   },
   {
     icon: Map,
-    title: "🗺️ Braj Yatra",
+    title: "Braj Yatra",
     desc: "Plan your perfect pilgrimage, step by step",
     to: "/yatra",
   },
   {
     icon: ShoppingBag,
-    title: "🛍️ Braj Bazaar",
+    title: "Braj Bazaar",
     desc: "Authentic prasad, art and music from Braj",
     to: "/bazaar",
   },
@@ -42,10 +42,10 @@ const Pillars = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.15 }}
-            className="bg-card border-t-2 border-t-primary border border-border rounded-lg p-8 hover:border-primary/50 transition-colors"
+            className="bg-card border border-border rounded-2xl p-8 shadow-sm hover:border-primary/50 transition-colors"
           >
-            <p.icon className="text-primary mb-4" size={28} />
-            <h3 className="font-display text-xl text-foreground mb-2">{p.title}</h3>
+            <p.icon className="text-primary mb-4 bg-primary/10 rounded-full p-3" size={50} />
+            <h3 className="font-display text-2xl text-foreground mb-2">{p.title}</h3>
             <p className="text-muted-foreground text-sm mb-4">{p.desc}</p>
             <Link to={p.to} className="text-primary text-sm font-medium hover:underline">
               Explore →

@@ -148,7 +148,7 @@ const Story = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <article className="pt-24 pb-20">
+      <article className="pt-16 pb-20">
         {/* Hero */}
         <div className="relative h-[55vh] min-h-[360px] w-full overflow-hidden">
           <img
@@ -156,8 +156,8 @@ const Story = () => {
             alt={story.alt}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/50 to-background" />
-          <div className="absolute inset-0 flex items-end">
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/35 to-black/90" />
+          <div className="night absolute inset-0 flex items-end">
             <div className="max-w-3xl mx-auto px-4 pb-10 w-full">
               <Link
                 to="/"

@@ -13,8 +13,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Tiro Devanagari Hindi"', 'serif'],
-        body: ['"DM Sans"', 'sans-serif'],
+        display: ['"Cormorant Garamond"', '"Tiro Devanagari Hindi"', 'serif'],
+        body: ['"DM Sans Variable"', '"Tiro Devanagari Hindi"', 'sans-serif'],
       },
       fontSize: {
         hero: 'clamp(2.5rem, 6vw, 5rem)',

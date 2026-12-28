@@ -120,13 +120,13 @@ const Login = () => {
       <Navbar />
       <div className="flex min-h-screen pt-16">
         {/* Left — cinematic panel */}
-        <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
+        <div className="night hidden lg:flex lg:w-1/2 relative overflow-hidden">
           <img
             src={loginBg}
             alt="Braj temple at twilight"
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0E0805]/90 via-[#0E0805]/70 to-[#0E0805]/90" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/60 to-background/70" />
           <div className="relative z-10 flex flex-col justify-between p-12 w-full">
             <Link to="/" className="font-display text-2xl text-primary font-bold">
               BrajSoul

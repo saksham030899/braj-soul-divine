@@ -1,102 +1,221 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 20 60% 4%;
-    --foreground: 40 50% 90%;
-
-    --card: 28 50% 6%;
-    --card-foreground: 40 50% 90%;
-
-    --popover: 28 50% 6%;
-    --popover-foreground: 40 50% 90%;
-
-    --primary: 28 90% 53%;
-    --primary-foreground: 20 60% 4%;
-
-    --secondary: 197 68% 38%;
-    --secondary-foreground: 40 50% 90%;
-
-    --muted: 30 20% 12%;
-    --muted-foreground: 33 22% 59%;
-
-    --accent: 197 68% 38%;
-    --accent-foreground: 40 50% 90%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 40 50% 90%;
-
-    --border: 30 20% 16%;
-    --input: 30 20% 16%;
-    --ring: 28 90% 53%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 20 60% 4%;
-    --sidebar-foreground: 40 50% 90%;
-    --sidebar-primary: 28 90% 53%;
-    --sidebar-primary-foreground: 20 60% 4%;
-    --sidebar-accent: 30 20% 12%;
-    --sidebar-accent-foreground: 40 50% 90%;
-    --sidebar-border: 30 20% 16%;
-    --sidebar-ring: 28 90% 53%;
+    --background: 42 64% 96%;
+    --foreground: 173 51% 15%;
+    --card: 48 100% 99%;
+    --card-foreground: var(--foreground);
+    --popover: 45 100% 99%;
+    --popover-foreground: var(--foreground);
+    --primary: 22 82% 36%;
+    --primary-foreground: 45 100% 99%;
+    --secondary: 174 63% 23%;
+    --secondary-foreground: 45 100% 99%;
+    --muted: 42 38% 90%;
+    --muted-foreground: 165 11% 34%;
+    --accent: 165 32% 88%;
+    --accent-foreground: 173 56% 14%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 37 33% 83%;
+    --input: 37 22% 68%;
+    --ring: 173 62% 27%;
+    --radius: 1rem;
+    --sidebar-background: var(--background);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
   }
-}
-
-@layer base {
-  * {
-    @apply border-border;
+  .night {
+    --background: 175 62% 9%;
+    --foreground: 44 100% 96%;
+    --muted-foreground: 43 42% 86%;
+    --primary: 39 100% 71%;
+    --card: 174 54% 13%;
+    --border: 172 24% 30%;
+    color: hsl(var(--foreground));
   }
-  body {
-    @apply bg-background text-foreground font-body;
+  * { @apply border-border; }
+  html { scroll-padding-top: 78px; }
+  body { @apply bg-background text-foreground font-body; }
+  h1,h2,h3,h4,h5,h6 { @apply font-display font-semibold; }
+  :focus-visible { outline: 3px solid #249b94; outline-offset: 3px; }
+  ::selection { background: #fcd499; color: #113e39; }
+}
+
+@layer components {
+  .braj-width { width: min(88%, 1330px); margin-inline: auto; }
+  .site-nav {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    background: #fffbf2fa; border-bottom: 1px solid #59432220;
+    box-shadow: 0 4px 20px #162e2809; backdrop-filter: blur(18px);
+    font-size: .925rem; font-weight: 600;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display;
+  .site-nav > div { height: 74px; gap: 1.8rem; }
+  .braj-brand {
+    display: inline-flex; align-items: center; vertical-align: middle;
+    font: 700 2.125rem/1 "Cormorant Garamond",serif; letter-spacing: -.045em;
   }
+  .braj-brand > span { color: hsl(var(--primary)); }
+  .braj-brand svg { margin-right: 3px; }
+  .town-nav { display: flex; align-items: center; gap: clamp(16px,2.35vw,40px); }
+  .site-nav a:hover:not(.plan-link), .town-nav [aria-current] { color: hsl(var(--primary)); }
+  .town-nav [aria-current] { position: relative; }
+  .town-nav [aria-current]::after {
+    content: ""; position: absolute; bottom: -8px; left: 0; right: 0;
+    border-bottom: 2px solid #de813b;
+  }
+  .auth-actions,.plan-link,.hero-actions a,.town-heading a {
+    display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+    font-weight: 600; transition: color .2s, background .2s, transform .2s;
+  }
+  .auth-actions { border-left: 1px solid #dccfb9; padding-left: 1.6rem; }
+  .plan-link { border-radius: 2rem; background: #12534b; color: white; padding: .77rem 1.3rem; }
+  .plan-link:hover { background: #197464; }
+  .menu-button { display: none; }
+
+  .yamuna {
+    isolation: isolate; position: relative; overflow: hidden; margin-top: 74px;
+    min-height: clamp(510px,42vw,710px); display: flex; align-items: center;
+    color: #fff9ef; background: #0b2d28;
+  }
+  .yamuna-scene, .yamuna::after, .petals {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .yamuna-scene { z-index: -3; object-fit: cover; object-position: 58% 50%; }
+  .yamuna::after {
+    content: ""; z-index: -2;
+    background: linear-gradient(90deg, #021c19a8, #031f1d85 25%, transparent 56%),
+      linear-gradient(0deg, #001e1b54, transparent 36%);
+  }
+  .yamuna .petals { z-index: -1; }
+  .petal-control {
+    position: absolute; bottom: 22px; right: 3%; z-index: 2; border: 1px solid #fff9;
+    background: #082a2877; color: white; border-radius: 50%; padding: 11px;
+  }
+  .petal-control:hover { background: #092d29; }
+  .yamuna > div { padding-block: 3.5rem; }
+  .invocation,.eyebrow { display: flex; align-items: center; gap: 14px; }
+  .invocation { color: #ffd389; font: 400 1.2rem "Tiro Devanagari Hindi",serif; }
+  .invocation::before,.invocation::after,.eyebrow::after {
+    content: ""; width: 56px; height: 1px; background: linear-gradient(90deg,currentColor,transparent);
+  }
+  .invocation::before { transform: rotate(180deg); width: 35px; }
+  .yamuna h1 {
+    margin-block: 1rem 1.35rem; font-size: clamp(5rem,7.45vw,8rem);
+    line-height: .91; letter-spacing: -.046em; text-shadow: 0 4px 30px #01171447;
+  }
+  .yamuna em { color: #ffd085; }
+  .yamuna p { font-size: clamp(1.06rem,1.33vw,1.38rem); text-shadow: 0 2px 6px #000a; }
+  .hero-actions { display: flex; gap: 14px; margin-top: 2rem; }
+  .hero-actions a { border-radius: 32px; padding: .94rem 1.55rem; font-size: .95rem; }
+  .hero-actions a:first-child { background: #ffb552; color: #232415; box-shadow: 0 5px 20px #59260833; }
+  .hero-actions a:last-child { border: 1px solid #fffa; background: #12342c55; backdrop-filter: blur(10px); }
+  .hero-actions a:hover { transform: translateY(-3px); filter: brightness(1.12); }
+
+  .towns { padding-block: clamp(36px,3.4vw,60px) 64px; }
+  .town-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .eyebrow { color: hsl(var(--primary)); font-weight: 700; font-size: .73rem; letter-spacing: .2em; text-transform: uppercase; }
+  .town-heading h2 { font-size: clamp(2.25rem,3.55vw,4rem); letter-spacing: -.035em; line-height: 1.1; margin-top: 6px; }
+  .town-heading a { font-size: .92rem; color: #185e54; padding-block: 12px; }
+  .town-heading a:hover { color: hsl(var(--primary)); }
+  .town-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1.2rem; perspective: 1200px; }
+  .town-card {
+    display: flex; align-items: end; justify-content: space-between; isolation: isolate;
+    aspect-ratio: .91; position: relative; color: #fffcf6;
+    padding: clamp(12px,1.4vw,22px); overflow: hidden; border-radius: 20px;
+    box-shadow: 0 9px 21px #4a311a22; transition: transform .45s,box-shadow .45s;
+  }
+  .town-card img,.town-card::before {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    z-index: -2; transition: transform .6s;
+  }
+  .town-card::before { content: ""; z-index: -1; background: linear-gradient(0deg,#041f1dfc,transparent 65%); }
+  .town-card span { font-size: .95rem; color: #ffda9e; }
+  .town-card h3 { font-size: clamp(1.55rem,2.05vw,2rem); line-height: 1.15; }
+  .town-card svg { border: 1px solid #fff7; padding: 6px; border-radius: 50%; flex-shrink: 0; }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .town-card:hover { transform: translateY(-5px) rotateX(4deg); box-shadow: 0 16px 30px #29241236; }
+    .town-card:hover img { transform: scale(1.08); }
+  }
+  .site-nav + main, .site-nav + section:not(.yamuna,.night) {
+    background-image: radial-gradient(ellipse 60% 340px at center top, #f7ba5c30, transparent);
+  }
+  form.bg-card, main .bg-card, section .bg-card {
+    box-shadow: 0 10px 28px #5842160b, 0 2px 4px #3f301108;
+  }
+  form.bg-card { border-top: 3px solid #bc722e; }
+  form input, form textarea, form [role=combobox] { background: #fffef9; }
+  section h2.text-3xl { letter-spacing: -.02em; font-size: clamp(2rem,3.15vw,3.3rem); line-height: 1.2; }
 }
 
-/* Gold dust particles */
-@keyframes float-particle {
-  0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+@media (max-width: 1150px) {
+  .site-nav .braj-width { width: 94%; gap: 12px; }
+  .town-nav { gap: 17px; }
+  .auth-actions { padding-left: 14px; }
 }
-
-@keyframes float-particle-alt {
-  0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
-  10% { opacity: 0.7; }
-  90% { opacity: 0.7; }
-  100% { transform: translateY(-100vh) translateX(-15px); opacity: 0; }
+@media (max-width: 1023px) {
+  .site-nav .braj-width { height: 64px; width: 90%; }
+  .braj-brand { font-size: 1.85rem; }
+  .braj-brand svg { width: 34px; }
+  .plan-link { margin-left: auto; padding: 10px 16px; font-size: .85rem; }
+  .menu-button { display: block; }
+  .town-nav { display: none; }
+  .town-nav.expanded {
+    display: grid; position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 64px);
+    overflow: auto; background: #fffbf2; padding: 12px 5% 24px; gap: 0;
+    box-shadow: 0 14px 28px #1429232b;
+  }
+  .town-nav > * { padding: 13px 0; border: none; border-bottom: 1px solid #59432222; justify-content: start; }
+  .town-nav [aria-current]::after { display: none; }
+  .yamuna { margin-top: 64px; }
+  .yamuna-scene { object-position: 69% center; }
+  .yamuna::after { background: linear-gradient(90deg,#021c19df,#0427258f 40%,transparent 75%); }
+  .yamuna h1 { font-size: 4.4rem; }
+  .town-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+@media (max-width: 740px) {
+  .yamuna { min-height: 570px; align-items: end; }
+  .yamuna-scene { height: 74%; object-position: 78% center; }
+  .yamuna::after { background: linear-gradient(0deg,#082d28 26%,#061f1db3 46%,transparent 70%),
+    linear-gradient(60deg,#051c1ade 20%,transparent 68%); }
+  .yamuna > div { padding-block: 30px 40px; }
+  .yamuna h1 { font-size: clamp(3.6rem,13.8vw,4.5rem); margin: 11px 0 17px; }
+  .invocation { font-size: 1.02rem; }
+  .hero-actions { margin-top: 22px; gap: 10px; }
+  .hero-actions a { font-size: .835rem; padding: 13px 16px; }
+  .yamuna p { font-size: clamp(.9rem,4vw,1.08rem); }
+  .petal-control { top: 16px; bottom: auto; right: 16px; }
+  .night .petal-control { top: 80px; }
+  .town-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .town-card:last-child { grid-column: 1/-1; aspect-ratio: 2; }
+  .town-card h3 { font-size: 1.4rem; }
+  .town-card svg { width: 26px; height: 26px; padding: 4px; }
+  .town-heading h2 { font-size: clamp(1.7rem,7.4vw,2.5rem); }
+  .town-heading a { font-size: .8rem; gap: 4px; }
+  .town-heading { align-items: end; margin-bottom: 20px; }
+  .eyebrow { font-size: .65rem; }
+  .towns { padding-block: 32px 42px; }
 }
-
-.particle {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: hsl(28, 90%, 53%);
-  animation: float-particle linear infinite;
+@media (max-width: 374px) {
+  .braj-brand { font-size: 1.55rem; }
+  .site-nav .braj-width { gap: 8px; }
+  .hero-actions a { font-size: .78rem; padding: 12px 10px; gap: 5px; }
+  .town-card svg { display: none; }
 }
-
-.particle:nth-child(odd) {
-  animation-name: float-particle-alt;
-  width: 2px;
-  height: 2px;
-  background: hsl(40, 80%, 70%);
+@media (prefers-reduced-motion:reduce) {
+  .petals,.petal-control { display: none; }
+  .town-card,.hero-actions a { transition: none; }
+  .hero-actions a:hover { transform: none; }
 }
-
-/* Print styles for yatra planner */
 @media print {
   body { background: white !important; color: black !important; }
-  .no-print { display: none !important; }
+  .no-print,.petals,.petal-control { display: none !important; }
 }

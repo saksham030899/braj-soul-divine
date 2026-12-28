@@ -1,3 +1,4 @@
+import Destinations from "@/components/Destinations";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Pillars from "@/components/Pillars";
@@ -13,6 +14,7 @@ const Index = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
     <Hero />
+    <Destinations />
     <SectionDivider />
     <Pillars />
     <SectionDivider />

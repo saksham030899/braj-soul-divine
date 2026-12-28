@@ -3,18 +3,25 @@ import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import lane from "@/assets/braj-lane.jpg";
+import temple from "@/assets/braj-temple.jpg";
+import pilgrimage from "@/assets/braj-pilgrimage.jpg";
+
 const stories = [
   {
+    image: lane,
     "slug": "vrindavan-ki-galiyan",
     "q": "वृंदावन की गलियाँ",
     "teaser": "Wander the golden lanes where every stone whispers Krishna's name."
   },
   {
+    image: temple,
     "slug": "banke-bihari-ka-rahasya",
     "q": "बांके बिहारी का रहस्य",
     "teaser": "Lit lamps, drifting incense, and the hidden mysteries within the sanctum."
   },
   {
+    image: pilgrimage,
     "slug": "84-kos-parikrama",
     "q": "84 कोस परिक्रमा",
     "teaser": "An aerial journey across the timeless pilgrimage path of Braj."
@@ -29,7 +36,7 @@ const StorySlider = () => {
   };
 
   return (
-    <section className="py-[60px] px-4 bg-card/30">
+    <section id="hidden-stories" className="py-[60px] px-4 bg-card/30">
       <div className="max-w-6xl mx-auto">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -72,8 +79,9 @@ const StorySlider = () => {
               >
                 <Link
                   to={`/stories/${s.slug}`}
-                  className="flex h-full flex-col rounded-lg border border-border bg-background p-6 hover:border-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 hover:border-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                 >
+                  <img loading="lazy" src={s.image} alt="" className="-mx-6 -mt-6 mb-5 h-44 max-w-none object-cover" />
                   <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full self-start mb-4">
                     क्या आप जानते हैं?
                   </span>
