@@ -100,6 +100,8 @@ const steps = [
   },
 ];
 
+const todayInIndia = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"];
 const START_POINTS = ["Delhi", "Agra", "Mathura", "Vrindavan", "Bharatpur", "Other"];
 const TRAVEL_MODES = ["Own Vehicle", "Cab", "Train + Local Transport", "Bus", "Not Decided"];
@@ -182,12 +184,12 @@ const YatraPlan = () => {
     else if (form.name.trim().length > 100) errs.name = "Naam 100 characters se kam hona chahiye";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = "Sahi email address bharein";
     if (!/^[+\d][\d\s-]{7,15}$/.test(form.whatsapp.trim())) errs.whatsapp = "10 digit ka sahi WhatsApp number bharein";
-    if (!form.travelDate || form.travelDate < new Date().toLocaleDateString("en-CA")) errs.travelDate = "Travel date choose karein";
+    if (!form.travelDate || form.travelDate < todayInIndia()) errs.travelDate = "Travel date choose karein";
     if (!Number.isInteger(Number(form.days)) || Number(form.days) < 1 || Number(form.days) > 30) errs.days = "Kitne din ki yatra hai?";
     if (!Number.isInteger(Number(form.groupSize)) || Number(form.groupSize) < 1 || Number(form.groupSize) > 100) errs.groupSize = "Kitne yatri ja rahe hain?";
     if (!form.startingFrom) errs.startingFrom = "Yatra kahaan se shuru hogi?";
     if (form.towns.length === 0) errs.towns = "Kam se kam ek town choose karein";
-    if (!form.package) errs.package = "Ek package choose karein";
+    if (!packages.some((p) => p.id === form.package)) errs.package = "Ek package choose karein";
     if (form.requirements.trim().length > 1000) errs.requirements = "Maximum 1000 characters";
 
     setErrors(errs);
@@ -248,6 +250,7 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000),
       });
       ok = response.ok;
     } catch {
@@ -264,7 +267,7 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
 
     toast.success("🙏 Aapki request mil gayi hai!", {
       description:
-        "Hum aapki details review kar rahe hain. Payment instructions WhatsApp/Email par 1 ghante mein bheje jayenge. Payment ke baad 24 ghante mein aapka personalized plan taiyaar hoga.",
+        "Hum aapki details review kar rahe hain. Payment instructions aur delivery timing WhatsApp/Email par confirm ki jayegi. Yeh booking request hai, confirmed booking nahi.",
       duration: 8000,
     });
 
@@ -455,7 +458,7 @@ Payment kaise karein? 🙏`
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="yp-date">यात्रा की तारीख / Travel Date *</Label>
-                    <Input id="yp-date" type="date" className={`mt-1 ${errClass("travelDate")}`} value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} min={new Date().toISOString().slice(0, 10)} />
+                    <Input id="yp-date" type="date" className={`mt-1 ${errClass("travelDate")}`} value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} min={todayInIndia()} />
                     {fieldError("travelDate")}
                   </div>
                   <div>
