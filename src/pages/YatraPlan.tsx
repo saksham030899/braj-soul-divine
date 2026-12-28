@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/withTimeout";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -246,12 +247,12 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
 
     let ok = false;
     try {
-      const response = await fetch("https://formspree.io/f/mvzlbzkr", {
+      const response = await withTimeout(15000, signal => fetch("https://formspree.io/f/mvzlbzkr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(15000),
-      });
+        signal,
+      }));
       ok = response.ok;
     } catch {
       ok = false;
