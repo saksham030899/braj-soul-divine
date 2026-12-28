@@ -28,12 +28,7 @@ const Nandgaon = () => (
         </p>
       </>
     }
-    temples={[
-      { name: "Nanda Baba Mandir", timings: "5:00 AM – 12:00 PM, 4:00 PM – 9:00 PM", tip: "The main temple complex where Krishna lived — deeply emotional visit" },
-      { name: "Yashoda Kund", timings: "Open 24 hours", tip: "The sacred pond where Yashoda bathed baby Krishna" },
-      { name: "Ter Kadamba", timings: "Open 24 hours", tip: "The ancient Kadamba tree where Krishna played his flute" },
-      { name: "Pavan Sarovar", timings: "Sunrise – Sunset", tip: "A serene lake associated with Radha-Krishna's divine pastimes" },
-    ]}
+    town="Nandgaon"
     aartiSchedule={[
       { temple: "Nanda Baba Mandir", morning: "5:00 AM (Mangala)", evening: "8:00 PM (Shayan)" },
     ]}

@@ -24,12 +24,7 @@ const Vrindavan = () => (
         </p>
       </>
     }
-    temples={[
-      { name: "Banke Bihari Mandir", timings: "7:45 AM – 12:00 PM, 5:30 PM – 9:30 PM", tip: "Avoid weekends — extremely crowded" },
-      { name: "ISKCON Vrindavan", timings: "4:30 AM – 1:00 PM, 4:00 PM – 8:30 PM", tip: "Don't miss the evening aarti" },
-      { name: "Prem Mandir", timings: "5:30 AM – 12:00 PM, 4:30 PM – 8:30 PM", tip: "Visit at night for illuminated views" },
-      { name: "Radha Raman Mandir", timings: "9:00 AM – 12:00 PM, 5:00 PM – 8:00 PM", tip: "One of the oldest Vrindavan temples" },
-    ]}
+    town="Vrindavan"
     aartiSchedule={[
       { temple: "Banke Bihari", morning: "7:45 AM (Shringar)", evening: "7:00 PM (Sandhya)" },
       { temple: "ISKCON", morning: "4:30 AM (Mangala)", evening: "7:00 PM (Gaura)" },

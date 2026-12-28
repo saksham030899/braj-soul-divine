@@ -1,3 +1,4 @@
+import {hours, siteTemples, type Temple} from "@/lib/temples";
 import {catalog} from "@/components/Catalog";
 import { downloadRows } from "@/lib/adminReports";
 import { AdminSummary, AdminRecords } from "@/components/AdminRecords";
@@ -39,7 +40,6 @@ const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"] as const;
 const CATEGORIES = [...TOWNS, "General"] as const;
 
 type Post = { otherTags?: string[]; id: string; title: string; category: string; status: "Draft" | "Published"; content: string; image: string; date: string };
-type Temple = { id: string; name: string; town: string; openTime: string; closeTime: string; famousFor: string; address: string };
 type Package = { id: string; name: string; duration: string; price: number; towns: string[]; highlights: string; maxGroup: number };
 type Message = { subject: string; id: string; name: string; email: string; message: string; date: string; status: "New" | "Read" };
 type Subscriber = { id: string; email: string; created_at: string };
@@ -52,7 +52,16 @@ async function persist(kind:Editor, action:"insert"|"update"|"delete", record:Po
   writing=true;
   try {
     const table = kind==="posts"?"blog_posts":"braj_catalog";
-    if(typeof record==="string"){
+    const original=kind==="temples" && siteTemples.find(t=>t.id===(typeof record==="string"?record:record.id));
+    if(original){
+      const {id,...item}=typeof record==="string"?{...original,hidden:true}:record;
+      const {data,error}=await supabase.from("braj_catalog").update({item}).eq("kind",kind).eq("id",id).select("id");
+      if(error)throw error;
+      if(!data.length){
+        const inserted=await supabase.from("braj_catalog").insert({id,kind,item}).select("id").single();
+        if(inserted.error)throw inserted.error;
+      }
+    } else if(typeof record==="string"){
       const {error}=await supabase.from(table).delete().eq("id",record).select("id").single();
       if(error)throw error;
     } else if("title" in record){
@@ -287,6 +296,8 @@ const PostsView = ({ posts, setPosts }: { posts: Post[]; setPosts: (p: Post[]) =
 /* ======================= TEMPLES ======================= */
 const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (t: Temple[]) => void }) => {
   const [open, setOpen] = useState(false);
+  const [townFilter,setTownFilter]=useState("");
+  const visible=temples.filter(t=>!townFilter || t.town===townFilter);
   const [editing, setEditing] = useState<Temple | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<Temple, "id">>({ name: "", town: "Vrindavan", openTime: "", closeTime: "", famousFor: "", address: "" });
@@ -298,8 +309,10 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
   const submit = async () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = "Name required";
-    if (!form.openTime) e.openTime = "Required";
-    if (!form.closeTime) e.closeTime = "Required";
+    if(temples.some(t=>t.id!==editing?.id && t.town===form.town && t.name.trim().toLowerCase()===form.name.trim().toLowerCase())) e.name="Already listed in this town";
+    if(form.timings!==undefined && !form.timings.trim()) e.timings="Required";
+    if (form.timings===undefined && !form.openTime) e.openTime = "Required";
+    if (form.timings===undefined && !form.closeTime) e.closeTime = "Required";
     if (!form.famousFor.trim()) e.famousFor = "Required";
     setErr(e); if (Object.keys(e).length) return;
 
@@ -330,11 +343,16 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
         </Button>
       </div>
 
-      {temples.length === 0 ? (
+      <div className="flex flex-wrap gap-2">
+        {["",...TOWNS].map(city=><Button key={city} size="sm" variant={townFilter===city?"default":"outline"} aria-pressed={townFilter===city} onClick={()=>setTownFilter(city)}>
+          {city||"All"} ({temples.filter(t=>!city||t.town===city).length})
+        </Button>)}
+      </div>
+      {visible.length === 0 ? (
         <EmptyState label="No temples yet." onAdd={openNew} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {temples.map((t) => (
+          {visible.map((t) => (
             <Card key={t.id} className="bg-card border-border hover:border-primary/40 transition-colors">
               <CardContent className="p-5">
                 <div className="flex items-start justify-between gap-2 mb-2">
@@ -347,7 +365,7 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground mb-1"><MapPin size={12} className="inline mr-1" />{t.town}</p>
-                <p className="text-xs text-muted-foreground mb-2">⏰ {t.openTime} – {t.closeTime}</p>
+                <p className="text-xs text-muted-foreground mb-2">⏰ {hours(t)}</p>
                 <p className="text-sm text-foreground/80">{t.famousFor}</p>
               </CardContent>
             </Card>
@@ -371,7 +389,11 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
                 <SelectContent>{TOWNS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            {form.timings!==undefined ? <div>
+              <Label htmlFor="hours">Visiting hours</Label>
+              <Input id="hours" value={form.timings} onChange={e=>setForm({...form,timings:e.target.value})} />
+              {err.timings && <p role="alert">{err.timings}</p>}
+            </div> : <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>Opening Time</Label>
                 <Input type="time" value={form.openTime} onChange={(e) => setForm({ ...form, openTime: e.target.value })} className="bg-background mt-1.5" />
@@ -382,7 +404,7 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
                 <Input type="time" value={form.closeTime} onChange={(e) => setForm({ ...form, closeTime: e.target.value })} className="bg-background mt-1.5" />
                 {err.closeTime && <p className="text-destructive text-xs mt-1">{err.closeTime}</p>}
               </div>
-            </div>
+            </div>}
             <div>
               <Label>Famous For</Label>
               <Textarea rows={3} value={form.famousFor} onChange={(e) => setForm({ ...form, famousFor: e.target.value })} className="bg-background mt-1.5" />

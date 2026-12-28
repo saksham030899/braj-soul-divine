@@ -1,4 +1,6 @@
-import { Catalog } from "@/components/Catalog";
+import { siteTemples, hours, type Temple } from "@/lib/temples";
+import { useEffect, useState } from "react";
+import { catalog } from "@/components/Catalog";
 import Navbar from "@/components/Navbar";
 import StickyYatraPlanCTA from "@/components/StickyYatraPlanCTA";
 import Footer from "@/components/Footer";
@@ -9,7 +11,7 @@ import { Clock, Car, Train, Bus, ChevronDown, PartyPopper } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ReactNode } from "react";
 
-export type Temple = { name: string; timings: string; tip: string };
+
 export type Aarti = { temple: string; morning: string; evening: string };
 export type Festival = { name: string; month: string; description: string };
 export type Route = { from: string; distance: string; time: string; mode: string; icon?: LucideIcon };
@@ -22,7 +24,7 @@ export interface TownPageLayoutProps {
   heroImage: string;
   heroAlt: string;
   story: ReactNode;
-  temples: Temple[];
+  town: string;
   aartiSchedule: Aarti[];
   festivals: Festival[];
   routes: Route[];
@@ -53,14 +55,22 @@ const TownPageLayout = ({
   heroImage,
   heroAlt,
   story,
-  temples,
+  town,
   aartiSchedule,
   festivals,
   routes,
   otherTowns,
   relatedPosts,
   extra,
-}: TownPageLayoutProps) => (
+}: TownPageLayoutProps) => {
+  const [list,setList]=useState(siteTemples);
+  useEffect(()=>{
+    let active=true;
+    catalog("temples").then(rows=>{if(active)setList(rows as Temple[])}).catch(()=>{ /* retain offline site listings */ });
+    return ()=>{active=false};
+  },[town]);
+  const temples=list.filter(t=>t.town===town);
+  return (
   <div className="min-h-screen bg-background">
     <Navbar />
 
@@ -92,7 +102,7 @@ const TownPageLayout = ({
       </motion.div>
     </section>
 
-    <Catalog kind="temples" />
+
     {/* Must-Visit Temples */}
     <section className="py-20 px-4 bg-card/50">
       <div className="max-w-5xl mx-auto">
@@ -102,7 +112,7 @@ const TownPageLayout = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {temples.map((t, i) => (
             <motion.div
-              key={t.name}
+              key={t.id}
               {...fadeIn}
               transition={{ delay: i * 0.1 }}
               className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-2xl p-6 shadow-sm"
@@ -110,9 +120,10 @@ const TownPageLayout = ({
               <h3 className="font-display text-lg text-foreground mb-2">{t.name}</h3>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                 <Clock size={14} className="text-primary" />
-                {t.timings}
+                {hours(t)}
               </div>
-              <p className="text-sm text-primary/80">💡 {t.tip}</p>
+              <p className="text-sm text-primary/80">💡 {t.famousFor}</p>
+              {t.address && <p className="text-sm mt-2">{t.address}</p>}
             </motion.div>
           ))}
         </div>
@@ -267,4 +278,5 @@ const TownPageLayout = ({
   </div>
 );
 
+};
 export default TownPageLayout;
