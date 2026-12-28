@@ -65,7 +65,7 @@ const BrajMap = () => {
   const [active, setActive] = useState<number | null>(null);
 
   return (
-    <section className="py-[60px] px-4">
+    <section id="braj-map" className="py-[60px] px-4">
       <div className="max-w-4xl mx-auto">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -79,7 +79,7 @@ const BrajMap = () => {
         <div
           className="relative rounded-2xl border border-border aspect-[4/3] sm:aspect-[16/9] overflow-hidden"
           style={{
-            backgroundColor: "hsl(28 35% 8%)",
+            backgroundColor: "hsl(42 62% 92%)",
             backgroundImage: `
               radial-gradient(circle at 50% 50%, hsl(28 90% 53% / 0.08) 0%, transparent 60%),
               radial-gradient(circle at 20% 80%, hsl(40 60% 30% / 0.12) 0%, transparent 40%),
@@ -98,7 +98,7 @@ const BrajMap = () => {
             <path
               d={routePath}
               fill="none"
-              stroke="hsl(28 90% 53%)"
+              stroke="hsl(25 82% 37%)"
               strokeWidth="0.4"
               strokeOpacity="0.45"
               strokeDasharray="1.2 1.2"
@@ -109,13 +109,13 @@ const BrajMap = () => {
           {/* Compass rose */}
           <div className="absolute top-3 right-3 w-12 h-12 opacity-60 pointer-events-none">
             <svg viewBox="0 0 40 40" className="w-full h-full">
-              <circle cx="20" cy="20" r="18" fill="none" stroke="hsl(28 90% 53%)" strokeWidth="0.6" opacity="0.5" />
-              <circle cx="20" cy="20" r="12" fill="none" stroke="hsl(28 90% 53%)" strokeWidth="0.4" opacity="0.3" />
-              <polygon points="20,4 22,20 20,18 18,20" fill="hsl(28 90% 53%)" opacity="0.9" />
-              <polygon points="20,36 22,20 20,22 18,20" fill="hsl(28 90% 53%)" opacity="0.4" />
-              <polygon points="4,20 20,18 18,20 20,22" fill="hsl(28 90% 53%)" opacity="0.4" />
-              <polygon points="36,20 20,22 22,20 20,18" fill="hsl(28 90% 53%)" opacity="0.4" />
-              <text x="20" y="3" textAnchor="middle" fill="hsl(28 90% 53%)" fontSize="3.5" fontWeight="bold">N</text>
+              <circle cx="20" cy="20" r="18" fill="none" stroke="hsl(25 82% 37%)" strokeWidth="0.6" opacity="0.5" />
+              <circle cx="20" cy="20" r="12" fill="none" stroke="hsl(25 82% 37%)" strokeWidth="0.4" opacity="0.3" />
+              <polygon points="20,4 22,20 20,18 18,20" fill="hsl(25 82% 37%)" opacity="0.9" />
+              <polygon points="20,36 22,20 20,22 18,20" fill="hsl(25 82% 37%)" opacity="0.4" />
+              <polygon points="4,20 20,18 18,20 20,22" fill="hsl(25 82% 37%)" opacity="0.4" />
+              <polygon points="36,20 20,22 22,20 20,18" fill="hsl(25 82% 37%)" opacity="0.4" />
+              <text x="20" y="3" textAnchor="middle" fill="hsl(25 82% 37%)" fontSize="3.5" fontWeight="bold">N</text>
             </svg>
           </div>
 

@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import StickyYatraPlanCTA from "@/components/StickyYatraPlanCTA";
 import Footer from "@/components/Footer";
+import { Petals } from "./Hero";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Clock, Car, Train, Bus, ChevronDown, PartyPopper } from "lucide-react";
@@ -63,7 +64,7 @@ const TownPageLayout = ({
     <Navbar />
 
     {/* Hero */}
-    <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
+    <section className="night relative min-h-[62vh] pt-16 flex items-center justify-center overflow-hidden">
       <img
         src={heroImage}
         alt={heroAlt}
@@ -71,10 +72,11 @@ const TownPageLayout = ({
         width={1920}
         height={1080}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/45 to-background/20" />
+      <Petals />
       <motion.div {...fadeIn} transition={{ duration: 0.8 }} className="relative z-10 text-center px-4">
-        <h1 className="font-display text-hero text-foreground mb-4">{hindiName}</h1>
-        <p className="text-xl text-muted-foreground">{subtitle}</p>
+        <h1 className="font-display text-hero text-foreground drop-shadow-md mb-4">{hindiName}</h1>
+        <p className="text-xl text-white">{subtitle}</p>
       </motion.div>
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
@@ -101,7 +103,7 @@ const TownPageLayout = ({
               key={t.name}
               {...fadeIn}
               transition={{ delay: i * 0.1 }}
-              className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-lg p-6"
+              className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-2xl p-6 shadow-sm"
             >
               <h3 className="font-display text-lg text-foreground mb-2">{t.name}</h3>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
@@ -159,7 +161,7 @@ const TownPageLayout = ({
               key={f.name}
               {...fadeIn}
               transition={{ delay: i * 0.1 }}
-              className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-lg p-6"
+              className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-2xl p-6 shadow-sm"
             >
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
@@ -191,7 +193,7 @@ const TownPageLayout = ({
                 key={r.from}
                 {...fadeIn}
                 transition={{ delay: i * 0.1 }}
-                className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-lg p-6 text-center"
+                className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-2xl p-6 shadow-sm text-center"
               >
                 <Icon className="text-primary mx-auto mb-3" size={28} />
                 <h3 className="font-display text-lg text-foreground mb-1">From {r.from}</h3>
