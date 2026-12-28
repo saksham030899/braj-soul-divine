@@ -164,16 +164,17 @@ const YatraPlanner = () => {
     if (step === 3) {
       if (user) {
         try {
-          await supabase.from("yatra_submissions").insert({
+          const { error } = await supabase.from("yatra_submissions").insert({
             user_id: user.id,
             origin_city: city,
             duration,
             interests: selectedInterests,
             budget,
           });
+          if (error) throw error;
           toast.success("आपकी यात्रा योजना सेव हो गई! 🙏");
         } catch {
-          // non-blocking
+          toast.error("यात्रा योजना सेव नहीं हुई। आप अपनी योजना अभी भी देख सकते हैं।");
         }
       }
     }
