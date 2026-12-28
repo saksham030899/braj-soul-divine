@@ -1,3 +1,4 @@
+import {catalog} from "@/components/Catalog";
 import { downloadRows } from "@/lib/adminReports";
 import { AdminSummary, AdminRecords } from "@/components/AdminRecords";
 import { useEffect, useState } from "react";
@@ -37,48 +38,44 @@ import { cn } from "@/lib/utils";
 const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"] as const;
 const CATEGORIES = [...TOWNS, "General"] as const;
 
-type Post = { id: string; title: string; category: string; status: "Draft" | "Published"; content: string; image: string; date: string };
+type Post = { otherTags?: string[]; id: string; title: string; category: string; status: "Draft" | "Published"; content: string; image: string; date: string };
 type Temple = { id: string; name: string; town: string; openTime: string; closeTime: string; famousFor: string; address: string };
 type Package = { id: string; name: string; duration: string; price: number; towns: string[]; highlights: string; maxGroup: number };
 type Message = { subject: string; id: string; name: string; email: string; message: string; date: string; status: "New" | "Read" };
 type Subscriber = { id: string; email: string; created_at: string };
-const KEYS = {
-  posts: "braj_admin_posts",
-  temples: "braj_admin_temples",
-  packages: "braj_admin_packages",
-};
-
-
-const uid = () => Math.random().toString(36).slice(2, 10);
+const uid = () => crypto.randomUUID();
 const today = () => new Date().toISOString().slice(0, 10);
-
-const SEED_POSTS: Post[] = [
-  { id: uid(), title: "Banke Bihari दर्शन की महिमा", category: "Vrindavan", status: "Published", content: "वृंदावन में बांके बिहारी जी के दर्शन आत्मा को शीतलता प्रदान करते हैं...", image: "", date: "2026-04-12" },
-  { id: uid(), title: "Holi in Barsana — Lathmar Tradition", category: "Barsana", status: "Published", content: "Barsana's Lathmar Holi is a centuries-old festival of color and devotion...", image: "", date: "2026-04-20" },
-  { id: uid(), title: "गोकुल की बाल लीलाएँ", category: "Gokul", status: "Draft", content: "बाल कृष्ण की लीलाओं से गुंजायमान गोकुल की भूमि...", image: "", date: "2026-04-28" },
-];
-const SEED_TEMPLES: Temple[] = [
-  { id: uid(), name: "Banke Bihari Mandir", town: "Vrindavan", openTime: "07:45", closeTime: "21:30", famousFor: "Beloved deity of Vrindavan, jhanki darshan", address: "Banke Bihari Marg, Vrindavan" },
-  { id: uid(), name: "Krishna Janmabhoomi", town: "Mathura", openTime: "05:00", closeTime: "21:00", famousFor: "Birthplace of Lord Krishna", address: "Janmabhoomi Marg, Mathura" },
-  { id: uid(), name: "Radha Rani Temple", town: "Barsana", openTime: "05:30", closeTime: "20:30", famousFor: "Shri Radha Rani's main temple atop Brahma hill", address: "Brahma Parvat, Barsana" },
-  { id: uid(), name: "Nand Bhavan", town: "Nandgaon", openTime: "06:00", closeTime: "20:00", famousFor: "Home of Nand Baba and Yashoda Maiya", address: "Nandgaon Hill, Nandgaon" },
-  { id: uid(), name: "Gokulnath Temple", town: "Gokul", openTime: "06:30", closeTime: "20:30", famousFor: "Childhood pastimes of Krishna", address: "Mahavan Road, Gokul" },
-];
-const SEED_PACKAGES: Package[] = [
-  { id: uid(), name: "Braj Darshan Express", duration: "2 Days / 1 Night", price: 4999, towns: ["Mathura", "Vrindavan"], highlights: "Janmabhoomi, Banke Bihari, Yamuna Aarti", maxGroup: 20 },
-  { id: uid(), name: "Complete Braj Parikrama", duration: "5 Days / 4 Nights", price: 14999, towns: [...TOWNS], highlights: "All 5 sacred dhams, Govardhan parikrama, Lathmar Holi sites", maxGroup: 30 },
-];
-
-function loadOrSeed<T>(key: string, seed: T): T {
+type Editor = "posts"|"temples"|"packages";
+let writing = false;
+async function persist(kind:Editor, action:"insert"|"update"|"delete", record:Post|Temple|Package|string) {
+  if(writing) return false;
+  writing=true;
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) { localStorage.setItem(key, JSON.stringify(seed)); return seed; }
-    return JSON.parse(raw) as T;
-  } catch { return seed; }
+    const table = kind==="posts"?"blog_posts":"braj_catalog";
+    if(typeof record==="string"){
+      const {error}=await supabase.from(table).delete().eq("id",record).select("id").single();
+      if(error)throw error;
+    } else if("title" in record){
+      const db=supabase.from("blog_posts");
+      const fields={title:record.title,content:record.content,cover_image_url:record.image||null,
+        tags:[record.category,...(record.otherTags??[])],is_published:record.status==="Published"};
+      const query=action==="insert"?db.insert({...fields,id:record.id,slug:"guide-"+record.id}):db.update(fields).eq("id",record.id);
+      const {error}=await query.select("id").single();
+      if(error)throw error;
+    } else {
+      const {id,...item}=record;
+      const db=supabase.from("braj_catalog");
+      const query=action==="insert"?db.insert({id,kind,item}):db.update({item}).eq("kind",kind).eq("id",id);
+      const {error}=await query.select("id").single();
+      if(error)throw error;
+    }
+    return true;
+  }catch{
+    toast.error("Save failed. Check your access and refresh before retrying.");
+    return false;
+  }finally{writing=false}
 }
-const save = <T,>(key: string, val: T) => localStorage.setItem(key, JSON.stringify(val));
 
-/* ======================= ACCESS DENIED ======================= */
 const AccessDenied = ({ onSignOut }: { onSignOut: () => void }) => (
   <div className="min-h-screen bg-background flex items-center justify-center px-4">
     <Card className="bg-card border-primary/20 shadow-2xl shadow-primary/10 w-full max-w-md">
@@ -148,7 +145,7 @@ const PostsView = ({ posts, setPosts }: { posts: Post[]; setPosts: (p: Post[]) =
     setForm({ title: p.title, category: p.category, status: p.status, content: p.content, image: p.image });
     setErr({}); setOpen(true);
   };
-  const submit = () => {
+  const submit = async () => {
     const e: Record<string, string> = {};
     if (!form.title.trim()) e.title = "Title is required";
     if (!form.content.trim()) e.content = "Content is required";
@@ -158,19 +155,22 @@ const PostsView = ({ posts, setPosts }: { posts: Post[]; setPosts: (p: Post[]) =
 
     if (editing) {
       const next = posts.map((p) => p.id === editing.id ? { ...editing, ...form } : p);
-      setPosts(next); save(KEYS.posts, next);
+      if(!await persist("posts","update",next.find(row=>row.id===editing.id)!)) return;
+      setPosts(next);
       toast.success("Post updated");
     } else {
       const next = [{ id: uid(), date: today(), ...form }, ...posts];
-      setPosts(next); save(KEYS.posts, next);
+      if(!await persist("posts","insert",next[0])) return;
+      setPosts(next);
       toast.success("Post created");
     }
     setOpen(false);
   };
-  const del = () => {
+  const del = async () => {
     if (!delId) return;
     const next = posts.filter((p) => p.id !== delId);
-    setPosts(next); save(KEYS.posts, next);
+    if(!await persist("posts","delete",delId)) return;
+      setPosts(next);
     setDelId(null);
     toast.success("Post deleted");
   };
@@ -295,7 +295,7 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
   const openNew = () => { setEditing(null); setForm({ name: "", town: "Vrindavan", openTime: "", closeTime: "", famousFor: "", address: "" }); setErr({}); setOpen(true); };
   const openEdit = (t: Temple) => { setEditing(t); setForm({ ...t }); setErr({}); setOpen(true); };
 
-  const submit = () => {
+  const submit = async () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = "Name required";
     if (!form.openTime) e.openTime = "Required";
@@ -305,17 +305,20 @@ const TemplesView = ({ temples, setTemples }: { temples: Temple[]; setTemples: (
 
     if (editing) {
       const next = temples.map((t) => t.id === editing.id ? { ...editing, ...form } : t);
-      setTemples(next); save(KEYS.temples, next); toast.success("Temple updated");
+      if(!await persist("temples","update",next.find(row=>row.id===editing.id)!)) return;
+      setTemples(next); toast.success("Temple updated");
     } else {
       const next = [{ id: uid(), ...form }, ...temples];
-      setTemples(next); save(KEYS.temples, next); toast.success("Temple added");
+      if(!await persist("temples","insert",next[0])) return;
+      setTemples(next); toast.success("Temple added");
     }
     setOpen(false);
   };
-  const del = () => {
+  const del = async () => {
     if (!delId) return;
     const next = temples.filter((t) => t.id !== delId);
-    setTemples(next); save(KEYS.temples, next); setDelId(null); toast.success("Temple deleted");
+    if(!await persist("temples","delete",delId)) return;
+      setTemples(next); setDelId(null); toast.success("Temple deleted");
   };
 
   return (
@@ -428,7 +431,7 @@ const PackagesView = ({ packages, setPackages }: { packages: Package[]; setPacka
     setForm((f) => ({ ...f, towns: f.towns.includes(t) ? f.towns.filter((x) => x !== t) : [...f.towns, t] }));
   };
 
-  const submit = () => {
+  const submit = async () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = "Required";
     if (!form.duration.trim()) e.duration = "Required";
@@ -439,17 +442,20 @@ const PackagesView = ({ packages, setPackages }: { packages: Package[]; setPacka
 
     if (editing) {
       const next = packages.map((p) => p.id === editing.id ? { ...editing, ...form } : p);
-      setPackages(next); save(KEYS.packages, next); toast.success("Package updated");
+      if(!await persist("packages","update",next.find(row=>row.id===editing.id)!)) return;
+      setPackages(next); toast.success("Package updated");
     } else {
       const next = [{ id: uid(), ...form }, ...packages];
-      setPackages(next); save(KEYS.packages, next); toast.success("Package added");
+      if(!await persist("packages","insert",next[0])) return;
+      setPackages(next); toast.success("Package added");
     }
     setOpen(false);
   };
-  const del = () => {
+  const del = async () => {
     if (!delId) return;
     const next = packages.filter((p) => p.id !== delId);
-    setPackages(next); save(KEYS.packages, next); setDelId(null); toast.success("Package deleted");
+    if(!await persist("packages","delete",delId)) return;
+      setPackages(next); setDelId(null); toast.success("Package deleted");
   };
 
   return (
@@ -788,14 +794,27 @@ const AdminSession = () => {
     return () => { cancelled = true; };
   }, [accountId, authLoading]);
 
-  useEffect(() => {
-    if (!isAdmin) return;
-    setPosts(loadOrSeed(KEYS.posts, SEED_POSTS));
-    setTemples(loadOrSeed(KEYS.temples, SEED_TEMPLES));
-    setPackages(loadOrSeed(KEYS.packages, SEED_PACKAGES));
-
-
-  }, [isAdmin]);
+  const [ready,setReady]=useState<Record<string,boolean>>({});
+  useEffect(()=>{
+    if(!isAdmin || !["posts","temples","packages"].includes(tab))return;
+    let active=true;
+    setReady({});
+    async function load(){
+      if(tab==="posts"){
+        const {data,error}=await supabase.from("blog_posts").select("*").order("published_at",{ascending:false});
+        if(error)throw error;
+        if(active)setPosts(data.map(p=>({id:p.id,title:p.title,content:p.content,image:p.cover_image_url??"",
+          date:p.published_at.slice(0,10),category:p.tags[0]??"General",otherTags:p.tags.slice(1),
+          status:p.is_published?"Published":"Draft"})));
+      }else if(tab==="packages" || tab==="temples"){
+        const rows=await catalog(tab);
+        if(active) tab==="packages"?setPackages(rows as Package[]):setTemples(rows as Temple[]);
+      }
+      if(active)setReady({[tab]:true});
+    }
+    load().catch(()=>{if(active)setReady({[tab]:false})});
+    return ()=>{active=false};
+  },[isAdmin,tab]);
 
   const logout = async () => {
     await signOut();
@@ -845,12 +864,14 @@ const AdminSession = () => {
         {/* Mobile header */}
         <header className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card/40">
           <h1 className="font-display text-lg text-primary font-bold">BrajSoul Admin</h1>
+          <a href="/" className="mr-3 text-sm text-primary">← Home</a>
           <Button size="sm" variant="ghost" onClick={logout} className="text-muted-foreground">
             <LogOut size={16} />
           </Button>
         </header>
         {/* Desktop top bar */}
         <header className="hidden md:flex items-center justify-end p-4 border-b border-border bg-card/20">
+          <a href="/" className="mr-3 text-sm text-primary">← Home</a>
           <Button size="sm" variant="ghost" onClick={logout} className="text-muted-foreground hover:text-destructive">
             <LogOut size={15} className="mr-1" /> Logout
           </Button>
@@ -867,10 +888,10 @@ const AdminSession = () => {
             >
               {tab === "dashboard" && <AdminSummary open={setTab} />}
               {(tab === "members" || tab === "plans" || tab === "bookings" || tab === "revenue") && <AdminRecords section={tab} />}
-              {["posts","temples","packages"].includes(tab) && <p className="mb-4 text-sm text-muted-foreground">Local drafts · Changes in this editor stay in this browser.</p>}
-              {tab === "posts" && <PostsView posts={posts} setPosts={setPosts} />}
-              {tab === "temples" && <TemplesView temples={temples} setTemples={setTemples} />}
-              {tab === "packages" && <PackagesView packages={packages} setPackages={setPackages} />}
+              {["posts","temples","packages"].includes(tab) && <p className="mb-4 text-sm text-muted-foreground">{ready[tab]===undefined?"Loading…":!ready[tab]?"Database unavailable. Refresh after checking permissions and migrations.":tab==="posts"?"Published posts appear on the public blog.":"Saving publishes this listing to the website."}</p>}
+              {tab === "posts" && ready[tab] && <PostsView posts={posts} setPosts={setPosts} />}
+              {tab === "temples" && ready[tab] && <TemplesView temples={temples} setTemples={setTemples} />}
+              {tab === "packages" && ready[tab] && <PackagesView packages={packages} setPackages={setPackages} />}
               {tab === "messages" && (
                 <div className="mb-4 flex flex-wrap items-center gap-3" role="status">
                   {inbox === "error" ? "Inbox unavailable. Message counts may be incomplete." : inbox === "loading" ? "Loading messages…" : "All enquiries"}

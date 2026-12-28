@@ -69,11 +69,19 @@ export function AdminSummary({open}:{open:(section:Section|"messages"|"subscribe
   </section>;
 }
 
+async function readPage(section:"members"|"plans",page:number){
+  if(section==="members"){
+    const {data,error}=await supabase.rpc("braj_admin_members",{p_page:page});
+    if(error?.code!=="PGRST202")return {data:{users:data,more:data?.length===200},error};
+  }
+  return supabase.functions.invoke("admin-data?tab="+(section==="members"?"users":"yatra")+"&page="+page);
+}
+
 async function records(section:Section):Promise<Entry[]> {
   if(section==="members" || section==="plans"){
     const entries:Entry[]=[];
     for(let page=1;;page++){
-      const {data,error}=await supabase.functions.invoke("admin-data?tab="+(section==="members"?"users":"yatra")+"&page="+page);
+      const {data,error}=await readPage(section,page);
       const rows=section==="members"?data?.users:data?.submissions;
       if(error || !Array.isArray(rows)) throw new Error("Unavailable");
       if(section==="members") rows.forEach((m:Member)=>entries.push({id:m.user_id,member:m,
@@ -115,8 +123,8 @@ export function AdminRecords({section}:{section:Section}){
           .eq("revision",entry.booking.revision).select("id").single();
         if(error) throw error;
       } else {
-        const {data,error}=await supabase.functions.invoke("admin-data?action=rename",{body:{userId:entry.id,name:value.trim()}});
-        if(error || data?.updated!==true)throw new Error();
+        const {data,error}=await supabase.rpc("braj_admin_rename",{p_id:entry.id,p_name:value.trim()});
+        if(error || data!==true)throw new Error();
       }
       toast.success("Record updated");setFilter("");refresh();
     } catch { toast.error("Update failed. Refresh and check the record before retrying."); }

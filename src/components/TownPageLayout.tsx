@@ -1,3 +1,4 @@
+import { Catalog } from "@/components/Catalog";
 import Navbar from "@/components/Navbar";
 import StickyYatraPlanCTA from "@/components/StickyYatraPlanCTA";
 import Footer from "@/components/Footer";
@@ -91,6 +92,7 @@ const TownPageLayout = ({
       </motion.div>
     </section>
 
+    <Catalog kind="temples" />
     {/* Must-Visit Temples */}
     <section className="py-20 px-4 bg-card/50">
       <div className="max-w-5xl mx-auto">

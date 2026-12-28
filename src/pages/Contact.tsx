@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
@@ -18,7 +19,8 @@ import {
 const subjects = ["Suggest a Temple", "Report an Error", "Partnership", "General Query"];
 
 const Contact = () => {
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const tour = new URLSearchParams(useLocation().search).get("tour")?.trim().slice(0,200);
+  const [form, setForm] = useState({ name: "", email: "", subject: tour ? "General Query" : "", message: tour ? "Please share availability and details for " + tour + "." : "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const pending = useRef(false);

@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X, LogIn, LogOut, User } from "lucide-react";
@@ -37,6 +38,15 @@ const Navbar = () => {
     setLogoutDialogOpen(false);
   };
 
+  const [adminId,setAdminId]=useState<string>();
+  useEffect(()=>{
+    let active=true;
+    setAdminId(undefined);
+    if(user?.id) void supabase.rpc("has_role",{_role:"admin"}).then(({data,error})=>{
+      if(active && !error && data===true)setAdminId(user.id);
+    });
+    return ()=>{active=false};
+  },[user?.id]);
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
@@ -52,7 +62,8 @@ const Navbar = () => {
           ))}
           {user ? (
             <div className="auth-actions">
-              <span className="flex items-center gap-1"><User size={16}/><span className="max-w-16 xl:max-w-24 truncate">{displayName}</span></span>
+              {adminId && adminId===user.id ? <Link to="/admin" onClick={()=>setOpen(false)}>Admin Panel</Link> :
+              <span className="flex items-center gap-1"><User size={16}/><span className="max-w-16 xl:max-w-24 truncate">{displayName}</span></span>}
               <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
                 <AlertDialogTrigger asChild>
                   <button className="flex items-center gap-1"><LogOut size={16}/> लॉगआउट</button>

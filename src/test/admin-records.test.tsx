@@ -5,8 +5,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { AdminRecords } from "@/components/AdminRecords";
 import Admin from "@/pages/Admin";
 
-const {invoke,from} = vi.hoisted(()=>({invoke:vi.fn(),from:vi.fn()}));
-vi.mock("@/integrations/supabase/client",()=>({supabase:{functions:{invoke},from}}));
+const {invoke,from,rpc} = vi.hoisted(()=>({rpc:vi.fn(),invoke:vi.fn(),from:vi.fn()}));
+vi.mock("@/integrations/supabase/client",()=>({supabase:{functions:{invoke},from,rpc}}));
 vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>({user:{id:"qa"},loading:false})}));
 afterEach(()=>{cleanup();vi.restoreAllMocks();vi.resetAllMocks();});
 
@@ -25,6 +25,7 @@ it("escapes spreadsheet formulas and quotes",()=>{
   expect(csvCell(' =1+"2"')).toBe('"\' =1+""2"""');
 });
 it("retrieves successive user pages and filters displayed users",async()=>{
+  rpc.mockResolvedValue({error:{code:"PGRST202"}});
   invoke.mockResolvedValueOnce({data:{users:[{user_id:"a",full_name:"Test A",confirmed:false}],more:true}})
     .mockResolvedValueOnce({data:{users:[{user_id:"b",full_name:"Test B",confirmed:true}]}});
   render(<AdminRecords section="members"/>);
@@ -61,4 +62,11 @@ it("requires confirmation and a matching revision to record a payment",async()=>
   expect(q.update).toHaveBeenCalledWith({payment:"Paid"});
   expect(q.eq).toHaveBeenCalledWith("revision",3);
   await screen.findByLabelText("Update QA");
+});
+
+it("reads verification data through the admin RPC",async()=>{
+  rpc.mockResolvedValue({data:[{user_id:"c",full_name:"User C",email:"c@example.org",confirmed:true}]});
+  render(<AdminRecords section="members"/>);
+  await screen.findByText("c@example.org");
+  expect(rpc).toHaveBeenCalledWith("braj_admin_members",{p_page:1});
 });

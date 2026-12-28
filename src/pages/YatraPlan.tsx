@@ -1,3 +1,4 @@
+import { Catalog } from "@/components/Catalog";
 import { withTimeout } from "@/lib/withTimeout";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -628,6 +629,7 @@ Payment kaise karein? 🙏`
         </div>
       </section>
 
+      <Catalog kind="packages" />
       <Footer />
     </div>
   );

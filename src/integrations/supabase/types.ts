@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      braj_catalog: {
+        Row: {id:string; kind:string; item:Json; created_at:string}
+        Insert: {id:string; kind:string; item:Json}
+        Update: {item:Json}
+        Relationships: []
+      }
       itinerary_requests: {
         Row: { id: string; created_at: string; user_id: string; name: string; email: string; whatsapp: string; travel_date: string; package: string; amount: number; details: string; status: string; payment: string; paid_at: string | null; changed_by: string | null; revision: number }
         Insert: { name: string; email: string; whatsapp: string; travel_date: string; package: string; details: string }
@@ -171,6 +177,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      braj_admin_members: {
+        Args: { p_page:number }
+        Returns: { user_id:string; full_name:string|null; created_at:string; email:string|null; confirmed:boolean; last_sign_in_at:string|null }[]
+      }
+      braj_admin_rename: {
+        Args: { p_id:string; p_name:string }
+        Returns: boolean
+      }
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
