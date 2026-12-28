@@ -1,9 +1,11 @@
+import { downloadRows } from "@/lib/adminReports";
+import { AdminSummary, AdminRecords } from "@/components/AdminRecords";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  LayoutDashboard, FileText, MapPin, Route as RouteIcon, MessageSquare, Users,
-  LogOut, Plus, Pencil, Trash2, Download, PenLine, Lock,
+  CalendarCheck, IndianRupee, Map, LayoutDashboard, FileText, MapPin, Route as RouteIcon, MessageSquare, Users,
+  LogOut, Plus, Pencil, Trash2, Download, Lock,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,6 +108,10 @@ const AdminLoading = () => (
 /* ======================= NAV ITEMS ======================= */
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "members", label: "Users", icon: Users },
+  { id: "plans", label: "Planner records", icon: Map },
+  { id: "bookings", label: "Bookings", icon: CalendarCheck },
+  { id: "revenue", label: "Revenue", icon: IndianRupee },
   { id: "posts", label: "Blog Posts", icon: FileText },
   { id: "temples", label: "Temples", icon: MapPin },
   { id: "packages", label: "Yatra Packages", icon: RouteIcon },
@@ -125,61 +131,6 @@ const EmptyState = ({ label, onAdd }: { label: string; onAdd: () => void }) => (
 );
 
 /* ======================= DASHBOARD ======================= */
-const DashboardView = ({
-  posts, temples, messages, subs, goPosts,
-}: { posts: Post[]; temples: Temple[]; messages: Message[]; subs: number | null; goPosts: () => void }) => {
-  const stats = [
-    { label: "Total Posts", value: posts.length, icon: FileText },
-    { label: "Total Temples", value: temples.length, icon: MapPin },
-    { label: "Latest Messages (up to 100)", value: messages.length, icon: MessageSquare },
-    { label: "Total Subscribers", value: subs ?? "—", icon: Users },
-  ];
-  const recent = [...messages].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  return (
-    <div className="space-y-8">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((s) => (
-          <Card key={s.label} className="bg-card border-primary/20">
-            <CardContent className="p-5">
-              <s.icon className="text-primary mb-2" size={22} />
-              <p className="text-3xl font-bold text-primary">{s.value}</p>
-              <p className="text-muted-foreground text-xs mt-1">{s.label}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <Button onClick={goPosts} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-          <PenLine size={16} className="mr-1" /> Write New Post
-        </Button>
-      </div>
-
-      <Card className="bg-card border-border">
-        <CardContent className="p-5">
-          <h3 className="font-display text-xl text-primary mb-4">Recent Messages</h3>
-          {recent.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No messages yet.</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {recent.map((m) => (
-                <li key={m.id} className="py-3 flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-foreground font-medium">{m.name} <span className="text-muted-foreground text-xs">· {m.email}</span></p>
-                    <p className="text-muted-foreground text-sm truncate">{m.message}</p>
-                  </div>
-                  <span className="text-xs text-muted-foreground shrink-0">{new Date(m.date).toLocaleDateString("en-IN")}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-};
-
-/* ======================= POSTS ======================= */
 const PostsView = ({ posts, setPosts }: { posts: Post[]; setPosts: (p: Post[]) => void }) => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Post | null>(null);
@@ -615,6 +566,8 @@ const PackagesView = ({ packages, setPackages }: { packages: Package[]; setPacka
 
 /* ======================= MESSAGES ======================= */
 const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessages: (m: Message[]) => void }) => {
+  const [search, setSearch] = useState("");
+  const filtered = messages.filter(m => [m.name,m.email,m.message,m.subject,m.status].join(" ").toLowerCase().includes(search.toLowerCase()));
   const [view, setView] = useState<Message | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
 
@@ -639,9 +592,13 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
   return (
     <div className="space-y-5">
       <h2 className="font-display text-2xl text-primary">Messages</h2>
-      {messages.length === 0 ? (
+      <div className="flex gap-2 flex-wrap">
+        <Input className="max-w-sm" aria-label="Search enquiries" placeholder="Search enquiries…" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <Button disabled={!filtered.length} onClick={()=>downloadRows("enquiries",["Name","Email","Subject","Message","Date","Status"],filtered.map(m=>[m.name,m.email,m.subject,m.message,m.date,m.status]))}>Export CSV</Button>
+      </div>
+      {filtered.length === 0 ? (
         <div className="text-center py-16 border border-dashed border-border rounded-lg bg-card/40">
-          <p className="text-muted-foreground">No messages received yet.</p>
+          <p className="text-muted-foreground">No matching enquiries.</p>
         </div>
       ) : (
         <div className="rounded-lg border border-border overflow-hidden">
@@ -656,7 +613,7 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
               </TableRow>
             </TableHeader>
             <TableBody>
-              {messages.map((m) => (
+              {filtered.map((m) => (
                 <TableRow key={m.id} className="cursor-pointer" onClick={() => setView(m)}>
                   <TableCell className="font-medium">{m.name}</TableCell>
                   <TableCell className="text-muted-foreground text-xs">{m.email}</TableCell>
@@ -720,6 +677,8 @@ const MessagesView = ({ messages, setMessages }: { messages: Message[]; setMessa
 export function SubscribersView() {
   const [result, setResult] = useState<{ total: number; subscribers: Subscriber[] } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [query,setQuery] = useState("");
+  const visible=result?.subscribers.filter(r=>r.email.toLowerCase().includes(query.trim().toLowerCase())) ?? [];
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let cancelled = false;
@@ -744,12 +703,12 @@ export function SubscribersView() {
   }, [refresh]);
 
   function exportCSV() {
-    if (!result?.subscribers.length) return;
+    if (!visible.length) return;
     const cell = (value: string) => {
       const safe = /^[\s\p{Cc}]*[=+@-]/u.test(value) ? "'" + value : value;
       return '"' + safe.replace(/"/g, '""') + '"';
     };
-    const rows = result.subscribers.map(row => [row.email, new Date(row.created_at).toISOString()].map(cell).join(","));
+    const rows = visible.map(row => [row.email, new Date(row.created_at).toISOString()].map(cell).join(","));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([["Email,Subscribed UTC", ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" }));
     link.download = "subscribers.csv";
@@ -761,15 +720,16 @@ export function SubscribersView() {
     <div className="flex flex-wrap items-center gap-3">
       <h2 className="mr-auto font-display text-2xl text-primary">Subscribers</h2>
       <Button variant="outline" disabled={!failed && !result} onClick={() => setRefresh(n => n + 1)}>Refresh</Button>
-      <Button disabled={!result?.subscribers.length} onClick={exportCSV}><Download size={16} className="mr-2" />Export visible CSV</Button>
+      <Button disabled={!visible.length} onClick={exportCSV}><Download size={16} className="mr-2" />Export visible CSV</Button>
     </div>
     {failed ? <p role="alert">Could not load subscribers. Please refresh.</p> :
       !result ? <p role="status">Loading subscribers…</p> :
       !result.total ? <p>No subscribers yet.</p> : <>
-        <p>Showing {result.subscribers.length} of {result.total} subscribers</p>
+        <Input aria-label="Search subscribers" placeholder="Search subscribers…" value={query} onChange={e=>setQuery(e.target.value)}/>
+        <p>Showing {visible.length} of {result.total} subscribers</p>
         <Table>
           <TableHeader><TableRow><TableHead>Email</TableHead><TableHead>Subscribed</TableHead></TableRow></TableHeader>
-          <TableBody>{result.subscribers.map(row => <TableRow key={row.id}>
+          <TableBody>{visible.map(row => <TableRow key={row.id}>
             <TableCell className="break-all">{row.email}</TableCell>
             <TableCell>{new Date(row.created_at).toLocaleDateString("en-IN")}</TableCell>
           </TableRow>)}</TableBody>
@@ -780,7 +740,13 @@ export function SubscribersView() {
 
 /* ======================= MAIN ADMIN ======================= */
 const Admin = () => {
+  const { user } = useAuth();
+  return <AdminSession key={user?.id ?? "guest"} />;
+};
+
+const AdminSession = () => {
   const { user, loading: authLoading, signOut } = useAuth();
+  const accountId = user?.id;
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<TabId>("dashboard");
 
@@ -791,41 +757,36 @@ const Admin = () => {
   const [inbox, setInbox] = useState<"loading" | "error" | "ready">("loading");
   const [reload, setReload] = useState(0);
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || tab !== "messages") return;
     let cancelled = false;
     setInbox("loading");
     void (async () => {
-      const { data, error } = await supabase.from("contact_messages")
-        .select("id,name,email,subject,message,date,status").order("date", { ascending: false }).limit(100);
-      if (cancelled) return;
-      setMessages(data ?? []);
-      setInbox(error ? "error" : "ready");
-    })();
+      const all: Message[] = [];
+      while (!cancelled) {
+        const { data, error } = await supabase.from("contact_messages")
+          .select("id,name,email,subject,message,date,status").order("date", { ascending: false })
+          .order("id").range(all.length, all.length + 199);
+        if (cancelled) return;
+        if (error || !data) { setInbox("error"); return; }
+        all.push(...data);
+        if (data.length < 200) break;
+      }
+      if (!cancelled) { setMessages(all); setInbox("ready"); }
+    })().catch(() => { if (!cancelled) setInbox("error"); });
     return () => { cancelled = true; };
   }, [isAdmin, reload, tab]);
-  const [subs, setSubs] = useState<number | null>(null);
-  useEffect(() => {
-    if (!isAdmin || tab !== "dashboard") return;
-    let cancelled = false;
-    setSubs(null);
-    void supabase.functions.invoke("admin-data?tab=overview").then(({ data, error }) => {
-      if (!cancelled && !error && Number.isSafeInteger(data?.totalNewsletter)) setSubs(data.totalNewsletter);
-    }).catch(() => { /* Keep unavailable counts distinct from zero. */ });
-    return () => { cancelled = true; };
-  }, [isAdmin, tab, reload]);
-
   // Server-verified admin role check
   useEffect(() => {
     let cancelled = false;
     if (authLoading) return;
-    if (!user) { setIsAdmin(false); return; }
+    if (!accountId) { setIsAdmin(false); return; }
     (async () => {
       const { data, error } = await supabase.functions.invoke("admin-data?action=check");
       if (cancelled) return;
-      setIsAdmin(!error && !!(data as { isAdmin?: boolean } | null)?.isAdmin);
-    })();
+      setIsAdmin(!error && data?.isAdmin === true);
+    })().catch(() => { if (!cancelled) setIsAdmin(false); });
     return () => { cancelled = true; };
-  }, [user, authLoading]);
+  }, [accountId, authLoading]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -854,7 +815,7 @@ const Admin = () => {
           <h1 className="font-display text-xl text-primary font-bold">BrajSoul Admin</h1>
           <p className="text-muted-foreground text-xs mt-0.5">श्री राधे राधे 🙏</p>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
           {NAV.map((n) => {
             const active = tab === n.id;
             return (
@@ -904,13 +865,15 @@ const Admin = () => {
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.25 }}
             >
-              {tab === "dashboard" && <DashboardView posts={posts} temples={temples} messages={messages} subs={subs} goPosts={() => setTab("posts")} />}
+              {tab === "dashboard" && <AdminSummary open={setTab} />}
+              {(tab === "members" || tab === "plans" || tab === "bookings" || tab === "revenue") && <AdminRecords section={tab} />}
+              {["posts","temples","packages"].includes(tab) && <p className="mb-4 text-sm text-muted-foreground">Local drafts · Changes in this editor stay in this browser.</p>}
               {tab === "posts" && <PostsView posts={posts} setPosts={setPosts} />}
               {tab === "temples" && <TemplesView temples={temples} setTemples={setTemples} />}
               {tab === "packages" && <PackagesView packages={packages} setPackages={setPackages} />}
-              {(tab === "dashboard" || tab === "messages") && (
+              {tab === "messages" && (
                 <div className="mb-4 flex flex-wrap items-center gap-3" role="status">
-                  {inbox === "error" ? "Inbox unavailable. Message counts may be incomplete." : inbox === "loading" ? "Loading messages…" : "Latest 100 enquiries"}
+                  {inbox === "error" ? "Inbox unavailable. Message counts may be incomplete." : inbox === "loading" ? "Loading messages…" : "All enquiries"}
                   <Button variant="outline" disabled={inbox === "loading"} onClick={() => setReload(n => n + 1)}>Refresh inbox</Button>
                 </div>
               )}
@@ -921,14 +884,14 @@ const Admin = () => {
         </main>
 
         {/* Mobile bottom tabs */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 grid grid-cols-6">
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 flex overflow-x-auto">
           {NAV.map((n) => {
             const active = tab === n.id;
             return (
               <button
                 key={n.id} onClick={() => setTab(n.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center py-2 text-[10px] gap-0.5 transition-colors",
+                  "flex min-w-20 flex-col items-center justify-center py-2 text-[10px] gap-0.5 transition-colors",
                   active ? "text-primary" : "text-muted-foreground"
                 )}
               >

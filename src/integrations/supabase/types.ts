@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      itinerary_requests: {
+        Row: { id: string; created_at: string; user_id: string; name: string; email: string; whatsapp: string; travel_date: string; package: string; amount: number; details: string; status: string; payment: string; paid_at: string | null; changed_by: string | null; revision: number }
+        Insert: { name: string; email: string; whatsapp: string; travel_date: string; package: string; details: string }
+        Update: { status?: string; payment?: string }
+        Relationships: []
+      }
       contact_messages: {
         Row: { id: string; name: string; email: string; subject: string; message: string; date: string; status: "New" | "Read" }
         Insert: { name: string; email: string; subject: string; message: string }

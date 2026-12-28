@@ -245,8 +245,20 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
       message: summary,
     };
 
-    let ok = false;
+    // Existing installations keep Formspree until the booking migration is available.
+    const saved = await supabase.from("itinerary_requests").insert({
+      name: form.name.trim(), email: form.email.trim(), whatsapp: form.whatsapp.trim(),
+      package: form.package, travel_date: form.travelDate,
+      details: [form.startingFrom, form.towns.join(", "), form.days + " days", form.groupSize + " travellers",
+        form.travelMode, budgetLabel, form.requirements.trim()].filter(Boolean).join("\n"),
+    });
+    if (saved.error && !["PGRST205", "42P01"].includes(saved.error.code)) {
+      toast.error("Could not verify your request. Please contact us before retrying.");
+      return;
+    }
+    let ok = !saved.error;
     try {
+      if (!ok) {
       const response = await withTimeout(15000, signal => fetch("https://formspree.io/f/mvzlbzkr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -254,6 +266,7 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
         signal,
       }));
       ok = response.ok;
+      }
     } catch {
       ok = false;
     }
