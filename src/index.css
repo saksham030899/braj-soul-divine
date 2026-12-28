@@ -60,11 +60,10 @@
   }
   .site-nav > div { height: 74px; gap: 1.8rem; }
   .braj-brand {
-    display: inline-flex; align-items: center; vertical-align: middle;
-    font: 700 2.125rem/1 "Cormorant Garamond",serif; letter-spacing: -.045em;
+    font: 700 1.5rem/2rem "Tiro Devanagari Hindi", serif;
+    color: hsl(28 90% 53%);
   }
-  .braj-brand > span { color: hsl(var(--primary)); }
-  .braj-brand svg { margin-right: 3px; }
+  .site-nav .braj-brand { letter-spacing: .025em; }
   .town-nav { display: flex; align-items: center; gap: clamp(16px,2.35vw,40px); }
   .site-nav a:hover:not(.plan-link), .town-nav [aria-current] { color: hsl(var(--primary)); }
   .town-nav [aria-current] { position: relative; }
@@ -163,8 +162,6 @@
 }
 @media (max-width: 1023px) {
   .site-nav .braj-width { height: 64px; width: 90%; }
-  .braj-brand { font-size: 1.85rem; }
-  .braj-brand svg { width: 34px; }
   .plan-link { margin-left: auto; padding: 10px 16px; font-size: .85rem; }
   .menu-button { display: block; }
   .town-nav { display: none; }
@@ -205,7 +202,6 @@
   .towns { padding-block: 32px 42px; }
 }
 @media (max-width: 374px) {
-  .braj-brand { font-size: 1.55rem; }
   .site-nav .braj-width { gap: 8px; }
   .hero-actions a { font-size: .78rem; padding: 12px 10px; gap: 5px; }
   .town-card svg { display: none; }
