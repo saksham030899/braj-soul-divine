@@ -14,12 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      contact_messages: {
-        Row: { id: string; name: string; email: string; subject: string; message: string; date: string; status: "New" | "Read" }
-        Insert: { name: string; email: string; subject: string; message: string }
-        Update: { status?: "Read" }
-        Relationships: []
-      }
       blog_posts: {
         Row: {
           content: string
@@ -60,6 +54,114 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      braj_catalog: {
+        Row: {
+          created_at: string
+          id: string
+          item: NonNullable<Json>
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item: NonNullable<Json>
+          kind: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item?: NonNullable<Json>
+          kind?: string
+        }
+        Relationships: []
+      }
+      contact_messages: {
+        Row: {
+          date: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          date?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          subject: string
+        }
+        Update: {
+          date?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      itinerary_requests: {
+        Row: {
+          amount: number | null
+          changed_by: string | null
+          created_at: string
+          details: string
+          email: string
+          id: string
+          name: string
+          package: string
+          paid_at: string | null
+          payment: string
+          revision: number
+          status: string
+          travel_date: string
+          user_id: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: never
+          changed_by?: string | null
+          created_at?: string
+          details: string
+          email: string
+          id?: string
+          name: string
+          package: string
+          paid_at?: string | null
+          payment?: string
+          revision?: number
+          status?: string
+          travel_date: string
+          user_id?: string
+          whatsapp: string
+        }
+        Update: {
+          amount?: never
+          changed_by?: string | null
+          created_at?: string
+          details?: string
+          email?: string
+          id?: string
+          name?: string
+          package?: string
+          paid_at?: string | null
+          payment?: string
+          revision?: number
+          status?: string
+          travel_date?: string
+          user_id?: string
+          whatsapp?: string
         }
         Relationships: []
       }
@@ -165,6 +267,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      braj_admin_members: {
+        Args: { p_page: number }
+        Returns: {
+          confirmed: boolean
+          created_at: string
+          email: string
+          full_name: string
+          last_sign_in_at: string
+          user_id: string
+        }[]
+      }
+      braj_admin_rename: {
+        Args: { p_id: string; p_name: string }
+        Returns: boolean
+      }
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
