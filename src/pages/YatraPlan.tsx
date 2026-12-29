@@ -185,7 +185,11 @@ const YatraPlan = () => {
     if (!form.name.trim()) errs.name = "Kripya apna naam bharein";
     else if (form.name.trim().length > 100) errs.name = "Naam 100 characters se kam hona chahiye";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = "Sahi email address bharein";
-    if (!/^[+\d][\d\s-]{7,15}$/.test(form.whatsapp.trim())) errs.whatsapp = "10 digit ka sahi WhatsApp number bharein";
+    const whatsapp = form.whatsapp.trim().replace(/[ -]/g, "");
+    if (!/^(?:\d{10}|\+?[1-9]\d{10,14}|\+[1-9]\d{7,9})$/.test(whatsapp)) {
+      errs.whatsapp = "Enter 10 digits or a number with country code";
+    }
+    if (form.email.trim().length > 254) errs.email = "Email must be 254 characters or fewer";
     if (!form.travelDate || form.travelDate < todayInIndia()) errs.travelDate = "Travel date choose karein";
     if (!Number.isInteger(Number(form.days)) || Number(form.days) < 1 || Number(form.days) > 30) errs.days = "Kitne din ki yatra hai?";
     if (!Number.isInteger(Number(form.groupSize)) || Number(form.groupSize) < 1 || Number(form.groupSize) > 100) errs.groupSize = "Kitne yatri ja rahe hain?";
@@ -210,75 +214,16 @@ const YatraPlan = () => {
     };
     const budgetLabel = BUDGET_LABELS[form.budget] || "Not specified";
 
-    const summary = `BrajSoul — Yatra Plan Order Summary
-=====================================
-
-CUSTOMER
-Name: ${form.name.trim()}
-Email: ${form.email.trim()}
-WhatsApp: ${form.whatsapp.trim()}
-
-YATRA
-Travel Date: ${form.travelDate}
-Duration: ${form.days} day(s)
-Travellers: ${form.groupSize} person(s)
-Starting From: ${form.startingFrom}
-Towns: ${form.towns.join(", ")}
-
-PREFERENCES
-Travel Mode: ${form.travelMode || "Not specified"}
-Approx. Budget: ${budgetLabel}
-Special Requirements: ${form.requirements.trim() || "None"}
-
-PACKAGE
-Name: ${pkg?.name ?? form.package}
-Price: ${pkg?.price ?? "—"}
-Tag: ${pkg?.tag ?? "—"}
-
-STATUS
-New Request / Payment Pending
-
-Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`;
-
-    const payload = {
-      _subject: `🙏 New Braj Yatra Plan Request – ${form.name.trim()}`,
-      _replyto: form.email.trim(),
-      message: summary,
-    };
-
-    // Existing installations keep Formspree until the booking migration is available.
-    const saved = await supabase.from("itinerary_requests").insert({
-      name: form.name.trim(), email: form.email.trim(), whatsapp: form.whatsapp.trim(),
-      package: form.package, travel_date: form.travelDate,
-      details: [form.startingFrom, form.towns.join(", "), form.days + " days", form.groupSize + " travellers",
-        form.travelMode, budgetLabel, form.requirements.trim()].filter(Boolean).join("\n"),
-    });
-    if (saved.error && !["PGRST205", "42P01"].includes(saved.error.code)) {
-      toast.error("Could not verify your request. Please contact us before retrying.");
-      return;
-    }
-    let ok = !saved.error;
-    try {
-      if (!ok) {
-      const response = await withTimeout(15000, signal => fetch("https://formspree.io/f/mvzlbzkr", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal,
-      }));
-      ok = response.ok;
-      }
-    } catch {
-      ok = false;
-    }
-
-    if (!ok) {
-      toast.error("Request bhejne mein dikkat aayi 😔", {
-        description: "Kripya thodi der baad dobara try karein ya WhatsApp par sampark karein.",
-        duration: 8000,
-      });
-      return;
-    }
+    // Only acknowledge requests recorded in the admin booking queue.
+    const saved = await withTimeout(15000, async signal =>
+      supabase.from("itinerary_requests").insert({
+        name: form.name.trim(), email: form.email.trim(), whatsapp,
+        package: form.package, travel_date: form.travelDate,
+        details: [form.startingFrom, form.towns.join(", "), form.days + " days", form.groupSize + " travellers",
+          form.travelMode, budgetLabel, form.requirements.trim()].filter(Boolean).join("\n"),
+      }).abortSignal(signal)
+    );
+    if (saved.error) throw saved.error;
 
     toast.success("🙏 Aapki request mil gayi hai!", {
       description:
@@ -299,7 +244,7 @@ Mera Order:
 ➤ Starting From: ${form.startingFrom}
 ➤ Towns: ${form.towns.join(", ")}
 ➤ Travel Mode: ${form.travelMode || "Not specified"}
-➤ Budget: ${form.budget ? `₹${form.budget}` : "Not specified"}
+➤ Budget: ${budgetLabel}
 ➤ Requirements: ${form.requirements.trim() || "None"}
 ➤ Package: ${pkg?.name ?? form.package} (${pkg?.price ?? "—"}${pkg?.tag ? ` — ${pkg.tag}` : ""})
 ➤ Status: New Request / Payment Pending
@@ -308,7 +253,7 @@ Payment kaise karein? 🙏`
     );
     window.open(`https://wa.me/919335940131?text=${msg}`, "_blank", "noopener,noreferrer");
     } catch {
-      toast.error("Request could not be completed. Please try again.");
+      toast.error("Could not confirm your request. Please contact us before retrying.");
     } finally {
       pending.current = false;
       setBusy(false);

@@ -1,7 +1,7 @@
 name: Preview regression
 on:
   push:
-    branches: ['feature/2027-divine-journey']
+    branches: ['feature/2027-divine-journey', 'qa/stabilization-dec29']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,3 +18,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Check deployment routes
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from "node:fs";
+          const rules = JSON.parse(readFileSync("vercel.json","utf8")).rewrites;
+          const pages = rules.filter(r => r.destination.startsWith("/"));
+          for (const {source,destination} of pages) {
+            if (!existsSync("dist"+destination)) throw Error("Missing route "+source);
+            const html=readFileSync("dist"+destination,"utf8");
+            if (!html.includes("<title>") || !html.includes('type="module"')) throw Error("Incomplete page "+source);
+          }
+          console.log("Verified HTML destinations:",pages.length);
+          NODE
+      - run: npx --no-install tsc -p tsconfig.app.json
