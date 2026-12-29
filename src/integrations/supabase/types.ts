@@ -14,24 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      braj_catalog: {
-        Row: {id:string; kind:string; item:Json; created_at:string}
-        Insert: {id:string; kind:string; item:Json}
-        Update: {item:Json}
-        Relationships: []
-      }
-      itinerary_requests: {
-        Row: { id: string; created_at: string; user_id: string; name: string; email: string; whatsapp: string; travel_date: string; package: string; amount: number; details: string; status: string; payment: string; paid_at: string | null; changed_by: string | null; revision: number }
-        Insert: { name: string; email: string; whatsapp: string; travel_date: string; package: string; details: string }
-        Update: { status?: string; payment?: string }
-        Relationships: []
-      }
-      contact_messages: {
-        Row: { id: string; name: string; email: string; subject: string; message: string; date: string; status: "New" | "Read" }
-        Insert: { name: string; email: string; subject: string; message: string }
-        Update: { status?: "Read" }
-        Relationships: []
-      }
       blog_posts: {
         Row: {
           content: string
@@ -72,6 +54,114 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      braj_catalog: {
+        Row: {
+          created_at: string
+          id: string
+          item: NonNullable<Json>
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item: NonNullable<Json>
+          kind: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item?: NonNullable<Json>
+          kind?: string
+        }
+        Relationships: []
+      }
+      contact_messages: {
+        Row: {
+          date: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          date?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          subject: string
+        }
+        Update: {
+          date?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      itinerary_requests: {
+        Row: {
+          amount: number | null
+          changed_by: string | null
+          created_at: string
+          details: string
+          email: string
+          id: string
+          name: string
+          package: string
+          paid_at: string | null
+          payment: string
+          revision: number
+          status: string
+          travel_date: string
+          user_id: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: never
+          changed_by?: string | null
+          created_at?: string
+          details: string
+          email: string
+          id?: string
+          name: string
+          package: string
+          paid_at?: string | null
+          payment?: string
+          revision?: number
+          status?: string
+          travel_date: string
+          user_id?: string
+          whatsapp: string
+        }
+        Update: {
+          amount?: never
+          changed_by?: string | null
+          created_at?: string
+          details?: string
+          email?: string
+          id?: string
+          name?: string
+          package?: string
+          paid_at?: string | null
+          payment?: string
+          revision?: number
+          status?: string
+          travel_date?: string
+          user_id?: string
+          whatsapp?: string
         }
         Relationships: []
       }
@@ -178,11 +268,18 @@ export type Database = {
     }
     Functions: {
       braj_admin_members: {
-        Args: { p_page:number }
-        Returns: { user_id:string; full_name:string|null; created_at:string; email:string|null; confirmed:boolean; last_sign_in_at:string|null }[]
+        Args: { p_page: number }
+        Returns: {
+          confirmed: boolean
+          created_at: string
+          email: string
+          full_name: string
+          last_sign_in_at: string
+          user_id: string
+        }[]
       }
       braj_admin_rename: {
-        Args: { p_id:string; p_name:string }
+        Args: { p_id: string; p_name: string }
         Returns: boolean
       }
       has_role: {

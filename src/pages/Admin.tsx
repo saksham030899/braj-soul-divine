@@ -796,7 +796,7 @@ const AdminSession = () => {
           .order("id").range(all.length, all.length + 199);
         if (cancelled) return;
         if (error || !data) { setInbox("error"); return; }
-        all.push(...data);
+        all.push(...data.map((m):Message=>({...m,status:m.status==="Read"?"Read":"New"})));
         if (data.length < 200) break;
       }
       if (!cancelled) { setMessages(all); setInbox("ready"); }
