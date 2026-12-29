@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/~oauth/initiate", "destination": "https://braj-soul-divine.lovable.app/~oauth/initiate" },
     { "source": "/", "destination": "/index.html" },
     { "source": "/mathura", "destination": "/mathura/index.html" },
     { "source": "/vrindavan", "destination": "/vrindavan/index.html" },

@@ -9,6 +9,8 @@ const auth = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(), getSession: vi.fn(), updateUser: vi.fn(),
   signInWithOAuth: vi.fn(), onAuthStateChange: vi.fn(), initialize: vi.fn(),
 }));
+const managedGoogle = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/lovable", () => ({ lovable: { auth: { signInWithOAuth: managedGoogle } } }));
 const error = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
@@ -106,12 +108,11 @@ it.each(["?type=recovery", "#error_code=otp_expired", "#type=recovery&error=acce
 
 it("starts Google with the exact login URL", async () => {
   settings(true);
-  auth.signInWithOAuth.mockResolvedValue({ error: null });
+  managedGoogle.mockResolvedValue({ redirected: true });
   login();
   click("Google से जारी रखें");
-  await waitFor(() => expect(auth.signInWithOAuth).toHaveBeenCalledWith({
-    provider: "google", options: { redirectTo: url },
-  }));
+  await waitFor(() => expect(managedGoogle).toHaveBeenCalledWith("google", { redirect_uri: url }));
+  expect(auth.signInWithOAuth).not.toHaveBeenCalled();
 });
 
 it("leaves email login available if Google is disabled", async () => {
@@ -120,12 +121,13 @@ it("leaves email login available if Google is disabled", async () => {
   click("Google से जारी रखें");
   await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("उपलब्ध नहीं")));
   expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+  expect(managedGoogle).not.toHaveBeenCalled();
   expect(screen.getByPlaceholderText("Password")).toBeEnabled();
 });
 
 it("recovers from a provider failure", async () => {
   settings(true);
-  auth.signInWithOAuth.mockRejectedValue(new Error("offline"));
+  managedGoogle.mockRejectedValue(new Error("offline"));
   login();
   click("Google से जारी रखें");
   await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("फिर कोशिश")));

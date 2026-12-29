@@ -47,12 +47,6 @@ export function readAuthReturn(url: URL): Promise<AuthReturn> | null {
 // OAuth normally navigates away even if Google is disabled. Check first
 // so the visitor can still use email on the same page.
 export async function startGoogleSignIn() {
-  if (window.location.hostname.endsWith(".lovable.app")) {
-    const { lovable } = await import("@/integrations/lovable");
-    const result = await lovable.auth.signInWithOAuth("google", {redirect_uri: loginUrl()});
-    if (result.error) throw result.error;
-    return true;
-  }
   const settings = await withTimeout(10000, async signal => {
     const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
       headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
@@ -63,11 +57,14 @@ export async function startGoogleSignIn() {
   });
   if (settings.external?.google !== true) return false;
 
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: loginUrl() },
-  });
-  if (error) throw error;
+  // The managed provider holds its credentials at Lovable, not Supabase.
+  const { lovable } = await import("@/integrations/lovable");
+  const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: loginUrl() });
+  if (result.error) throw result.error;
+  if (!result.redirected) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) throw new Error("Google session unavailable");
+  }
   return true;
 }
 

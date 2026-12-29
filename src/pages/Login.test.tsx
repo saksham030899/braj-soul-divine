@@ -36,6 +36,6 @@ describe("authentication form (mock backend)", () => {
     auth.signUp.mockResolvedValue({ error: null });
     start(); fireEvent.click(screen.getByText("नया अकाउंट")); await screen.findByPlaceholderText("Full Name");
     fill("Full Name", "QA"); fill("Email address", "qa@example.com"); fill("Password", "test12345"); fill("Confirm Password", "test12345"); submit();
-    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "qa@example.com", password: "test12345" })));
+    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "qa@example.com", password: "test12345", options: expect.objectContaining({emailRedirectTo: window.location.origin + "/login"}) })));
   });
 });
