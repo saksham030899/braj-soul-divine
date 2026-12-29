@@ -32,3 +32,61 @@ jobs:
           console.log("Verified HTML destinations:",pages.length);
           NODE
       - run: npx --no-install tsc -p tsconfig.app.json
+
+      - name: Offline Chromium smoke checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.55.1
+          node_modules/.bin/vite preview --port 4173 --strictPort --host 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:4173/ >/dev/null
+          node <<'NODE'
+          const { chromium } = require(process.env.RUNNER_TEMP + '/browser/node_modules/playwright-core');
+          const assert = require('node:assert/strict');
+          const origin = 'http://127.0.0.1:4173';
+          (async () => {
+            const browser = await chromium.launch({channel:'chrome'});
+            try {
+              for (const width of [390, 1366]) {
+                const page = await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
+                page.setDefaultTimeout(7000);
+                const errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                await page.route('**/*', route => {
+                  const url = new URL(route.request().url());
+                  if (url.origin===origin) return route.continue();
+                  if (url.pathname.startsWith('/rest/v1/')) return route.fulfill({json:[]});
+                  return route.abort();
+                });
+                const button = name => page.getByRole('button',{name,exact:true});
+                const check = async (path,selector) => {
+                  await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+                  await page.locator(selector).first().waitFor();
+                  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+                  console.log('Browser check',width,path,'overflow',overflow);
+                  if(overflow>1)errors.push(path+' overflows by '+overflow);
+                };
+                await check('/','nav[aria-label="BrajSoul services"]');
+                if(width===390) await button('Toggle navigation').click();
+                await page.getByRole('link',{name:'Login',exact:true}).click();
+                await button('पासवर्ड भूल गए?').click();
+                await button('रीसेट लिंक भेजें').waitFor();
+                await button('लॉगिन पर लौटें').click();
+                await button('नया अकाउंट').click();
+                await page.getByPlaceholder('Confirm Password').waitFor();
+                await check('/admin','h1');
+                await page.getByText('Access Denied',{exact:true}).waitFor();
+                await check('/contact','#message');
+                await page.locator('button[type=submit]').click();
+                await page.getByText('Name is required').waitFor();
+                await check('/yatra-plan','#yp-wa');
+                await check('/yatra-planner','h1');
+                for(const town of ['mathura','vrindavan','barsana','gokul','nandgaon'])
+                  await check('/'+town,'h3');
+                console.log('Browser errors',width,errors);
+                assert.deepEqual(errors,[]);
+                await page.close();
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
