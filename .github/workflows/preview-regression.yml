@@ -74,8 +74,10 @@ jobs:
                 await button('लॉगिन पर लौटें').click();
                 await button('नया अकाउंट').click();
                 await page.getByPlaceholder('Confirm Password').waitFor();
-                await check('/admin','h1');
-                await page.getByText('Access Denied',{exact:true}).waitFor();
+                await check('/admin','input[type=email]');
+                await button('पासवर्ड भूल गए?').waitFor();
+                assert.equal(new URL(page.url()).pathname,'/login');
+                assert.equal(await button('Dashboard').count(),0);
                 await check('/contact','#message');
                 await page.locator('button[type=submit]').click();
                 await page.getByText('Name is required').waitFor();
