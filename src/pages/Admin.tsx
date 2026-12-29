@@ -798,7 +798,10 @@ const Admin = () => {
       const { data, error } = await supabase.from("contact_messages")
         .select("id,name,email,subject,message,date,status").order("date", { ascending: false }).limit(100);
       if (cancelled) return;
-      setMessages(data ?? []);
+      setMessages((data ?? []).map((message): Message => ({
+        ...message,
+        status: message.status === "Read" ? "Read" : "New",
+      })));
       setInbox(error ? "error" : "ready");
     })();
     return () => { cancelled = true; };
