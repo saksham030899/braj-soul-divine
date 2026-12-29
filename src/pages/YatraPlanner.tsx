@@ -485,9 +485,9 @@ const StepWrapper = ({
   children: React.ReactNode;
 }) => (
   <motion.div
-    initial={{ opacity: 0, x: 30 }}
+    initial={{ opacity: 0, x: 12 }}
     animate={{ opacity: 1, x: 0 }}
-    exit={{ opacity: 0, x: -30 }}
+    exit={{ opacity: 0, x: -12 }}
     transition={{ duration: 0.3 }}
   >
     <h2 className="font-display text-xl sm:text-2xl text-foreground">{title}</h2>

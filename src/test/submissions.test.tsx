@@ -98,3 +98,18 @@ it("records a standard booking only after the database acknowledges it",async()=
   expect(window.open).toHaveBeenCalledTimes(1);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it.each([["days","31"],["group","101"],["date","2001-01-01"]])("rejects out of range %s before saving",async(key,value)=>{
+  order("9876543210");
+  fill("yp-"+key,value);
+  submit();
+  await waitFor(()=>expect(api.error).toHaveBeenCalled());
+  expect(api.insert).not.toHaveBeenCalled();
+});
+
+it("blocks an empty contact form before contacting the server",()=>{
+  render(<MemoryRouter><Contact/></MemoryRouter>);
+  submit();
+  expect(screen.getAllByRole("alert")).toHaveLength(4);
+  expect(api.insert).not.toHaveBeenCalled();
+});

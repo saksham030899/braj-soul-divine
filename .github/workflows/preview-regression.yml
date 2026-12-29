@@ -47,7 +47,7 @@ jobs:
           (async () => {
             const browser = await chromium.launch({channel:'chrome'});
             try {
-              for (const width of [390, 1366]) {
+              for (const width of [320, 390, 1366]) {
                 const page = await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
                 page.setDefaultTimeout(7000);
                 const errors=[];
@@ -64,10 +64,10 @@ jobs:
                   await page.locator(selector).first().waitFor();
                   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
                   console.log('Browser check',width,path,'overflow',overflow);
-                  if(overflow>1)errors.push(path+' overflows by '+overflow);
+                  if(overflow>0)errors.push(path+' overflows by '+overflow);
                 };
                 await check('/','nav[aria-label="BrajSoul services"]');
-                if(width===390) await button('Toggle navigation').click();
+                if(width<=390) await button('Toggle navigation').click();
                 await page.getByRole('link',{name:'Login',exact:true}).click();
                 await button('पासवर्ड भूल गए?').click();
                 await button('रीसेट लिंक भेजें').waitFor();
