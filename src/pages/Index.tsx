@@ -26,7 +26,11 @@ const Index = () => (
     <SectionDivider />
     <CommunityCounter />
     <SectionDivider />
-    <Newsletter />
+    <nav aria-label="BrajSoul services" className="flex flex-wrap gap-4 justify-center px-5 py-8">
+      {[["/yatra-planner","Free Yatra Planner"],["/yatra-plan","Itineraries & Tours"],["/blog","Travel Guides"],["/contact","Contact Us"],["#newsletter","Newsletter"]].map(([to,label])=>
+        <a className="rounded-full border px-5 py-3 hover:bg-muted" key={to} href={to}>{label} →</a>)}
+    </nav>
+    <div id="newsletter"><Newsletter /></div>
     <Footer />
   </div>
 );

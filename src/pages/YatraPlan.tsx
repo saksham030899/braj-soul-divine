@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { Catalog } from "@/components/Catalog";
+import { withTimeout } from "@/lib/withTimeout";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
@@ -100,6 +102,8 @@ const steps = [
   },
 ];
 
+const todayInIndia = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 const TOWNS = ["Mathura", "Vrindavan", "Barsana", "Gokul", "Nandgaon"];
 const START_POINTS = ["Delhi", "Agra", "Mathura", "Vrindavan", "Bharatpur", "Other"];
 const TRAVEL_MODES = ["Own Vehicle", "Cab", "Train + Local Transport", "Bus", "Not Decided"];
@@ -122,6 +126,8 @@ type YatraForm = {
 
 const YatraPlan = () => {
   const navigate = useNavigate();
+  const pending = useRef(false);
+  const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<YatraForm>({
     name: "",
     email: "",
@@ -159,6 +165,10 @@ const YatraPlan = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       toast.error("🙏 Order karne ke liye pehle Login karein!", {
@@ -176,12 +186,12 @@ const YatraPlan = () => {
     else if (form.name.trim().length > 100) errs.name = "Naam 100 characters se kam hona chahiye";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = "Sahi email address bharein";
     if (!/^[+\d][\d\s-]{7,15}$/.test(form.whatsapp.trim())) errs.whatsapp = "10 digit ka sahi WhatsApp number bharein";
-    if (!form.travelDate) errs.travelDate = "Travel date choose karein";
-    if (!form.days || Number(form.days) < 1) errs.days = "Kitne din ki yatra hai?";
-    if (!form.groupSize || Number(form.groupSize) < 1) errs.groupSize = "Kitne yatri ja rahe hain?";
+    if (!form.travelDate || form.travelDate < todayInIndia()) errs.travelDate = "Travel date choose karein";
+    if (!Number.isInteger(Number(form.days)) || Number(form.days) < 1 || Number(form.days) > 30) errs.days = "Kitne din ki yatra hai?";
+    if (!Number.isInteger(Number(form.groupSize)) || Number(form.groupSize) < 1 || Number(form.groupSize) > 100) errs.groupSize = "Kitne yatri ja rahe hain?";
     if (!form.startingFrom) errs.startingFrom = "Yatra kahaan se shuru hogi?";
     if (form.towns.length === 0) errs.towns = "Kam se kam ek town choose karein";
-    if (!form.package) errs.package = "Ek package choose karein";
+    if (!packages.some((p) => p.id === form.package)) errs.package = "Ek package choose karein";
     if (form.requirements.trim().length > 1000) errs.requirements = "Maximum 1000 characters";
 
     setErrors(errs);
@@ -236,14 +246,28 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
       message: summary,
     };
 
-    let ok = false;
+    // Existing installations keep Formspree until the booking migration is available.
+    const saved = await supabase.from("itinerary_requests").insert({
+      name: form.name.trim(), email: form.email.trim(), whatsapp: form.whatsapp.trim(),
+      package: form.package, travel_date: form.travelDate,
+      details: [form.startingFrom, form.towns.join(", "), form.days + " days", form.groupSize + " travellers",
+        form.travelMode, budgetLabel, form.requirements.trim()].filter(Boolean).join("\n"),
+    });
+    if (saved.error && !["PGRST205", "42P01"].includes(saved.error.code)) {
+      toast.error("Could not verify your request. Please contact us before retrying.");
+      return;
+    }
+    let ok = !saved.error;
     try {
-      const response = await fetch("https://formspree.io/f/mvzlbzkr", {
+      if (!ok) {
+      const response = await withTimeout(15000, signal => fetch("https://formspree.io/f/mvzlbzkr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
+        signal,
+      }));
       ok = response.ok;
+      }
     } catch {
       ok = false;
     }
@@ -258,7 +282,7 @@ Received At: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
 
     toast.success("🙏 Aapki request mil gayi hai!", {
       description:
-        "Hum aapki details review kar rahe hain. Payment instructions WhatsApp/Email par 1 ghante mein bheje jayenge. Payment ke baad 24 ghante mein aapka personalized plan taiyaar hoga.",
+        "Hum aapki details review kar rahe hain. Payment instructions aur delivery timing WhatsApp/Email par confirm ki jayegi. Yeh booking request hai, confirmed booking nahi.",
       duration: 8000,
     });
 
@@ -282,7 +306,13 @@ Mera Order:
 
 Payment kaise karein? 🙏`
     );
-    window.open(`https://wa.me/919335940131?text=${msg}`, "_blank");
+    window.open(`https://wa.me/919335940131?text=${msg}`, "_blank", "noopener,noreferrer");
+    } catch {
+      toast.error("Request could not be completed. Please try again.");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   };
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -443,7 +473,7 @@ Payment kaise karein? 🙏`
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="yp-date">यात्रा की तारीख / Travel Date *</Label>
-                    <Input id="yp-date" type="date" className={`mt-1 ${errClass("travelDate")}`} value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} min={new Date().toISOString().slice(0, 10)} />
+                    <Input id="yp-date" type="date" className={`mt-1 ${errClass("travelDate")}`} value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} min={todayInIndia()} />
                     {fieldError("travelDate")}
                   </div>
                   <div>
@@ -565,7 +595,7 @@ Payment kaise karein? 🙏`
               </fieldset>
 
 
-              <Button type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Button disabled={busy} type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                 🙏 Plan Order Karein
               </Button>
               <p className="text-xs text-center text-muted-foreground">
@@ -599,6 +629,7 @@ Payment kaise karein? 🙏`
         </div>
       </section>
 
+      <Catalog kind="packages" />
       <Footer />
     </div>
   );

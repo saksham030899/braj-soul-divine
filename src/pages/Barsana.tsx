@@ -24,12 +24,7 @@ const Barsana = () => (
         </p>
       </>
     }
-    temples={[
-      { name: "Shri Radha Rani Mandir", timings: "5:30 AM – 12:00 PM, 4:00 PM – 9:00 PM", tip: "Climb the 200+ steps for a panoramic view of Braj" },
-      { name: "Maan Mandir", timings: "6:00 AM – 12:00 PM, 4:00 PM – 8:00 PM", tip: "Associated with Radha's divine sulk (maan) — deeply sacred" },
-      { name: "Brahmagiri Parikrama", timings: "Open 24 hours", tip: "7km hilltop circuit, best done at sunrise" },
-      { name: "Mor Kutir", timings: "6:00 AM – 12:00 PM, 4:00 PM – 7:00 PM", tip: "Where Krishna danced as a peacock to impress Radha" },
-    ]}
+    town="Barsana"
     aartiSchedule={[
       { temple: "Radha Rani Mandir", morning: "5:30 AM (Mangala)", evening: "8:30 PM (Shayan)" },
       { temple: "Maan Mandir", morning: "6:00 AM (Shringar)", evening: "7:30 PM (Sandhya)" },

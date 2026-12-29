@@ -24,12 +24,7 @@ const Gokul = () => (
         </p>
       </>
     }
-    temples={[
-      { name: "Nand Baba's Haveli", timings: "5:00 AM – 12:00 PM, 4:00 PM – 9:00 PM", tip: "The original home where Krishna was raised" },
-      { name: "Brahmanda Ghat", timings: "Open 24 hours", tip: "Where Yashoda saw the universe in Krishna's mouth" },
-      { name: "Raman Reti", timings: "6:00 AM – 8:00 PM", tip: "Sacred sand where Krishna played — take some home as prasad" },
-      { name: "Chintaharan Mahadev", timings: "6:00 AM – 12:00 PM, 4:00 PM – 8:00 PM", tip: "Shiva temple that guards Gokul's entrance" },
-    ]}
+    town="Gokul"
     aartiSchedule={[
       { temple: "Nand Baba Haveli", morning: "5:30 AM (Mangala)", evening: "8:30 PM (Shayan)" },
     ]}

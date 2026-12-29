@@ -24,12 +24,7 @@ const Mathura = () => (
         </p>
       </>
     }
-    temples={[
-      { name: "Shri Krishna Janmabhoomi", timings: "5:00 AM – 12:00 PM, 4:00 PM – 9:30 PM", tip: "The exact birthplace of Lord Krishna — most sacred spot in Mathura" },
-      { name: "Dwarkadhish Mandir", timings: "6:30 AM – 12:30 PM, 4:00 PM – 9:00 PM", tip: "Stunning Rajasthani architecture, don't miss the swing festival" },
-      { name: "Vishram Ghat", timings: "Open 24 hours", tip: "Where Krishna rested after slaying Kansa — evening aarti is magical" },
-      { name: "Kusum Sarovar", timings: "6:00 AM – 6:00 PM", tip: "A serene lake surrounded by ancient cenotaphs — perfect for meditation" },
-    ]}
+    town="Mathura"
     aartiSchedule={[
       { temple: "Krishna Janmabhoomi", morning: "5:30 AM (Mangala)", evening: "7:30 PM (Sandhya)" },
       { temple: "Dwarkadhish", morning: "6:30 AM (Mangala)", evening: "7:00 PM (Sandhya)" },

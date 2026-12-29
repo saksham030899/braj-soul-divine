@@ -5,9 +5,9 @@ export const DEFAULT_OG_IMAGE =
 
 export const routeSeoData = {
   "/": {
-    title: "BrajSoul - Braj Bhumi Stories, Mathura Vrindavan Guide",
+    title: "BrajSoul | Plan Your Braj Yatra, Mathura & Vrindavan",
     description:
-      "India's dedicated digital home for Braj Bhumi: Mathura, Vrindavan, Barsana, Gokul and Nandgaon stories, yatra planning, temple guides and sacred experiences.",
+      "Explore Mathura, Vrindavan, Barsana, Gokul and Nandgaon. Create a free Braj Yatra itinerary or request a personalized travel plan from ₹99.",
     path: "/",
     structuredData: {
       "@context": "https://schema.org",
@@ -61,7 +61,7 @@ export const routeSeoData = {
   "/yatra-plan": {
     title: "Custom Braj Yatra Plan - Mathura Vrindavan Itinerary Service | BrajSoul",
     description:
-      "Order a personalized Braj Yatra itinerary with temple timings, routes, stays, food guidance and local tips for Mathura, Vrindavan, Barsana, Gokul and Nandgaon.",
+      "Request a personalized Braj Yatra itinerary from ₹99 with temple guidance, routes, stay suggestions and local tips. Payment and delivery are confirmed separately.",
     path: "/yatra-plan",
   },
   "/blog": {

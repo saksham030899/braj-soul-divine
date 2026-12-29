@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, Check, Mail, Lock, User, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import PasswordReset from "@/components/PasswordReset";
+import { startGoogleSignIn, loginUrl } from "@/lib/authReturn";
 import Navbar from "@/components/Navbar";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Dialog,
@@ -34,8 +35,9 @@ const Login = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [newsletter, setNewsletter] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [forgot, setForgot] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const [form, setForm] = useState<LoginForm>({
     name: "",
@@ -49,11 +51,20 @@ const Login = () => {
     mode: "login",
   });
 
-  // Redirect if already logged in
-  if (user) {
-    navigate("/");
-    return null;
-  }
+  const busy = submitting || googlePending;
+  if (user && !submitting && !welcome.open) return <Navigate to="/" replace />;
+
+  const googleSignIn = async () => {
+    if (busy) return;
+    setGooglePending(true);
+    try {
+      if (!(await startGoogleSignIn())) toast.error("Google साइन-इन अभी उपलब्ध नहीं है। कृपया ईमेल से लॉगिन करें।");
+    } catch {
+      toast.error("Google से संपर्क नहीं हुआ। फिर कोशिश करें या ईमेल से लॉगिन करें।");
+    } finally {
+      setGooglePending(false);
+    }
+  };
 
   const set = (k: keyof LoginForm, v: string) => {
     setForm((p) => ({ ...p, [k]: v }));
@@ -62,7 +73,7 @@ const Login = () => {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.email.includes("@") || !form.email.includes("."))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       e.email = "कृपया सही ईमेल दर्ज करें";
     if (form.password.length < 8)
       e.password = "पासवर्ड कम से कम 8 अक्षर का होना चाहिए";
@@ -77,13 +88,13 @@ const Login = () => {
 
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    if (!validate()) return;
+    if (busy || !validate()) return;
     setSubmitting(true);
 
     try {
       if (mode === "login") {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email: form.email,
+          email: form.email.trim(),
           password: form.password,
         });
         if (error) throw error;
@@ -93,11 +104,11 @@ const Login = () => {
           "Bhakt";
         setWelcome({ open: true, name: displayName, mode: "login" });
       } else {
-        const { error } = await supabase.auth.signUp({
-          email: form.email,
+        const { data, error } = await supabase.auth.signUp({
+          email: form.email.trim(),
           password: form.password,
           options: {
-            emailRedirectTo: `${window.location.origin}/`,
+            emailRedirectTo: loginUrl(),
             data: {
               full_name: form.name,
               newsletter_opt_in: newsletter,
@@ -105,36 +116,12 @@ const Login = () => {
           },
         });
         if (error) throw error;
-        setWelcome({ open: true, name: form.name || "Bhakt", mode: "register" });
+        setWelcome({ open: true, name: form.name || "Bhakt", mode: data?.session ? "login" : "register" });
       }
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const signInWithGoogle = async () => {
-    setGoogleSubmitting(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error) throw result.error;
-      if (result.redirected) return;
-
-      const { data: { user: googleUser }, error } = await supabase.auth.getUser();
-      if (error) throw error;
-      const metadata = googleUser?.user_metadata as Record<string, unknown> | undefined;
-      const displayName = metadata?.full_name?.toString()
-        || metadata?.name?.toString()
-        || googleUser?.email?.split("@")[0]
-        || "Bhakt";
-      setWelcome({ open: true, name: displayName, mode: "login" });
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setGoogleSubmitting(false);
     }
   };
 
@@ -203,12 +190,16 @@ const Login = () => {
             </div>
 
             <div className="bg-card rounded-xl p-8 border border-border">
+              {forgot ? (
+                <PasswordReset initialEmail={form.email} onBack={() => setForgot(false)} />
+              ) : <>
               {/* Tabs */}
               <div className="flex border-b border-border mb-8">
                 {(["login", "register"] as const).map((m) => (
                   <button
                     key={m}
-                    onClick={() => { setMode(m); setErrors({}); }}
+                    disabled={busy}
+                    onClick={() => { setMode(m); setErrors({}); setShowPassword(false); setShowConfirm(false); }}
                     className={`flex-1 pb-3 text-sm font-medium transition-colors border-b-2 ${
                       mode === m
                         ? "border-primary text-primary"
@@ -305,7 +296,14 @@ const Login = () => {
 
                   {mode === "login" && (
                     <div className="text-right">
-                      <button type="button" className="text-primary text-xs hover:underline">
+                      <button type="button" disabled={busy} className="text-primary text-xs hover:underline"
+                        onClick={() => {
+                          setForm(p => ({ ...p, password: "", confirm: "" }));
+                          setShowPassword(false);
+                          setShowConfirm(false);
+                          setErrors({});
+                          setForgot(true);
+                        }}>
                         पासवर्ड भूल गए?
                       </button>
                     </div>
@@ -327,7 +325,7 @@ const Login = () => {
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={busy}
                     className="w-full bg-primary text-primary-foreground font-medium py-3 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                   >
                     {submitting
@@ -345,8 +343,8 @@ const Login = () => {
 
                   <button
                     type="button"
-                    onClick={signInWithGoogle}
-                    disabled={googleSubmitting || submitting}
+                    onClick={googleSignIn}
+                    disabled={busy}
                     className="w-full flex items-center justify-center gap-3 bg-background border border-border text-foreground py-3 rounded-lg hover:bg-muted transition-colors"
                   >
                     <svg viewBox="0 0 24 24" className="w-5 h-5">
@@ -355,10 +353,11 @@ const Login = () => {
                       <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                       <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                     </svg>
-                    {googleSubmitting ? "कृपया प्रतीक्षा करें..." : "Google से जारी रखें"}
+                    {googlePending ? "Google से जुड़ रहे हैं…" : "Google से जारी रखें"}
                   </button>
                 </motion.form>
               </AnimatePresence>
+              </>}
             </div>
           </div>
         </div>
@@ -371,7 +370,7 @@ const Login = () => {
           if (!open) {
             const wasLogin = welcome.mode === "login";
             setWelcome((p) => ({ ...p, open: false }));
-            if (wasLogin) navigate("/");
+            if (wasLogin) navigate("/", { replace: true });
           }
         }}
       >
@@ -409,7 +408,7 @@ const Login = () => {
               onClick={() => {
                 const wasLogin = welcome.mode === "login";
                 setWelcome((p) => ({ ...p, open: false }));
-                if (wasLogin) navigate("/");
+                if (wasLogin) navigate("/", { replace: true });
               }}
               className="w-full sm:w-auto bg-primary text-primary-foreground font-medium px-8 py-3 rounded-lg hover:bg-primary/90 transition-colors"
             >
