@@ -1,0 +1,44 @@
+import "@fontsource-variable/dm-sans";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/latin-600-italic.css";
+import "@fontsource/cormorant-garamond/latin-700.css";
+import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
+import { createRoot } from "react-dom/client";
+import "@/index.css";
+import {BrowserRouter,Routes,Route,Link} from "react-router-dom";
+import Home from "@/pages/Index";
+import YatraPlanner from "@/pages/YatraPlanner";
+import YatraPlan from "@/pages/YatraPlan";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import BrajBot from "@/components/BrajBot";
+import Story from "@/pages/Story";
+import Vrindavan from "@/pages/Vrindavan";
+import Mathura from "@/pages/Mathura";
+import Barsana from "@/pages/Barsana";
+import Gokul from "@/pages/Gokul";
+import Nandgaon from "@/pages/Nandgaon";
+import About from "@/pages/About";
+import {TooltipProvider} from "@/components/ui/tooltip";
+import {Toaster,toast} from "sonner";
+const disabled="Testing preview · लॉगिन, बाहरी लिंक और सबमिशन बंद हैं।";
+document.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();toast(disabled)},true);
+document.addEventListener("click",e=>{
+ const link=(e.target as Element).closest("a");
+ if(link && link.origin!==location.origin){e.preventDefault();e.stopPropagation();toast(disabled)}
+},true);
+createRoot(document.getElementById("root")!).render(<TooltipProvider><Toaster/><BrowserRouter>
+ <Routes>
+ <Route path="/" element={<Home/>}/>
+ <Route path="/yatra-planner" element={<YatraPlanner/>}/>
+ <Route path="/yatra-plan" element={<YatraPlan/>}/>
+ <Route path="/mathura" element={<Mathura/>}/>
+ <Route path="/vrindavan" element={<Vrindavan/>}/>
+ <Route path="/barsana" element={<Barsana/>}/>
+ <Route path="/gokul" element={<Gokul/>}/>
+ <Route path="/nandgaon" element={<Nandgaon/>}/>
+ <Route path="/about" element={<About/>}/>
+ <Route path="/stories/:slug" element={<Story/>}/>
+ <Route path="*" element={<><Navbar/><main className="pt-40 pb-24 text-center"><p>{disabled}</p><Link className="underline" to="/">Home</Link></main><Footer/></>}/>
+ </Routes><BrajBot/>
+</BrowserRouter></TooltipProvider>)

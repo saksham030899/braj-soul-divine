@@ -1,3 +1,4 @@
+import {AdvisoryPanel,JourneyCard,preview,useNotice} from "@/components/JourneyPreview";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
@@ -157,7 +158,13 @@ const YatraPlanner = () => {
     );
 
   const { user } = useAuth();
-  const itinerary = itineraries[duration] || itineraries["2–3 Days"];
+  const notice=useNotice();
+  const [rest,setRest]=useState(false);
+  const base = itineraries[duration] || itineraries["2–3 Days"];
+  const itinerary = preview ? {...base,days:base.days.map(day=>({...day,slots:day.slots.map(slot=>{
+    if(notice.kind===2 && /Banke Bihari/.test(slot.text))return {...slot,text:slot.time==="morning"?"विश्राम और कथा पाठ · प्रवेश बंद होने का अभ्यास":"प्रेम मंदिर · समय की पुष्टि करें"};
+    return {...slot,text:slot.text.replace(" — start early (6 AM), wear comfortable shoes","")};
+  })}))} : base;
   const budgetLabel = budget <= 5000 ? "🙏 Bhakti Yatra" : budget <= 12000 ? "✨ Comfort Yatra" : "🌟 Grand Yatra";
   const budgetTier: 0 | 1 | 2 = budget <= 5000 ? 0 : budget <= 12000 ? 1 : 2;
 
@@ -227,13 +234,13 @@ Jai Shri Krishna 🦚`;
           </motion.h1>
           <p className="text-center text-muted-foreground mb-6">Plan your sacred journey to Braj Bhumi</p>
 
-          <a
+          {!preview && <a
             href="/yatra-plan"
             className="block mb-10 rounded-xl border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors px-4 py-3 text-center text-sm"
           >
             <span className="text-foreground">Personalized plan chahiye? </span>
             <span className="text-primary font-semibold">→ Get Custom Itinerary ₹99 onwards</span>
-          </a>
+          </a>}
 
           {/* Step bar */}
           <div className="flex items-center justify-center flex-wrap gap-x-6 gap-y-2 text-sm mb-10 no-print">
@@ -380,6 +387,8 @@ Jai Shri Krishna 🦚`;
                   </p>
                 </div>
 
+                {preview && <details className="no-print border bg-card p-4 rounded-xl"><summary className="cursor-pointer">Admin preview · केवल अभ्यास</summary><AdvisoryPanel/></details>}
+                {preview && <JourneyCard rest={rest} setRest={setRest} route={[city,...itinerary.towns].join(" → ")}/>}
                 {/* Timeline */}
                 <div className="relative pl-8">
                   <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-primary/40" />
@@ -394,7 +403,7 @@ Jai Shri Krishna 🦚`;
                               <div className="text-xs uppercase text-muted-foreground mb-1 tracking-wide">
                                 {slot.label}
                               </div>
-                              <div className="text-sm text-foreground">{slot.text}</div>
+                              <div className="text-sm text-foreground">{slot.text}</div>{preview && rest && slot.time==="morning" && <p className="text-sm text-secondary">इसके बाद 30 मिनट का विश्राम · वैकल्पिक</p>}
                             </div>
                           ))}
                         </div>
@@ -404,14 +413,14 @@ Jai Shri Krishna 🦚`;
                 </div>
 
                 {/* WhatsApp share */}
-                <a
+                {!preview && <a
                   href={`https://wa.me/?text=${encodeURIComponent(buildShareText())}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block text-center bg-[#25D366] hover:bg-[#1da851] text-white rounded-xl py-3 w-full font-semibold transition-colors no-print"
                 >
                   📲 Share on WhatsApp
-                </a>
+                </a>}
 
                 {/* PDF */}
                 <div className="text-center no-print">
@@ -430,7 +439,7 @@ Jai Shri Krishna 🦚`;
                     <li>• Wear comfortable footwear — temples require shoes off</li>
                     <li>• Carry cash — prasad stalls don't accept cards</li>
                     <li>• Dress modestly — shoulders and knees covered</li>
-                    <li>• Start before 9 AM — temples are peaceful at dawn</li>
+                    <li>• Confirm opening times and entry rules before leaving</li>
                     <li>• Say "Radhe Radhe" — the traditional Braj greeting</li>
                   </ul>
                   <p className="text-primary/60 italic text-xs mt-3">
@@ -440,7 +449,7 @@ Jai Shri Krishna 🦚`;
 
                 {/* Reset */}
                 <button
-                  onClick={() => setStep(0)}
+                  onClick={() => {setRest(false);setStep(0)}}
                   className="block w-full border border-primary text-primary hover:bg-primary/10 rounded-xl py-3 font-medium transition-colors no-print"
                 >
                   ← नई यात्रा बनाएं | Plan Another Yatra

@@ -15,6 +15,7 @@ function parseFeed(xml: string): Clip[] {
 export default function VideoFeed() {
   const [clips, setClips] = useState<Clip[]>([]);
   useEffect(() => {
+    if(import.meta.env.MODE==="journey-preview") return;
     const controller = new AbortController();
     fetch("/api/braj-youtube", { signal: controller.signal })
       .then(response => response.ok ? response.json() : null)

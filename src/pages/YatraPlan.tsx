@@ -265,9 +265,10 @@ Payment kaise karein? 🙏`
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
+      <div className="pt-24 text-center"><Link className="text-primary underline" to="/yatra-planner">Free Yatra Planner · Divine Passport →</Link><p className="text-sm">Testing preview · Booking and payment disabled</p></div>
 
       {/* Hero */}
-      <section className="pt-28 pb-16 px-4">
+      <section className="pt-6 pb-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="text-sm text-primary mb-3">🗺️ अपनी यात्रा बनवाएं</div>
           <h1 className="font-display text-3xl sm:text-5xl text-foreground mb-4 leading-tight">

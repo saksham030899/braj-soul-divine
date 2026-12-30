@@ -1,11 +1,11 @@
 {
-  "buildCommand": "test \"$VERCEL_ENV\" = preview && mkdir -p dist && cp qa/journey/BrajSoul-Journey.html dist/index.html",
-  "installCommand": "echo Static-preview",
+  "buildCommand": "test \"$VERCEL_ENV\" = preview && npx --no-install vite build --config qa/site/config.ts --mode journey-preview && mv dist/site.html dist/index.html",
+  "installCommand": "npm ci",
   "outputDirectory": "dist",
   "framework": null,
   "rewrites": [
     {
-      "source": "/yatra-planner",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ],

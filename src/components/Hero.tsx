@@ -63,7 +63,7 @@ export default function Hero() {
         <h1>Discover the<br/><em>Soul of Braj</em></h1>
         <p lang="hi">ब्रज भूमि की अनसुनी कहानियाँ — सिर्फ BrajSoul पर</p>
         <div className="hero-actions">
-          <Link to="/yatra-plan">Plan Your Yatra <ArrowRight size={18}/></Link>
+          <Link to="/yatra-planner">Plan Your Yatra <ArrowRight size={18}/></Link>
           <a href="#hidden-stories"><BookOpen size={18}/> Hidden Stories</a>
         </div>
       </div>

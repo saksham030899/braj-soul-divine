@@ -1,0 +1,64 @@
+import {useState,useSyncExternalStore} from "react";
+export const preview=import.meta.env.MODE==="journey-preview";
+const modes=["स्थिति अज्ञात","उत्सव का अभ्यास","प्रवेश बंद होने का अभ्यास"];
+let notice={kind:0,updated:""};
+const listeners=new Set<()=>void>();
+export function useNotice(){
+  return useSyncExternalStore(cb=>{listeners.add(cb);return ()=>{listeners.delete(cb)}},()=>notice);
+}
+export function AdvisoryPanel(){
+  const current=useNotice();
+  const [kind,set]=useState(current.kind);
+  return <section className="bg-card p-5 border rounded-2xl space-y-3 my-4">
+    <h2 className="font-display text-2xl">Smart Darshan · Admin preview</h2>
+    <p>बाँके बिहारी मंदिर, वृंदावन · केवल इस टैब में अभ्यास</p>
+    <label className="block">परिस्थिति
+      <select value={kind} onChange={e=>set(Number(e.target.value))} className="block w-full p-3 rounded-xl border bg-background">
+        {modes.map((m,i)=><option key={m} value={i}>{m}</option>)}
+      </select>
+    </label>
+    <button className="bg-secondary text-white rounded-xl px-5 py-3" onClick={()=>{
+      notice={kind,updated:new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})};
+      listeners.forEach(f=>f());
+    }}>Preview में लागू करें</button>
+    <p role="status">चुना गया अभ्यास · {modes[current.kind]} {current.updated}</p>
+    <small>यात्री की निजी स्मृतियाँ यहाँ नहीं दिखतीं।</small>
+  </section>
+}
+export function JourneyCard({route,rest,setRest}:{route:string;rest:boolean;setRest:(value:boolean)=>void}){
+  const {kind,updated}=useNotice();
+  const [date,setDate]=useState(""),[name,setName]=useState(""),[note,setNote]=useState(""),[stamp,setStamp]=useState(false);
+  const weekend=date&&[0,6].includes(new Date(date+"T12:00:00Z").getUTCDay());
+  const field="block mt-1 rounded-xl p-3 w-full min-w-0 bg-background border text-foreground";
+  return <>
+    <section className="p-5 rounded-2xl bg-card border space-y-3">
+      <h2 className="font-display text-3xl">Smart Darshan</h2>
+      <p>श्री बाँके बिहारी मंदिर · वृंदावन</p>
+      <label className="block no-print">यात्रा की तारीख<input className={field} type="date" value={date} onChange={e=>{setDate(e.target.value);setStamp(false)}}/></label>
+      <label className="block no-print"><input type="checkbox" checked={rest} onChange={e=>setRest(e.target.checked)}/> कम पैदल चलना है</label>
+      <div className="p-4 bg-primary/5 rounded-xl" role="status">
+        <strong>{modes[kind]} · लाइव जानकारी उपलब्ध नहीं</strong>
+        <p>{kind===2?"मंदिर को इस अभ्यास की योजना से हटाया है। फिर खुलने की पुष्टि के बाद नई तारीख चुनें।":kind===1||weekend?"उत्सव या सप्ताहांत के लिए अतिरिक्त समय रखें। यह भीड़ का माप नहीं है।":"समय तय करने से पहले मंदिर प्रशासन की सूचना जाँचें।"}</p>
+        {rest&&<p>विश्राम का समय जोड़ा गया। सुगम रास्ते की पुष्टि नहीं हुई है।</p>}
+        <small>स्रोत · स्थानीय अभ्यास {updated&&" · "+updated+" IST"} · प्रवेश की गारंटी नहीं</small>
+      </div>
+    </section>
+    <section className="no-print rounded-2xl bg-secondary text-white p-6 space-y-4">
+      <h2 className="font-display text-3xl">✧ Divine Passport</h2>
+      <p>{route} · {date||"तारीख चुनें"}</p>
+      <label className="block">नाम (वैकल्पिक)<input autoComplete="off" className={field} maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label>
+      <label className="block"><input type="checkbox" checked={stamp} onChange={e=>setStamp(e.target.checked)}/> मैंने वृंदावन की यात्रा की</label>
+      {stamp&&<p className="border border-dashed rounded-full p-3 text-center">वृंदावन ✧ स्वयं दर्ज · असत्यापित</p>}
+      <label className="block">मेरी स्मृति<textarea className={field} maxLength={600} value={note} onChange={e=>setNote(e.target.value)}/></label>
+      <p className="text-sm">केवल इस योजना में। नया प्लान या रिफ्रेश करने पर मिट जाएगा। निजी PDF में नाम और स्मृति शामिल हैं।</p>
+      <button className="rounded-xl bg-background text-foreground py-3 px-4" onClick={()=>{
+        document.body.classList.add("print-passport");
+        try{window.print()}finally{document.body.classList.remove("print-passport")}
+      }}>निजी कार्ड प्रिंट / PDF</button>
+      <button className="block underline" onClick={()=>{setNote("");setName("");setStamp(false);setDate("");setRest(false)}}>निजी विवरण मिटाएँ</button>
+    </section>
+    <style>{'@media print{body.print-passport #root{display:none}body.print-passport #keepsake{display:block!important}}'}</style>
+    {createPortal(<article id="keepsake" style={{display:"none",padding:"2rem",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><h1 className="text-3xl">BrajSoul · Divine Passport</h1><p>{name} · {route} · {date}</p>{stamp&&<p>वृंदावन ✧ स्वयं दर्ज · असत्यापित</p>}<p>{note}</p><small>व्यक्तिगत स्मृति · प्रवेश पास नहीं</small></article>,document.body)}
+  </>
+}
+import {createPortal} from "react-dom";
