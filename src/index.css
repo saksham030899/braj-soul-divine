@@ -215,7 +215,7 @@
   body { background: white !important; color: black !important; }
   .no-print,.petals,.petal-control { display: none !important; }
 }
-.site-nav .language-choice{border:1px solid #15554d55;border-radius:2em;background:#fffaf0;color:#124941;padding:7px 9px;font:inherit;font-size:14px;max-width:100px;cursor:pointer}
+.language-choice{border:1px solid #15554d55;border-radius:2em;background:#fffaf0;color:#124941;padding:7px 9px;font:inherit;font-size:14px;max-width:100px;cursor:pointer}
 .site-nav .language-choice:focus-visible{outline:3px solid #ac5317}
 @media(min-width:1024px) and (max-width:1290px){.site-nav .braj-width{width:96%;gap:10px}.site-nav .town-nav{gap:13px;font-size:14px}.site-nav .plan-link{padding:10px 13px}}
 @media(max-width:740px){.site-nav .braj-width{width:95%;gap:6px}.site-nav .language-choice{padding:7px 3px;font-size:13px}.site-nav .plan-link{padding:9px 10px;font-size:12px}.site-nav .braj-brand{font-size:21px}}

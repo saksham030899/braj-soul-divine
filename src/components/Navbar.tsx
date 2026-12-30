@@ -65,22 +65,22 @@ const Navbar = () => {
           ))}
           {user ? (
             <div className="auth-actions">
-              {adminId && adminId===user.id ? <Link to="/admin" onClick={()=>setOpen(false)}>Admin Panel</Link> :
+              {adminId && adminId===user.id ? <Link to="/admin" onClick={()=>setOpen(false)}>{tr("Admin Panel")}</Link> :
               <span className="flex items-center gap-1"><User size={16}/><span className="max-w-16 xl:max-w-24 truncate">{displayName}</span></span>}
               <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
                 <AlertDialogTrigger asChild>
-                  <button className="flex items-center gap-1"><LogOut size={16}/> लॉगआउट</button>
+                  <button className="flex items-center gap-1"><LogOut size={16}/> {tr("Log out")}</button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="bg-card border-border">
                   <AlertDialogHeader>
-                    <AlertDialogTitle className="text-foreground">क्या आप लॉगआउट करना चाहते हैं?</AlertDialogTitle>
+                    <AlertDialogTitle className="text-foreground">{tr("Are you sure you want to log out?")}</AlertDialogTitle>
                     <AlertDialogDescription className="text-muted-foreground">
-                      Are you sure you want to log out?
+                      BrajSoul
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="bg-muted text-foreground border-border hover:bg-muted/80">No / नहीं</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleSignOut} className="bg-primary text-primary-foreground hover:bg-primary/90">Yes / हाँ</AlertDialogAction>
+                    <AlertDialogCancel className="bg-muted text-foreground border-border hover:bg-muted/80">{tr("No")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSignOut} className="bg-primary text-primary-foreground hover:bg-primary/90">{tr("Yes")}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

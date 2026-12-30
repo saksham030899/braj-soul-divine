@@ -34,10 +34,10 @@ it("consumes an implicit recovery link before routing and sends the update for t
   if (result?.kind !== "recovery") throw new Error("Missing recovery event");
   const { default: PasswordReset } = await import("@/components/PasswordReset");
   render(<PasswordReset recoveryUserId={result.userId} onBack={vi.fn()} />);
-  for (const input of screen.getAllByLabelText(/पासवर्ड/)) {
+  for (const input of screen.getAllByLabelText(/password/i)) {
     fireEvent.change(input, { target: { value: "new-pass-test" } });
   }
-  fireEvent.click(screen.getByText("पासवर्ड बदलें"));
-  expect(await screen.findByRole("status")).toHaveTextContent("पासवर्ड बदल गया");
+  fireEvent.click(screen.getByText("Change password"));
+  expect(await screen.findByRole("status")).toHaveTextContent("password has changed");
   expect(requests).toEqual(["GET", "PUT"]);
 }, 15000);

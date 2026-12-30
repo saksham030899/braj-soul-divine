@@ -70,3 +70,18 @@ it("reads verification data through the admin RPC",async()=>{
   await screen.findByText("c@example.org");
   expect(rpc).toHaveBeenCalledWith("braj_admin_members",{p_page:1});
 });
+
+it("preserves status codes and customer names when switching languages", async()=>{
+ const {Language}=await import("@/lib/language");
+ const result={count:1,error:null,data:[{id:"1",name:"Morning",status:"Requested",payment:"Pending",package:"standard",amount:299}]};
+ const query={order:()=>query,range:async()=>result};
+ from.mockReturnValue({select:()=>query});
+ render(<><Language/><AdminRecords section="bookings"/></>);
+ await screen.findByText("Morning");
+ fireEvent.change(screen.getByLabelText("Language"),{target:{value:"hi"}});
+ expect(screen.getByText("Morning")).toBeInTheDocument();
+ expect(screen.getByLabelText("बदलें Morning")).toHaveValue("Requested");
+ expect(screen.getByText("लंबित")).toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText("भाषा"),{target:{value:"en"}});
+ expect(screen.getByLabelText("Update Morning")).toHaveValue("Requested");
+});

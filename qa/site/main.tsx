@@ -1,3 +1,6 @@
+import Admin from "@/pages/Admin";
+import Login from "@/pages/Login";
+import PasswordReset from "@/components/PasswordReset";
 import {translate,useText} from "@/lib/language";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/cormorant-garamond/latin-600.css";
@@ -23,14 +26,21 @@ import About from "@/pages/About";
 import {TooltipProvider} from "@/components/ui/tooltip";
 import {Toaster,toast} from "sonner";
 const disabled="Testing preview · लॉगिन, बाहरी लिंक और सबमिशन बंद हैं।";
+function ResetPreview(){
+ const tr=useText();
+ return <><Navbar/><main className="pt-32 mx-auto max-w-md px-6"><p className="mb-4">{tr("Preview only. Use fictional details. Sign-in, emails and account changes are disabled.")}</p><PasswordReset recoveryUserId="fixture" onBack={()=>location.assign("/login")}/></main></>
+}
 function Unavailable(){const tr=useText();return <p>{tr(disabled)}</p>}
-document.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();toast(translate(disabled))},true);
+document.addEventListener("submit",e=>{if(location.pathname==="/login"||location.pathname==="/reset-preview")return;e.preventDefault();e.stopPropagation();toast(translate(disabled))},true);
 document.addEventListener("click",e=>{
  const link=(e.target as Element).closest("a");
  if(link && link.origin!==location.origin){e.preventDefault();e.stopPropagation();toast(translate(disabled))}
 },true);
 createRoot(document.getElementById("root")!).render(<TooltipProvider><Toaster/><BrowserRouter>
  <Routes>
+ <Route path="/login" element={<Login/>}/>
+ <Route path="/admin" element={<Admin/>}/>
+ <Route path="/reset-preview" element={<ResetPreview/>}/>
  <Route path="/" element={<Home/>}/>
  <Route path="/yatra-planner" element={<YatraPlanner/>}/>
  <Route path="/yatra-plan" element={<YatraPlan/>}/>

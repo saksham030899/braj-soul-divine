@@ -1,3 +1,4 @@
+import {Language,useText,translate} from "@/lib/language";
 import { initialAuthReturn as callback } from "./lib/authReturn";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/cormorant-garamond/latin-600.css";
@@ -14,7 +15,7 @@ const root = createRoot(document.getElementById("root")!);
 if (!callback) {
   root.render(<App />);
 } else {
-  root.render(<p role="status" className="p-10 text-center">लिंक जाँचा जा रहा है…</p>);
+  root.render(<p role="status" className="p-10 text-center">{translate("लिंक जाँचा जा रहा है…")}</p>);
   callback.then(result => {
     // Remove credentials and provider messages before mounting the router.
     window.history.replaceState(null, "", "/login");
@@ -25,11 +26,10 @@ if (!callback) {
     root.render(
       <main className="grid min-h-screen place-items-center bg-background px-4 text-foreground">
         <section className="w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-7">
-          <p className="font-display text-3xl text-primary">BrajSoul</p>
+          <div className="flex justify-between"><p className="font-display text-3xl text-primary">BrajSoul</p><Language/></div>
           {result.kind === "failed" ? (
             <>
-              <p role="alert">साइन-इन पूरा नहीं हुआ। फिर कोशिश करें या ईमेल से लॉगिन करें।</p>
-              <a href="/login" className="block text-primary underline">लॉगिन पर लौटें</a>
+              <SignInFailure/>
             </>
           ) : (
             <PasswordReset
@@ -43,3 +43,5 @@ if (!callback) {
     );
   });
 }
+
+function SignInFailure(){const tr=useText();return <><p role="alert">{tr("साइन-इन पूरा नहीं हुआ। फिर कोशिश करें या ईमेल से लॉगिन करें।")}</p><a href="/login" className="block text-primary underline">{tr("लॉगिन पर लौटें")}</a></>}

@@ -1,3 +1,4 @@
+import {useText,translate} from "@/lib/language";
 import { downloadRows, totals } from "@/lib/adminReports";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +15,7 @@ type Section = "members" | "plans" | "bookings" | "revenue";
 type Cell = string | number | null | undefined;
 type Entry = {id:string; cells:Cell[]; status?:string; booking?:Booking; member?:Member};
 const money = (value:number) => value.toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
-const date = (s?:string|null) => s ? new Date(s).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric"}) : "—";
+const date = (s?:string|null) => s ? new Date(s).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}) : "—";
 const names = { members:"Registered users",plans:"Yatra planner",bookings:"Itinerary requests",revenue:"Revenue" };
 const columns = {
   members:["Name","Email","Verified","Last login","Joined","User ID"],
@@ -34,6 +35,7 @@ async function getBookings(){
   }
 }
 export function AdminSummary({open}:{open:(section:Section|"messages"|"subscribers")=>void}){
+  const tr=useText();
   const [counts,setCounts]=useState<Record<string,number>>({});
   const [reload,setReload]=useState(0);
   useEffect(()=>{
@@ -51,9 +53,9 @@ export function AdminSummary({open}:{open:(section:Section|"messages"|"subscribe
   },[reload]);
   return <section className="space-y-5">
     <div className="flex items-center justify-between gap-3">
-      <div><p className="text-xs uppercase tracking-widest text-muted-foreground">BrajSoul • Operations</p>
-        <h2 className="font-display text-3xl mt-2">Dashboard</h2></div>
-      <Button variant="outline" onClick={()=>setReload(n=>n+1)}><RefreshCw size={15} className="mr-2"/>Refresh</Button>
+      <div><p className="text-xs uppercase tracking-widest text-muted-foreground">{tr("BrajSoul • Operations")}</p>
+        <h2 className="font-display text-3xl mt-2">{tr("Dashboard")}</h2></div>
+      <Button variant="outline" onClick={()=>setReload(n=>n+1)}><RefreshCw size={15} className="mr-2"/>{tr("Refresh")}</Button>
     </div>
     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
       {([["members","Registered users",Users],["plans","Yatra plans",Map],["bookings","Booking requests",CalendarCheck],
@@ -62,10 +64,10 @@ export function AdminSummary({open}:{open:(section:Section|"messages"|"subscribe
           className="rounded-xl bg-card border border-border hover:border-primary p-4 sm:p-6 text-left">
           <Icon className="text-primary mb-4" size={21}/>
           <strong className="block text-2xl break-all">{Number.isFinite(counts[key]) ? key==="revenue"?money(counts[key]):counts[key] : "—"}</strong>
-          <span className="text-sm text-muted-foreground">{label}</span>
+          <span className="text-sm text-muted-foreground">{tr(label)}</span>
         </button>)}
     </div>
-    <p className="text-xs text-muted-foreground">All time · Dates in IST · — means loading or unavailable. Net received counts only requests currently marked Paid.</p>
+    <p className="text-xs text-muted-foreground">{tr("All time · Dates in IST · — means loading or unavailable. Net received counts only requests currently marked Paid.")}</p>
   </section>;
 }
 
@@ -96,6 +98,7 @@ async function records(section:Section):Promise<Entry[]> {
       [b.payment,b.amount,b.package,date(b.paid_at),b.name,date(b.created_at),b.id]}));
 }
 export function AdminRecords({section}:{section:Section}){
+  const tr=useText();
   const [rows,setRows]=useState<Entry[]|null>(null);
   const [error,setError]=useState(false);
   const [reload,setReload]=useState(0);
@@ -110,7 +113,13 @@ export function AdminRecords({section}:{section:Section}){
     records(section).then(list=>{if(active)setRows(list);}).catch(()=>{if(active)setError(true);});
     return ()=>{active=false;};
   },[section,reload]);
-  const matches=(rows??[]).filter(r=>(!filter||r.status===filter)&&r.cells.join(" ").toLowerCase().includes(search.trim().toLowerCase()));
+  const display=(value:Cell,index:number)=>{
+    const field=columns[section][index];
+    if(typeof value!=="string")return value??"—";
+    if(field==="Interests")return value.split(", ").map(tr).join(", ");
+    return ["From","Duration","Status","Payment","Package","Verified"].includes(field)?tr(value):value;
+  };
+  const matches=(rows??[]).filter(r=>(!filter||r.status===filter)&&[...r.cells,...r.cells.map(display)].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   const summary=totals(matches.flatMap(r=>r.booking?[r.booking]:[]));
   const statuses=Array.from(new Set(rows?.map(r=>r.status).filter(Boolean)));
   async function save(entry:Entry,value:string){
@@ -126,44 +135,44 @@ export function AdminRecords({section}:{section:Section}){
         const {data,error}=await supabase.rpc("braj_admin_rename",{p_id:entry.id,p_name:value.trim()});
         if(error || data!==true)throw new Error();
       }
-      toast.success("Record updated");setFilter("");refresh();
-    } catch { toast.error("Update failed. Refresh and check the record before retrying."); }
+      toast.success(translate("Record updated"));setFilter("");refresh();
+    } catch { toast.error(translate("Update failed. Refresh and check the record before retrying.")); }
     finally {setBusy(false);}
   }
   return <section className="space-y-5">
-    <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-3xl mr-auto">{names[section]}</h2>
-      <Button variant="outline" disabled={busy} onClick={refresh}>Refresh</Button>
-      <Button disabled={!matches.length} onClick={()=>downloadRows(section,columns[section],matches.map(r=>r.cells))}><Download size={16} className="mr-2"/>Export CSV</Button>
+    <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-3xl mr-auto">{tr(names[section])}</h2>
+      <Button variant="outline" disabled={busy} onClick={refresh}>{tr("Refresh")}</Button>
+      <Button disabled={!matches.length} onClick={()=>downloadRows(section,columns[section],matches.map(r=>r.cells))}><Download size={16} className="mr-2"/>{tr("Export CSV")}</Button>
     </div>
-    {error?<p role="alert" className="rounded-lg border p-5">Records unavailable. Check admin permissions and {section==="bookings"||section==="revenue"?"the itinerary database setup":"the admin service"}. Try Refresh.</p>:
-      !rows?<p role="status">Loading records…</p>:<>
-      {section==="members" && rows.some(r=>r.member?.confirmed===undefined) && <p role="status">Profile view only. Email, verification and editing require the updated admin service.</p>}
+    {error?<p role="alert" className="rounded-lg border p-5">{tr("Records unavailable. Check admin permissions and the database or admin service. Try refreshing.")}</p>:
+      !rows?<p role="status">{tr("Loading records…")}</p>:<>
+      {section==="members" && rows.some(r=>r.member?.confirmed===undefined) && <p role="status">{tr("Profile view only. Email, verification and editing require the updated admin service.")}</p>}
       {section==="revenue" && <><div className="grid sm:grid-cols-3 gap-3">{Object.entries(summary).map(([k,v])=>
-        <div key={k} className="rounded-xl border bg-card p-5"><div className="text-sm capitalize">{k}</div><strong className="text-2xl">{money(v)}</strong></div>)}</div>
-        <p className="text-sm">Filtered totals · Record a full payment or refund only after checking the transaction. These controls do not transfer money.</p></>}
+        <div key={k} className="rounded-xl border bg-card p-5"><div className="text-sm capitalize">{tr(k)}</div><strong className="text-2xl">{money(v)}</strong></div>)}</div>
+        <p className="text-sm">{tr("Filtered totals · Record a full payment or refund only after checking the transaction. These controls do not transfer money.")}</p></>}
       <div className="flex gap-3 flex-wrap">
-        <Input className="max-w-sm" aria-label="Search records" placeholder="Search records…" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/>
-        {(statuses.length>0||filter) && <select className="border bg-card rounded-md px-3" aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}>
-          <option value="">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select>}
+        <Input className="max-w-sm" aria-label={tr("Search records")} placeholder={tr("Search records…")} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/>
+        {(statuses.length>0||filter) && <select className="border bg-card rounded-md px-3" aria-label={tr("Filter status")} value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}>
+          <option value="">{tr("All statuses")}</option>{statuses.map(s=><option key={s} value={s}>{tr(s)}</option>)}</select>}
       </div>
-      {!matches.length?<p className="border border-dashed p-8 rounded-lg text-center">{rows.length?"No matching records.":"No records yet."}</p>:
+      {!matches.length?<p className="border border-dashed p-8 rounded-lg text-center">{tr(rows.length?"No matching records.":"No records yet.")}</p>:
       <div className="overflow-auto rounded-xl border bg-card"><table className="w-full text-left text-sm">
-        <thead className="bg-muted"><tr>{section!=="plans" && <th className="p-3">Action</th>}{columns[section].map(h=><th className="p-3 whitespace-nowrap" key={h}>{h}</th>)}</tr></thead>
+        <thead className="bg-muted"><tr>{section!=="plans" && <th className="p-3">{tr("Action")}</th>}{columns[section].map(h=><th className="p-3 whitespace-nowrap" key={h}>{tr(h)}</th>)}</tr></thead>
         <tbody>{matches.slice(page*20,page*20+20).map(r=><tr key={r.id} className="border-t hover:bg-muted/30">
           {section!=="plans"&&<td className="p-3">{section==="members"?
-            <Button variant="outline" size="sm" disabled={busy||r.member?.confirmed===undefined} onClick={()=>{
-              const name=window.prompt("Edit display name",r.member?.full_name??"");
+            <Button variant="outline" size="sm" disabled={import.meta.env.MODE==="journey-preview"||busy||r.member?.confirmed===undefined} onClick={()=>{
+              const name=window.prompt(tr("Edit display name"),r.member?.full_name??"");
               if(name?.trim()&&name.trim()!==r.member?.full_name)void save(r,name);
-            }}>Edit name</Button>:
-            <select className="border rounded-md p-2 bg-card" aria-label={"Update "+r.booking?.name} value={r.status} disabled={busy||r.status==="Refunded"}
-              onChange={e=>{const next=e.target.value;if(window.confirm("Mark "+r.booking?.name+" · "+money(r.booking!.amount)+" as "+next+"?"))void save(r,next);}}>
-              {(section==="bookings"?["Requested","Contacted","Confirmed","Delivered","Cancelled"]:r.status==="Pending"?["Pending","Paid"]:r.status==="Paid"?["Paid","Refunded"]:["Refunded"]).map(s=><option key={s}>{s}</option>)}</select>}</td>}
-          {r.cells.map((value,i)=><td className="p-3 min-w-32 max-w-xs whitespace-pre-line break-words" key={i}>{value??"—"}</td>)}
+            }}>{tr("Edit name")}</Button>:
+            <select className="border rounded-md p-2 bg-card" aria-label={tr("Update")+" "+r.booking?.name} value={r.status} disabled={import.meta.env.MODE==="journey-preview"||busy||r.status==="Refunded"}
+              onChange={e=>{const next=e.target.value;if(window.confirm(tr("Mark")+" "+r.booking?.name+" · "+money(r.booking!.amount)+" "+tr("as")+" "+tr(next)+"?"))void save(r,next);}}>
+              {(section==="bookings"?["Requested","Contacted","Confirmed","Delivered","Cancelled"]:r.status==="Pending"?["Pending","Paid"]:r.status==="Paid"?["Paid","Refunded"]:["Refunded"]).map(s=><option key={s} value={s}>{tr(s)}</option>)}</select>}</td>}
+          {r.cells.map((value,i)=><td className="p-3 min-w-32 max-w-xs whitespace-pre-line break-words" key={i}>{display(value,i)}</td>)}
         </tr>)}</tbody>
       </table></div>}
-      <div className="flex flex-wrap items-center gap-2"><span className="text-sm mr-auto">{matches.length} records · Page {page+1} of {Math.max(1,Math.ceil(matches.length/20))}</span>
-        <Button variant="outline" disabled={!page} onClick={()=>setPage(page-1)}>Previous</Button>
-        <Button variant="outline" disabled={(page+1)*20>=matches.length} onClick={()=>setPage(page+1)}>Next</Button></div>
+      <div className="flex flex-wrap items-center gap-2"><span className="text-sm mr-auto">{matches.length} {tr("records · Page")} {page+1} {tr("of")} {Math.max(1,Math.ceil(matches.length/20))}</span>
+        <Button variant="outline" disabled={!page} onClick={()=>setPage(page-1)}>{tr("Previous")}</Button>
+        <Button variant="outline" disabled={(page+1)*20>=matches.length} onClick={()=>setPage(page+1)}>{tr("Next")}</Button></div>
     </>}
   </section>;
 }

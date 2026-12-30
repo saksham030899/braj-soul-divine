@@ -19,7 +19,7 @@ export function translate(value:string):string{
  if(!value)return value;
  if(value.includes(" → "))return value.split(" → ").map((x):string=>translate(x)).join(" → ");
  if(lang==="hi"&&/^[~0-9]/.test(value)&&!Object.hasOwnProperty.call(words,value))return value.replace(/\b(AM|PM|Mangala|Sandhya|Subah|Shringar|Gaura|Shayan|km|hrs?|min)\b/g,k=>({AM:'पूर्वाह्न',PM:'अपराह्न',Mangala:'मंगला',Sandhya:'संध्या',Subah:'प्रातः',Shringar:'शृंगार',Gaura:'गौर',Shayan:'शयन',km:'किमी',hrs:'घंटे',hr:'घंटा',min:'मिनट'}[k]||k)).replace(/^(\d+(?:–\d+)?) (Days?|Week.*)$/,(v)=> (words as Record<string,string[]>)[v]?.[1]??v);
- return (words as Record<string,string[]>)[value]?.[lang==="hi"?1:0]??value;
+ return Object.prototype.hasOwnProperty.call(words,value)?(words as Record<string,string[]>)[value][lang==="hi"?1:0]:value;
 }
 export function useText(){
  useSyncExternalStore(subscribe,()=>lang);
