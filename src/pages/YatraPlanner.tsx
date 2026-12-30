@@ -1,3 +1,4 @@
+import {hasDraft,readDraft,removeDraft,type Draft} from "@/lib/journeyDraft";
 import {AdvisoryPanel,JourneyCard,preview,useNotice} from "@/components/JourneyPreview";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -160,6 +161,17 @@ const YatraPlanner = () => {
   const { user } = useAuth();
   const notice=useNotice();
   const [rest,setRest]=useState(false);
+  const [initial,setInitial]=useState<Draft|null>(null);
+  const [saved,setSaved]=useState(()=>preview && hasDraft());
+  const [problem,setProblem]=useState("");
+  const resume=()=>{
+    try{
+      const data=readDraft();
+      if(!data){setSaved(false);return}
+      setInitial(data);setRest(data.rest);setCity(data.city);setDuration(data.duration);
+      setSelectedInterests(data.interests);setBudget(data.budget);setStep(4);setProblem("");
+    }catch{setProblem("सेव की हुई यात्रा खुल नहीं सकी। आप नई यात्रा बना सकते हैं।")}
+  };
   const base = itineraries[duration] || itineraries["2–3 Days"];
   const itinerary = preview ? {...base,days:base.days.map(day=>({...day,slots:day.slots.map(slot=>{
     if(notice.kind===2 && /Banke Bihari/.test(slot.text))return {...slot,text:slot.time==="morning"?"विश्राम और कथा पाठ · प्रवेश बंद होने का अभ्यास":"प्रेम मंदिर · समय की पुष्टि करें"};
@@ -234,6 +246,14 @@ Jai Shri Krishna 🦚`;
           </motion.h1>
           <p className="text-center text-muted-foreground mb-6">Plan your sacred journey to Braj Bhumi</p>
 
+          {preview && step===0 && saved && <aside className="no-print bg-card rounded-2xl border p-5 mb-6">
+            <h2 className="font-display text-2xl">मेरी यात्रा · Divine Passport</h2>
+            <p className="text-sm mb-3">इस ब्राउज़र में एक यात्रा सेव है।</p>
+            <div className="flex flex-wrap gap-4">
+              <button className="bg-secondary text-white rounded-full px-5 py-3" onClick={resume}>सेव की हुई यात्रा खोलें</button>
+              <button className="underline text-primary" onClick={()=>{try{if(removeDraft()){setSaved(false);setInitial(null)}}catch{setProblem("सेव की हुई कॉपी हट नहीं सकी।")}}}>सेव की हुई कॉपी मिटाएँ</button>
+            </div><p role="status">{problem}</p>
+          </aside>}
           {!preview && <a
             href="/yatra-plan"
             className="block mb-10 rounded-xl border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors px-4 py-3 text-center text-sm"
@@ -388,7 +408,7 @@ Jai Shri Krishna 🦚`;
                 </div>
 
                 {preview && <details className="no-print border bg-card p-4 rounded-xl"><summary className="cursor-pointer">Admin preview · केवल अभ्यास</summary><AdvisoryPanel/></details>}
-                {preview && <JourneyCard rest={rest} setRest={setRest} route={[city,...itinerary.towns].join(" → ")}/>}
+                {preview && <JourneyCard initial={initial} plan={{city,duration,budget,interests:selectedInterests}} onSaved={setSaved} rest={rest} setRest={setRest} route={[city,...itinerary.towns].join(" → ")}/>}
                 {/* Timeline */}
                 <div className="relative pl-8">
                   <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-primary/40" />
@@ -449,7 +469,7 @@ Jai Shri Krishna 🦚`;
 
                 {/* Reset */}
                 <button
-                  onClick={() => {setRest(false);setStep(0)}}
+                  onClick={() => {setRest(false);setInitial(null);setSaved(hasDraft());setStep(0)}}
                   className="block w-full border border-primary text-primary hover:bg-primary/10 rounded-xl py-3 font-medium transition-colors no-print"
                 >
                   ← नई यात्रा बनाएं | Plan Another Yatra
