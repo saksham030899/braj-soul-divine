@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { Link, useParams, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, MapPin } from "lucide-react";
@@ -128,6 +129,7 @@ const STORIES: Record<string, Story> = {
 };
 
 const Story = () => {
+  const tr=useText();
   const { slug } = useParams<{ slug: string }>();
   const story = slug ? STORIES[slug] : undefined;
 
@@ -163,24 +165,24 @@ const Story = () => {
                 to="/"
                 className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 mb-4"
               >
-                <ArrowLeft size={16} /> Back to Home
+                <ArrowLeft size={16} /> {tr("Back to Home")}
               </Link>
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="font-display text-3xl sm:text-5xl text-foreground leading-tight"
               >
-                {story.title}
+                {tr(story.title)}
               </motion.h1>
               <p className="mt-3 text-muted-foreground text-base sm:text-lg max-w-2xl">
-                {story.subtitle}
+                {tr(story.subtitle)}
               </p>
               <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={14} className="text-primary" /> {story.location}
+                  <MapPin size={14} className="text-primary" /> {tr(story.location)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar size={14} className="text-primary" /> {story.date}
+                  <Calendar size={14} className="text-primary" /> {tr(story.date)}
                 </span>
               </div>
             </div>
@@ -190,7 +192,7 @@ const Story = () => {
         {/* Body */}
         <div className="max-w-3xl mx-auto px-4 mt-10">
           <p className="text-lg text-foreground/90 leading-relaxed italic border-l-2 border-primary pl-4">
-            {story.excerpt}
+            {tr(story.excerpt)}
           </p>
 
           {story.sections.map((sec, i) => (
@@ -202,26 +204,26 @@ const Story = () => {
               className="mt-10"
             >
               <h2 className="font-display text-2xl text-primary mb-3">
-                {sec.heading}
+                {tr(sec.heading)}
               </h2>
               {sec.body.map((p, j) => (
                 <p
                   key={j}
                   className="text-muted-foreground leading-relaxed my-3"
                 >
-                  {p}
+                  {tr(p)}
                 </p>
               ))}
             </motion.section>
           ))}
 
           <div className="mt-14 pt-8 border-t border-border text-center">
-            <p className="text-primary/80 italic text-lg">{story.closing}</p>
+            <p className="text-primary/80 italic text-lg">{tr(story.closing)}</p>
             <Link
               to="/"
               className="inline-block mt-5 border border-primary text-primary hover:bg-primary/10 rounded-lg px-5 py-2 transition-all"
             >
-              ← Back to BrajSoul
+              {tr("← Back to BrajSoul")}
             </Link>
           </div>
         </div>

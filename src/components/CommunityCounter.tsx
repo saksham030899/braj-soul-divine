@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { motion, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 
@@ -33,6 +34,7 @@ const stats: Stat[] = [
 ];
 
 const AnimatedNumber = ({ target, suffix = "" }: { target: number; suffix?: string }) => {
+  const tr=useText();
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true });
   const [val, setVal] = useState(0);
@@ -58,7 +60,7 @@ const AnimatedNumber = ({ target, suffix = "" }: { target: number; suffix?: stri
   );
 };
 
-const LotusDivider = () => (
+const LotusDivider = () => {const tr=useText();return (
   <div className="flex items-center justify-center gap-4 opacity-40" aria-hidden="true">
     <span className="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-primary/60" />
     <svg
@@ -79,9 +81,9 @@ const LotusDivider = () => (
     </svg>
     <span className="h-px w-16 sm:w-24 bg-gradient-to-l from-transparent to-primary/60" />
   </div>
-);
+)};
 
-const CommunityCounter = () => (
+const CommunityCounter = () => {const tr=useText();return (
   <section className="relative py-[60px] px-4 overflow-hidden">
     {/* Sacred motif lines (low opacity background) */}
     <div
@@ -125,9 +127,9 @@ const CommunityCounter = () => (
               )}
             </div>
 
-            <p className="mt-3 font-display text-lg text-foreground">{s.hindi}</p>
+            
             <p className="mt-1 text-sm text-muted-foreground font-body tracking-wide">
-              {s.english}
+              {tr(s.english)}
             </p>
           </motion.div>
         ))}
@@ -143,6 +145,6 @@ const CommunityCounter = () => (
       </motion.div>
     </div>
   </section>
-);
+)};
 
 export default CommunityCounter;

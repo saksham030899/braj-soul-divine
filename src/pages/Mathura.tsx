@@ -1,8 +1,9 @@
+import {useText} from "@/lib/language";
 import TownPageLayout from "@/components/TownPageLayout";
 import { otherTownsExcept } from "@/lib/towns";
 import mathuraHero from "@/assets/mathura-hero.jpg";
 
-const Mathura = () => (
+const Mathura = () => {const tr=useText();return (
   <TownPageLayout
     hindiName="मथुरा"
     subtitle="The birthplace of Lord Krishna"
@@ -11,16 +12,16 @@ const Mathura = () => (
     story={
       <>
         <p className="text-foreground leading-relaxed">
-          Mathura, one of the seven sacred cities of Hinduism, is where the universe witnessed the birth of Lord Krishna over 5,000 years ago. The city pulses with an energy that transcends time — every stone, every ghat, every temple here echoes with the divine leelas of Shri Krishna.
+          {tr("Mathura, one of the seven sacred cities of Hinduism, is where the universe witnessed the birth of Lord Krishna over 5,000 years ago. The city pulses with an energy that transcends time — every stone, every ghat, every temple here echoes with the divine leelas of Shri Krishna.")}
         </p>
         <blockquote className="border-l-4 border-primary pl-6 py-2 text-primary font-display text-xl italic">
-          "मथुरा वो नगरी है जहाँ भगवान ने जन्म लिया, और भक्ति ने घर बनाया"
+          {tr("\"मथुरा वो नगरी है जहाँ भगवान ने जन्म लिया, और भक्ति ने घर बनाया\"")}
         </blockquote>
         <p className="text-foreground leading-relaxed">
-          From the sacred prison cell at Krishna Janmabhoomi where he was born, to the majestic Dwarkadhish temple with its intricate Rajasthani carvings, Mathura is a living pilgrimage. The Yamuna flows gently past its ancient ghats, where thousands gather every evening for the mesmerizing Vishram Ghat aarti.
+          {tr("From the sacred prison cell at Krishna Janmabhoomi where he was born, to the majestic Dwarkadhish temple with its intricate Rajasthani carvings, Mathura is a living pilgrimage. The Yamuna flows gently past its ancient ghats, where thousands gather every evening for the mesmerizing Vishram Ghat aarti.")}
         </p>
         <p className="text-muted-foreground leading-relaxed">
-          Mathura is also a city of colours, flavours, and festivals. The legendary Holi celebrations, the taste of pedas from centuries-old shops, and the sound of temple bells at dawn make it an experience that stays with you forever.
+          {tr("Mathura is also a city of colours, flavours, and festivals. The legendary Holi celebrations, the taste of pedas from centuries-old shops, and the sound of temple bells at dawn make it an experience that stays with you forever.")}
         </p>
       </>
     }
@@ -47,6 +48,6 @@ const Mathura = () => (
       { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
     ]}
   />
-);
+)};
 
 export default Mathura;

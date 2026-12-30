@@ -1,8 +1,9 @@
+import {useText} from "@/lib/language";
 import TownPageLayout from "@/components/TownPageLayout";
 import { otherTownsExcept } from "@/lib/towns";
 import gokulHero from "@/assets/gokul-hero.jpg";
 
-const Gokul = () => (
+const Gokul = () => {const tr=useText();return (
   <TownPageLayout
     hindiName="गोकुल"
     subtitle="Where Krishna First Opened His Eyes"
@@ -11,16 +12,16 @@ const Gokul = () => (
     story={
       <>
         <p className="text-foreground leading-relaxed">
-          Gokul is the first home of Lord Krishna — where Vasudeva brought the newborn Krishna across the Yamuna on that stormy midnight. It is the land of Yashoda, butter, and boundless love. Every corner of this village carries the echo of baby Krishna's laughter and the fragrance of freshly churned makhan.
+          {tr("Gokul is the first home of Lord Krishna — where Vasudeva brought the newborn Krishna across the Yamuna on that stormy midnight. It is the land of Yashoda, butter, and boundless love. Every corner of this village carries the echo of baby Krishna's laughter and the fragrance of freshly churned makhan.")}
         </p>
         <blockquote className="border-l-4 border-primary pl-6 py-2 text-primary font-display text-xl italic">
-          "यह वो भूमि है जहाँ भगवान ने पहली बार माँ को पुकारा"
+          {tr("\"यह वो भूमि है जहाँ भगवान ने पहली बार माँ को पुकारा\"")}
         </blockquote>
         <p className="text-foreground leading-relaxed">
-          Unlike the bustling temples of Vrindavan or the hilltop grandeur of Barsana, Gokul retains a quiet, rural charm. The narrow mud lanes, the ancient havelis, and the gentle flow of the Yamuna here create a setting that feels frozen in time — as if Krishna might still be hiding behind a corner, waiting to steal butter.
+          {tr("Unlike the bustling temples of Vrindavan or the hilltop grandeur of Barsana, Gokul retains a quiet, rural charm. The narrow mud lanes, the ancient havelis, and the gentle flow of the Yamuna here create a setting that feels frozen in time — as if Krishna might still be hiding behind a corner, waiting to steal butter.")}
         </p>
         <p className="text-muted-foreground leading-relaxed">
-          For devotees, Gokul is where the divine story truly begins. It is the first chapter of Krishna's earthly leela — a chapter written in love, sacrifice, and the unshakeable faith of a mother who raised a god as her own child.
+          {tr("For devotees, Gokul is where the divine story truly begins. It is the first chapter of Krishna's earthly leela — a chapter written in love, sacrifice, and the unshakeable faith of a mother who raised a god as her own child.")}
         </p>
       </>
     }
@@ -45,6 +46,6 @@ const Gokul = () => (
       { title: "Mathura Vrindavan 2-Day Itinerary", slug: "mathura-vrindavan-2-day-itinerary" },
     ]}
   />
-);
+)};
 
 export default Gokul;

@@ -1,3 +1,4 @@
+import {translate,useText} from "@/lib/language";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-600-italic.css";
@@ -22,10 +23,11 @@ import About from "@/pages/About";
 import {TooltipProvider} from "@/components/ui/tooltip";
 import {Toaster,toast} from "sonner";
 const disabled="Testing preview · लॉगिन, बाहरी लिंक और सबमिशन बंद हैं।";
-document.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();toast(disabled)},true);
+function Unavailable(){const tr=useText();return <p>{tr(disabled)}</p>}
+document.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();toast(translate(disabled))},true);
 document.addEventListener("click",e=>{
  const link=(e.target as Element).closest("a");
- if(link && link.origin!==location.origin){e.preventDefault();e.stopPropagation();toast(disabled)}
+ if(link && link.origin!==location.origin){e.preventDefault();e.stopPropagation();toast(translate(disabled))}
 },true);
 createRoot(document.getElementById("root")!).render(<TooltipProvider><Toaster/><BrowserRouter>
  <Routes>
@@ -39,6 +41,6 @@ createRoot(document.getElementById("root")!).render(<TooltipProvider><Toaster/><
  <Route path="/nandgaon" element={<Nandgaon/>}/>
  <Route path="/about" element={<About/>}/>
  <Route path="/stories/:slug" element={<Story/>}/>
- <Route path="*" element={<><Navbar/><main className="pt-40 pb-24 text-center"><p>{disabled}</p><Link className="underline" to="/">Home</Link></main><Footer/></>}/>
+ <Route path="*" element={<><Navbar/><main className="pt-40 pb-24 text-center"><Unavailable/><Link className="underline" to="/">Home</Link></main><Footer/></>}/>
  </Routes><BrajBot/>
 </BrowserRouter></TooltipProvider>)

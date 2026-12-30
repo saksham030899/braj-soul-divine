@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import {hasDraft,readDraft,removeDraft,type Draft} from "@/lib/journeyDraft";
 import {AdvisoryPanel,JourneyCard,preview,useNotice} from "@/components/JourneyPreview";
 import Navbar from "@/components/Navbar";
@@ -20,7 +21,7 @@ const cities: { name: string; distance: string }[] = [
 const durations = ["1 Day", "2–3 Days", "4–5 Days", "1 Week+"];
 
 const interestOptions: { id: string; emoji: string; title: string; subtitle: string }[] = [
-  { id: "Temples", emoji: "🕌", title: "Temples", subtitle: "Darshan & Aarti" },
+  { id: "Temples", emoji: "🛕", title: "Temples", subtitle: "Darshan & Aarti" },
   { id: "Festivals", emoji: "🎊", title: "Festivals", subtitle: "Utsav & Celebrations" },
   { id: "Nature", emoji: "🌿", title: "Nature", subtitle: "Ghats & Gardens" },
   { id: "History", emoji: "📜", title: "History", subtitle: "Leelas & Stories" },
@@ -147,6 +148,7 @@ const slotBorder = (t: DaySlot["time"]) =>
   t === "morning" ? "border-orange-400" : t === "afternoon" ? "border-yellow-600/60" : "border-orange-700";
 
 const YatraPlanner = () => {
+  const tr=useText();
   const [step, setStep] = useState(0);
   const [city, setCity] = useState("");
   const [duration, setDuration] = useState("");
@@ -242,17 +244,17 @@ Jai Shri Krishna 🦚`;
             animate={{ opacity: 1, y: 0 }}
             className="font-display text-3xl sm:text-4xl text-center text-foreground mb-4"
           >
-            Yatra <span className="text-primary">Planner</span>
+            {tr("Yatra")} <span className="text-primary">{tr("Planner")}</span>
           </motion.h1>
-          <p className="text-center text-muted-foreground mb-6">Plan your sacred journey to Braj Bhumi</p>
+          <p className="text-center text-muted-foreground mb-6">{tr("Plan your sacred journey to Braj Bhumi")}</p>
 
           {preview && step===0 && saved && <aside className="no-print bg-card rounded-2xl border p-5 mb-6">
-            <h2 className="font-display text-2xl">मेरी यात्रा · Divine Passport</h2>
-            <p className="text-sm mb-3">इस ब्राउज़र में एक यात्रा सेव है।</p>
+            <h2 className="font-display text-2xl">{tr("मेरी यात्रा · Divine Passport")}</h2>
+            <p className="text-sm mb-3">{tr("इस ब्राउज़र में एक यात्रा सेव है।")}</p>
             <div className="flex flex-wrap gap-4">
-              <button className="bg-secondary text-white rounded-full px-5 py-3" onClick={resume}>सेव की हुई यात्रा खोलें</button>
-              <button className="underline text-primary" onClick={()=>{try{if(removeDraft()){setSaved(false);setInitial(null)}}catch{setProblem("सेव की हुई कॉपी हट नहीं सकी।")}}}>सेव की हुई कॉपी मिटाएँ</button>
-            </div><p role="status">{problem}</p>
+              <button className="bg-secondary text-white rounded-full px-5 py-3" onClick={resume}>{tr("सेव की हुई यात्रा खोलें")}</button>
+              <button className="underline text-primary" onClick={()=>{try{if(removeDraft()){setSaved(false);setInitial(null)}}catch{setProblem("सेव की हुई कॉपी हट नहीं सकी।")}}}>{tr("सेव की हुई कॉपी मिटाएँ")}</button>
+            </div><p role="status">{tr(problem)}</p>
           </aside>}
           {!preview && <a
             href="/yatra-plan"
@@ -279,7 +281,7 @@ Jai Shri Krishna 🦚`;
                   }
                 >
                   {isDone ? "✓ " : ""}
-                  {label}
+                  {tr(label)}
                 </span>
               );
             })}
@@ -299,9 +301,9 @@ Jai Shri Krishna 🦚`;
                           : "border-border text-muted-foreground hover:border-primary/50"
                       }`}
                     >
-                      <div>{c.name}</div>
+                      <div>{tr(c.name)}</div>
                       <span className="bg-primary/10 text-primary text-xs rounded-full px-2 py-0.5 inline-block mt-1">
-                        {c.distance}
+                        {tr(c.distance)}
                       </span>
                     </button>
                   ))}
@@ -321,7 +323,7 @@ Jai Shri Krishna 🦚`;
                           : "border-border text-muted-foreground hover:border-primary/50"
                       }`}
                     >
-                      {d}
+                      {tr(d)}
                     </button>
                   ))}
                 </div>
@@ -343,8 +345,8 @@ Jai Shri Krishna 🦚`;
                         }`}
                       >
                         <div className="text-2xl mb-1">{opt.emoji}</div>
-                        <div className={`font-semibold ${active ? "text-primary" : "text-foreground"}`}>{opt.title}</div>
-                        <div className="text-xs text-muted-foreground">{opt.subtitle}</div>
+                        <div className={`font-semibold ${active ? "text-primary" : "text-foreground"}`}>{tr(opt.title)}</div>
+                        <div className="text-xs text-muted-foreground">{tr(opt.subtitle)}</div>
                       </div>
                     );
                   })}
@@ -355,7 +357,7 @@ Jai Shri Krishna 🦚`;
               <StepWrapper key="s3" title="Budget?" subtitle={stepSubtitles[3]}>
                 <div className="space-y-6">
                   <input
-                    type="range" disabled={saving} aria-label="Budget"
+                    type="range" disabled={saving} aria-label={tr("Budget")}
                     min={2000}
                     max={20000}
                     step={1000}
@@ -378,7 +380,7 @@ Jai Shri Krishna 🦚`;
                             : "text-muted-foreground text-xs"
                         }
                       >
-                        {tier}
+                        {tr(tier)}
                       </div>
                     ))}
                   </div>
@@ -395,19 +397,19 @@ Jai Shri Krishna 🦚`;
               >
                 {/* Yatra Passport */}
                 <div className="border border-primary/30 rounded-2xl bg-primary/5 p-6">
-                  <h2 className="font-display text-2xl text-foreground text-center mb-4">Yatra Passport</h2>
+                  <h2 className="font-display text-2xl text-foreground text-center mb-4">{tr("Yatra Passport")}</h2>
                   <div className="flex flex-wrap justify-center gap-2">
-                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">📍 {city}</span>
-                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">📅 {duration}</span>
-                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">🕌 {itinerary.towns.length} towns</span>
-                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">💰 {budgetLabel}</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">📍 {tr(city)}</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">📅 {tr(duration)}</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">🛕 {itinerary.towns.length} {tr("towns")}</span>
+                    <span className="bg-background border border-border rounded-full px-3 py-1 text-sm">💰 {tr(budgetLabel)}</span>
                   </div>
                   <p className="text-primary/60 italic text-sm text-center mt-4">
-                    राधे राधे 🙏 — May your Braj Yatra be blessed
+                    {tr("राधे राधे 🙏 — May your Braj Yatra be blessed")}
                   </p>
                 </div>
 
-                {preview && <details className="no-print border bg-card p-4 rounded-xl"><summary className="cursor-pointer">Admin preview · केवल अभ्यास</summary><AdvisoryPanel/></details>}
+                {preview && <details className="no-print border bg-card p-4 rounded-xl"><summary className="cursor-pointer">{tr("Admin preview · केवल अभ्यास")}</summary><AdvisoryPanel/></details>}
                 {preview && <JourneyCard initial={initial} plan={{city,duration,budget,interests:selectedInterests}} onSaved={setSaved} rest={rest} setRest={setRest} route={[city,...itinerary.towns].join(" → ")}/>}
                 {/* Timeline */}
                 <div className="relative pl-8">
@@ -416,14 +418,14 @@ Jai Shri Krishna 🦚`;
                     {itinerary.days.map((day, i) => (
                       <div key={i} className="relative">
                         <div className="absolute -left-[1.4rem] top-1.5 w-3 h-3 bg-primary rounded-full ring-4 ring-background" />
-                        <h3 className="font-display text-lg text-primary mb-3">{day.title}</h3>
+                        <h3 className="font-display text-lg text-primary mb-3">{tr(day.title)}</h3>
                         <div className="space-y-2">
                           {day.slots.map((slot, j) => (
                             <div key={j} className={`border-l-2 pl-3 ${slotBorder(slot.time)}`}>
                               <div className="text-xs uppercase text-muted-foreground mb-1 tracking-wide">
-                                {slot.label}
+                                {tr(slot.label)}
                               </div>
-                              <div className="text-sm text-foreground">{slot.text}</div>{preview && rest && slot.time==="morning" && <p className="text-sm text-secondary">इसके बाद 30 मिनट का विश्राम · वैकल्पिक</p>}
+                              <div className="text-sm text-foreground">{tr(slot.text)}</div>{preview && rest && slot.time==="morning" && <p className="text-sm text-secondary">{tr("इसके बाद 30 मिनट का विश्राम · वैकल्पिक")}</p>}
                             </div>
                           ))}
                         </div>
@@ -448,22 +450,22 @@ Jai Shri Krishna 🦚`;
                     onClick={() => window.print()}
                     className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full hover:brightness-110 transition-all"
                   >
-                    <Download size={18} /> Download as PDF
+                    <Download size={18} /> {tr("Download as PDF")}
                   </button>
                 </div>
 
                 {/* Braj Gyaan tips */}
                 <div className="bg-primary/5 border-l-4 border-primary rounded-r-xl p-5">
-                  <h3 className="font-display text-lg text-primary mb-3">🦚 ब्रज ज्ञान</h3>
+                  <h3 className="font-display text-lg text-primary mb-3">{tr("🦚 ब्रज ज्ञान")}</h3>
                   <ul className="space-y-2 text-sm text-foreground">
-                    <li>• Wear comfortable footwear — temples require shoes off</li>
-                    <li>• Carry cash — prasad stalls don't accept cards</li>
-                    <li>• Dress modestly — shoulders and knees covered</li>
-                    <li>• Confirm opening times and entry rules before leaving</li>
-                    <li>• Say "Radhe Radhe" — the traditional Braj greeting</li>
+                    <li>{tr("• Wear comfortable footwear — temples require shoes off")}</li>
+                    <li>{tr("• Carry cash — prasad stalls don't accept cards")}</li>
+                    <li>{tr("• Dress modestly — shoulders and knees covered")}</li>
+                    <li>{tr("• Confirm opening times and entry rules before leaving")}</li>
+                    <li>{tr("• Say \"Radhe Radhe\" — the traditional Braj greeting")}</li>
                   </ul>
                   <p className="text-primary/60 italic text-xs mt-3">
-                    Shared lovingly by the BrajSoul community 🙏
+                    {tr("Shared lovingly by the BrajSoul community 🙏")}
                   </p>
                 </div>
 
@@ -472,7 +474,7 @@ Jai Shri Krishna 🦚`;
                   onClick={() => {setRest(false);setInitial(null);setSaved(hasDraft());setStep(0)}}
                   className="block w-full border border-primary text-primary hover:bg-primary/10 rounded-xl py-3 font-medium transition-colors no-print"
                 >
-                  ← नई यात्रा बनाएं | Plan Another Yatra
+                  {tr("← नई यात्रा बनाएं | Plan Another Yatra")}
                 </button>
               </motion.div>
             )}
@@ -486,14 +488,14 @@ Jai Shri Krishna 🦚`;
                 disabled={saving || step === 0}
                 className="px-6 py-3 rounded-lg border border-border text-muted-foreground disabled:opacity-30 hover:border-primary/50 transition-colors"
               >
-                Back
+                {tr("Back")}
               </button>
               <button
                 onClick={next}
                 disabled={saving || !canNext}
                 className="inline-flex items-center gap-1 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold disabled:opacity-30 hover:brightness-110 transition-all"
               >
-                {saving ? "Saving…" : step === 3 ? "Show Itinerary" : "Next"} <ChevronRight size={18} />
+                {tr(saving ? "Saving…" : step === 3 ? "Show Itinerary" : "Next")} <ChevronRight size={18} />
               </button>
             </div>
           )}
@@ -512,18 +514,18 @@ const StepWrapper = ({
   title: string;
   subtitle?: string;
   children: React.ReactNode;
-}) => (
+}) => {const tr=useText();return (
   <motion.div
     initial={{ opacity: 0, x: 12 }}
     animate={{ opacity: 1, x: 0 }}
     exit={{ opacity: 0, x: -12 }}
     transition={{ duration: 0.3 }}
   >
-    <h2 className="font-display text-xl sm:text-2xl text-foreground">{title}</h2>
-    {subtitle && <p className="text-primary/60 italic text-sm mt-1 mb-6">{subtitle}</p>}
+    <h2 className="font-display text-xl sm:text-2xl text-foreground">{tr(title)}</h2>
+    {subtitle && <p className="text-primary/60 italic text-sm mt-1 mb-6">{tr(subtitle)}</p>}
     {!subtitle && <div className="mb-6" />}
     {children}
   </motion.div>
-);
+)};
 
 export default YatraPlanner;

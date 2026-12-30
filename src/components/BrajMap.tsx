@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -62,6 +63,7 @@ const routePath = (() => {
 })();
 
 const BrajMap = () => {
+  const tr=useText();
   const [active, setActive] = useState<number | null>(null);
 
   return (
@@ -73,7 +75,7 @@ const BrajMap = () => {
           viewport={{ once: true }}
           className="font-display text-3xl sm:text-4xl text-center mb-10 text-foreground"
         >
-          <span className="text-primary">Braj Bhumi</span> Map
+          <span className="text-primary">{tr("Braj Bhumi")}</span> {tr("Map")}
         </motion.h2>
 
         <div
@@ -115,7 +117,7 @@ const BrajMap = () => {
               <polygon points="20,36 22,20 20,22 18,20" fill="hsl(25 82% 37%)" opacity="0.4" />
               <polygon points="4,20 20,18 18,20 20,22" fill="hsl(25 82% 37%)" opacity="0.4" />
               <polygon points="36,20 20,22 22,20 20,18" fill="hsl(25 82% 37%)" opacity="0.4" />
-              <text x="20" y="3" textAnchor="middle" fill="hsl(25 82% 37%)" fontSize="3.5" fontWeight="bold">N</text>
+              <text x="20" y="3" textAnchor="middle" fill="hsl(25 82% 37%)" fontSize="3.5" fontWeight="bold">{tr("N")}</text>
             </svg>
           </div>
 
@@ -135,8 +137,8 @@ const BrajMap = () => {
                 <span className="relative w-3 h-3 rounded-full bg-primary shadow-[0_0_12px_hsl(28_90%_53%)]" />
               </div>
               <div className="mt-1 text-center whitespace-nowrap">
-                <span className="font-display text-sm text-foreground block">{t.name}</span>
-                <span className="text-[10px] text-muted-foreground">{t.eng}</span>
+                <span className="font-display text-sm text-foreground block">{tr(t.name)}</span>
+                
               </div>
 
               {/* Tooltip — compact, marker-anchored */}
@@ -148,11 +150,11 @@ const BrajMap = () => {
                   className={`absolute bg-card/95 backdrop-blur-sm border border-primary/20 rounded-md px-2.5 py-1.5 w-[190px] shadow-lg z-20 ${t.tooltipClass}`}
                 >
                   <p className="text-[11px] leading-tight">
-                    <span className="font-display text-primary">{t.name}</span>
-                    <span className="text-muted-foreground"> · {t.eng}</span>
+                    <span className="font-display text-primary">{tr(t.name)}</span>
+                    
                   </p>
-                  <p className="text-[10px] text-foreground/80 leading-snug mt-0.5">{t.desc}</p>
-                  <p className="text-[10px] text-primary font-medium mt-1">और जानें →</p>
+                  <p className="text-[10px] text-foreground/80 leading-snug mt-0.5">{tr(t.desc)}</p>
+                  <p className="text-[10px] text-primary font-medium mt-1">{tr("और जानें →")}</p>
                 </motion.div>
               )}
             </Link>

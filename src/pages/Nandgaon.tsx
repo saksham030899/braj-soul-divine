@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import TownPageLayout from "@/components/TownPageLayout";
 import { otherTownsExcept } from "@/lib/towns";
 import { motion } from "framer-motion";
@@ -6,7 +7,7 @@ import nandgaonHero from "@/assets/nandgaon-hero.jpg";
 
 const fadeIn = { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true } };
 
-const Nandgaon = () => (
+const Nandgaon = () => {const tr=useText();return (
   <TownPageLayout
     hindiName="नंदगाँव"
     subtitle="The Village of Nanda Baba — Krishna's Father"
@@ -15,16 +16,16 @@ const Nandgaon = () => (
     story={
       <>
         <p className="text-foreground leading-relaxed">
-          Nandgaon is the village where Krishna grew up under the loving care of Nanda Baba and Yashoda Maiya. While Mathura is his birthplace, Nandgaon is his home — the place where he played, stole butter, teased the gopis, and lived his most carefree years.
+          {tr("Nandgaon is the village where Krishna grew up under the loving care of Nanda Baba and Yashoda Maiya. While Mathura is his birthplace, Nandgaon is his home — the place where he played, stole butter, teased the gopis, and lived his most carefree years.")}
         </p>
         <blockquote className="border-l-4 border-primary pl-6 py-2 text-primary font-display text-xl italic">
-          "यहाँ की मिट्टी में कान्हा के पैरों के निशान हैं"
+          {tr("\"यहाँ की मिट्टी में कान्हा के पैरों के निशान हैं\"")}
         </blockquote>
         <p className="text-foreground leading-relaxed">
-          The Nanda Baba temple sits atop a hill overlooking the village, marking the spot where Krishna's foster father lived. Walking through Nandgaon feels like stepping back in time — the mud paths, the ancient trees, the sound of cattle bells in the distance — everything here whispers stories of Krishna's childhood.
+          {tr("The Nanda Baba temple sits atop a hill overlooking the village, marking the spot where Krishna's foster father lived. Walking through Nandgaon feels like stepping back in time — the mud paths, the ancient trees, the sound of cattle bells in the distance — everything here whispers stories of Krishna's childhood.")}
         </p>
         <p className="text-muted-foreground leading-relaxed">
-          Nandgaon and Barsana are inseparable in the Braj pilgrimage circuit. Most devotees visit both in a single day, experiencing the complete Radha-Krishna love story — from Radha's birthplace in Barsana to Krishna's childhood home in Nandgaon.
+          {tr("Nandgaon and Barsana are inseparable in the Braj pilgrimage circuit. Most devotees visit both in a single day, experiencing the complete Radha-Krishna love story — from Radha's birthplace in Barsana to Krishna's childhood home in Nandgaon.")}
         </p>
       </>
     }
@@ -54,16 +55,16 @@ const Nandgaon = () => (
           <motion.div {...fadeIn} className="bg-card border-2 border-primary/40 rounded-2xl p-8 sm:p-10">
             <div className="flex items-center gap-3 mb-4">
               <Info className="text-primary" size={28} />
-              <h3 className="font-display text-2xl text-foreground">Lathmar Holi in Nandgaon</h3>
+              <h3 className="font-display text-2xl text-foreground">{tr("Lathmar Holi in Nandgaon")}</h3>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Men of Nandgaon go to Barsana to celebrate Holi, where they get chased back by Barsana women with lathis. The next day, Barsana women come to Nandgaon. Two days of pure divine celebration — a tradition that has continued for centuries, embodying the playful love between Radha and Krishna.
+              {tr("Men of Nandgaon go to Barsana to celebrate Holi, where they get chased back by Barsana women with lathis. The next day, Barsana women come to Nandgaon. Two days of pure divine celebration — a tradition that has continued for centuries, embodying the playful love between Radha and Krishna.")}
             </p>
           </motion.div>
         </div>
       </section>
     }
   />
-);
+)};
 
 export default Nandgaon;

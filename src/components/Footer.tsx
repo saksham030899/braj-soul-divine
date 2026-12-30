@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { Link } from "react-router-dom";
 import Brand from "./Brand";
 import { Youtube, Instagram } from "lucide-react";
@@ -19,7 +20,7 @@ const info = [
   { name: "Trust & Privacy", path: "/trust" },
 ];
 
-const Footer = () => (
+const Footer = () => {const tr=useText();return (
   <footer className="night bg-card border-t-2 border-primary/40">
     <div className="max-w-7xl mx-auto px-4 pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -27,7 +28,7 @@ const Footer = () => (
         <div>
           <Brand />
           <p className="mt-2 text-sm text-muted-foreground font-display">
-            ब्रज भूमि का डिजिटल घर 🙏
+            {tr("ब्रज भूमि का डिजिटल घर 🙏")}
           </p>
           <div className="flex gap-4 mt-4">
             <a href="https://www.youtube.com/@BrajSoul108" aria-label="YouTube" className="text-muted-foreground hover:text-primary transition-colors">
@@ -40,12 +41,12 @@ const Footer = () => (
         </div>
         {/* CENTER */}
         <div>
-          <h3 className="font-display text-lg text-primary mb-3">पवित्र धाम</h3>
+          <h3 className="font-display text-lg text-primary mb-3">{tr("पवित्र धाम")}</h3>
           <ul className="space-y-2">
             {dhams.map((d) => (
               <li key={d.name}>
                 <Link to={d.path} className="text-sm text-foreground hover:text-primary transition-colors">
-                  {d.name}
+                  {tr(d.name)}
                 </Link>
               </li>
             ))}
@@ -54,12 +55,12 @@ const Footer = () => (
 
         {/* RIGHT */}
         <div>
-          <h3 className="font-display text-lg text-primary mb-3">जानकारी</h3>
+          <h3 className="font-display text-lg text-primary mb-3">{tr("जानकारी")}</h3>
           <ul className="space-y-2">
             {info.map((i) => (
               <li key={i.name}>
                 <Link to={i.path} className="text-sm text-foreground hover:text-primary transition-colors">
-                  {i.name}
+                  {tr(i.name)}
                 </Link>
               </li>
             ))}
@@ -68,10 +69,10 @@ const Footer = () => (
       </div>
 
       <div className="mt-10 pt-6 border-t border-border text-center text-xs text-muted-foreground">
-        © 2026 BrajSoul | brajsoul.com | Made with 🙏 in Braj Bhumi 🇮🇳
+        {tr("© 2026 BrajSoul | brajsoul.com | Made with 🙏 in Braj Bhumi 🇮🇳")}
       </div>
     </div>
   </footer>
-);
+)};
 
 export default Footer;

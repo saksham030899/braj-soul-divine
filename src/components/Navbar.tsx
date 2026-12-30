@@ -1,3 +1,4 @@
+import {useText,Language} from "@/lib/language";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ import Brand from "./Brand";
 const navLinks = [{ to: "/", label: "Home" }, ...towns];
 
 const Navbar = () => {
+  const tr=useText();
   const location = useLocation();
   const navigation = useNavigationType();
   useEffect(() => {
@@ -50,14 +52,15 @@ const Navbar = () => {
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <nav className="site-nav no-print" aria-label="Main">
+    <nav className="site-nav no-print" aria-label={tr("Main")}>
       <div className="braj-width flex items-center justify-between">
         <Link to="/" onClick={() => setOpen(false)}><Brand /></Link>
+        <Language/>
         <div id="town-nav" className={open ? "town-nav expanded" : "town-nav"}>
           {navLinks.map(({ to, label }) => (
             <Link key={to} to={to} onClick={() => setOpen(false)}
               aria-current={location.pathname === to ? "page" : undefined}>
-              {label}
+              {tr(label)}
             </Link>
           ))}
           {user ? (
@@ -84,14 +87,14 @@ const Navbar = () => {
             </div>
           ) : (
             <Link className="auth-actions" to="/login" onClick={() => setOpen(false)}>
-              <LogIn size={16}/> Login
+              <LogIn size={16}/> {tr("Login")}
             </Link>
           )}
         </div>
         <Link className="plan-link" to="/yatra-plan" onClick={() => setOpen(false)}>
-          Get Plan <ArrowUpRight size={17}/>
+          {tr("Get Plan")} <ArrowUpRight size={17}/>
         </Link>
-        <button className="menu-button" aria-label="Toggle navigation" aria-expanded={open}
+        <button className="menu-button" aria-label={tr("Toggle navigation")} aria-expanded={open}
           aria-controls="town-nav" onClick={() => setOpen(!open)}>
           {open ? <X/> : <Menu/>}
         </button>

@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
@@ -29,6 +30,7 @@ const stories = [
 ];
 
 const StorySlider = () => {
+  const tr=useText();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: number) => {
@@ -44,7 +46,7 @@ const StorySlider = () => {
           viewport={{ once: true }}
           className="font-display text-3xl sm:text-4xl text-center mb-10 text-foreground"
         >
-          Hidden <span className="text-primary">Stories</span>
+          {tr("Hidden")} <span className="text-primary">{tr("Stories")}</span>
         </motion.h2>
 
         <div className="relative sm:px-14">
@@ -57,7 +59,7 @@ const StorySlider = () => {
           </button>
           <button
             onClick={() => scroll(1)}
-            aria-label="Next"
+            aria-label={tr("Next")}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-card border border-border items-center justify-center text-foreground hover:border-primary transition-colors hidden sm:flex"
           >
             <ChevronRight size={20} />
@@ -83,12 +85,12 @@ const StorySlider = () => {
                 >
                   <img loading="lazy" src={s.image} alt="" className="-mx-6 -mt-6 mb-5 h-44 max-w-none object-cover" />
                   <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full self-start mb-4">
-                    क्या आप जानते हैं?
+                    {tr("क्या आप जानते हैं?")}
                   </span>
-                  <h3 className="font-display text-lg text-foreground mb-3 leading-snug">{s.q}</h3>
-                  <p className="text-sm text-muted-foreground mb-4 flex-1">{s.teaser}</p>
+                  <h3 className="font-display text-lg text-foreground mb-3 leading-snug">{tr(s.q)}</h3>
+                  <p className="text-sm text-muted-foreground mb-4 flex-1">{tr(s.teaser)}</p>
                   <span className="text-primary text-sm font-medium cursor-pointer hover:underline">
-                    पूरी कहानी पढ़ें →
+                    {tr("पूरी कहानी पढ़ें →")}
                   </span>
                 </Link>
               </motion.div>

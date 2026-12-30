@@ -1,8 +1,9 @@
+import {useText} from "@/lib/language";
 import TownPageLayout from "@/components/TownPageLayout";
 import { otherTownsExcept } from "@/lib/towns";
 import vrindavanHero from "@/assets/vrindavan-hero.jpg";
 
-const Vrindavan = () => (
+const Vrindavan = () => {const tr=useText();return (
   <TownPageLayout
     hindiName="वृंदावन"
     subtitle="The eternal playground of Krishna"
@@ -11,16 +12,16 @@ const Vrindavan = () => (
     story={
       <>
         <p className="text-foreground leading-relaxed">
-          Vrindavan, nestled along the banks of the sacred Yamuna, is where Lord Krishna spent his childhood years. Every lane, every temple, every ghat here breathes with stories that are thousands of years old — stories of divine love, playful mischief, and eternal devotion.
+          {tr("Vrindavan, nestled along the banks of the sacred Yamuna, is where Lord Krishna spent his childhood years. Every lane, every temple, every ghat here breathes with stories that are thousands of years old — stories of divine love, playful mischief, and eternal devotion.")}
         </p>
         <blockquote className="border-l-4 border-primary pl-6 py-2 text-primary font-display text-xl italic">
-          "वृंदावन वो भूमि है जहाँ प्रेम ही पूजा है, और पूजा ही जीवन"
+          {tr("\"वृंदावन वो भूमि है जहाँ प्रेम ही पूजा है, और पूजा ही जीवन\"")}
         </blockquote>
         <p className="text-foreground leading-relaxed">
-          From the narrow winding lanes near Banke Bihari temple to the grand marble halls of Prem Mandir, Vrindavan is a living museum of devotion. Thousands of widows, sadhus, and devotees call this city home, drawn by an inexplicable spiritual magnetism that has persisted for millennia.
+          {tr("From the narrow winding lanes near Banke Bihari temple to the grand marble halls of Prem Mandir, Vrindavan is a living museum of devotion. Thousands of widows, sadhus, and devotees call this city home, drawn by an inexplicable spiritual magnetism that has persisted for millennia.")}
         </p>
         <p className="text-muted-foreground leading-relaxed">
-          Whether you're a first-time visitor or a returning devotee, Vrindavan reveals something new with each visit — a hidden temple, a forgotten ghat, a melody floating through the evening air.
+          {tr("Whether you're a first-time visitor or a returning devotee, Vrindavan reveals something new with each visit — a hidden temple, a forgotten ghat, a melody floating through the evening air.")}
         </p>
       </>
     }
@@ -48,6 +49,6 @@ const Vrindavan = () => (
       { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
     ]}
   />
-);
+)};
 
 export default Vrindavan;

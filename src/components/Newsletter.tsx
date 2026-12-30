@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { z } from "zod";
@@ -7,6 +8,7 @@ const address = z.string().trim().toLowerCase().max(254).email()
   .regex(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/);
 
 export function SignupForm() {
+  const tr=useText();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -60,16 +62,17 @@ export function SignupForm() {
           disabled={loading}
           className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:brightness-110 transition-all disabled:opacity-50"
         >
-          {loading ? "Saving…" : "Subscribe"}
+          {tr(loading ? "Saving…" : "Subscribe")}
         </button>
       </form>
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
-      <p className="mt-3 text-xs text-muted-foreground">Subscribe करने पर हम ब्रज की खबरों के लिए आपका ईमेल सेव करेंगे। <a className="underline" href="/trust">Privacy</a></p>
+      {error && <p role="alert" className="mt-2 text-sm text-destructive">{tr(error)}</p>}
+      <p className="mt-3 text-xs text-muted-foreground">{tr("Subscribe करने पर हम ब्रज की खबरों के लिए आपका ईमेल सेव करेंगे।")} <a className="underline" href="/trust">{tr("Privacy")}</a></p>
     </>
   );
 }
 
 const Newsletter = () => {
+  const tr=useText();
   return (
     <section className="py-9 px-4 bg-card/50">
       <motion.div
@@ -79,10 +82,10 @@ const Newsletter = () => {
         className="max-w-2xl mx-auto text-center"
       >
         <h2 className="font-display text-2xl sm:text-3xl text-foreground mb-3">
-          ब्रज की कथाएँ आपके inbox में
+          {tr("ब्रज की कथाएँ आपके inbox में")}
         </h2>
         <p className="text-muted-foreground mb-5">
-          ब्रज की नई कथा, यात्रा संकेत और सांस्कृतिक अपडेट।
+          {tr("ब्रज की नई कथा, यात्रा संकेत और सांस्कृतिक अपडेट।")}
         </p>
         <SignupForm />
       </motion.div>
