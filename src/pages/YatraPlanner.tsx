@@ -1,7 +1,8 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { withTimeout } from "@/lib/withTimeout";
+import { useRef, useState } from "react";
 import { ChevronRight, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -160,21 +161,29 @@ const YatraPlanner = () => {
   const budgetLabel = budget <= 5000 ? "🙏 Bhakti Yatra" : budget <= 12000 ? "✨ Comfort Yatra" : "🌟 Grand Yatra";
   const budgetTier: 0 | 1 | 2 = budget <= 5000 ? 0 : budget <= 12000 ? 1 : 2;
 
+  const pending = useRef(false);
+  const [saving, setSaving] = useState(false);
   const next = async () => {
+    if (pending.current) return;
     if (step === 3) {
       if (user) {
+        pending.current = true;
+        setSaving(true);
         try {
-          const { error } = await supabase.from("yatra_submissions").insert({
+          const { error } = await withTimeout(15000, async signal => supabase.from("yatra_submissions").insert({
             user_id: user.id,
             origin_city: city,
             duration,
             interests: selectedInterests,
             budget,
-          });
+          }).abortSignal(signal));
           if (error) throw error;
           toast.success("आपकी यात्रा योजना सेव हो गई! 🙏");
         } catch {
-          toast.error("यात्रा योजना सेव नहीं हुई। आप अपनी योजना अभी भी देख सकते हैं।");
+          toast.error("यात्रा योजना सेव होने की पुष्टि नहीं हुई। आप अपनी योजना अभी भी देख सकते हैं।");
+        } finally {
+          pending.current = false;
+          setSaving(false);
         }
       }
     }
@@ -319,7 +328,7 @@ Jai Shri Krishna 🦚`;
               <StepWrapper key="s3" title="Budget?" subtitle={stepSubtitles[3]}>
                 <div className="space-y-6">
                   <input
-                    type="range"
+                    type="range" disabled={saving} aria-label="Budget"
                     min={2000}
                     max={20000}
                     step={1000}
@@ -445,17 +454,17 @@ Jai Shri Krishna 🦚`;
             <div className="flex justify-between mt-8">
               <button
                 onClick={prev}
-                disabled={step === 0}
+                disabled={saving || step === 0}
                 className="px-6 py-3 rounded-lg border border-border text-muted-foreground disabled:opacity-30 hover:border-primary/50 transition-colors"
               >
                 Back
               </button>
               <button
                 onClick={next}
-                disabled={!canNext}
+                disabled={saving || !canNext}
                 className="inline-flex items-center gap-1 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold disabled:opacity-30 hover:brightness-110 transition-all"
               >
-                {step === 3 ? "Show Itinerary" : "Next"} <ChevronRight size={18} />
+                {saving ? "Saving…" : step === 3 ? "Show Itinerary" : "Next"} <ChevronRight size={18} />
               </button>
             </div>
           )}
@@ -476,9 +485,9 @@ const StepWrapper = ({
   children: React.ReactNode;
 }) => (
   <motion.div
-    initial={{ opacity: 0, x: 30 }}
+    initial={{ opacity: 0, x: 12 }}
     animate={{ opacity: 1, x: 0 }}
-    exit={{ opacity: 0, x: -30 }}
+    exit={{ opacity: 0, x: -12 }}
     transition={{ duration: 0.3 }}
   >
     <h2 className="font-display text-xl sm:text-2xl text-foreground">{title}</h2>
