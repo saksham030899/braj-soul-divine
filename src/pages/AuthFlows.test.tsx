@@ -9,8 +9,6 @@ const auth = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(), getSession: vi.fn(), updateUser: vi.fn(),
   signInWithOAuth: vi.fn(), onAuthStateChange: vi.fn(), initialize: vi.fn(),
 }));
-const managedGoogle = vi.hoisted(() => vi.fn());
-vi.mock("@/integrations/lovable", () => ({ lovable: { auth: { signInWithOAuth: managedGoogle } } }));
 const error = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
@@ -31,6 +29,7 @@ const settings = (google: boolean) => vi.stubGlobal("fetch", vi.fn().mockResolve
 }));
 
 beforeEach(() => {
+  window.dispatchEvent(new StorageEvent("storage",{key:"brajsoul.language.v1",newValue:"hi"}));
   vi.resetAllMocks();
   auth.getSession.mockResolvedValue({ data: { session: { user: { id: "qa" } } } });
 });
@@ -49,7 +48,7 @@ it("validates the email and only sends one recovery request to the current site"
   expect(auth.resetPasswordForEmail).toHaveBeenCalledTimes(1);
   expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("qa@example.com", { redirectTo: url });
   click("लॉगिन पर लौटें");
-  expect(screen.getByPlaceholderText("Password")).toBeInTheDocument();
+  expect(screen.getByPlaceholderText("पासवर्ड")).toBeInTheDocument();
 });
 
 it("keeps the email for retry without displaying the server response", async () => {
@@ -108,30 +107,30 @@ it.each(["?type=recovery", "#error_code=otp_expired", "#type=recovery&error=acce
 
 it("starts Google with the exact login URL", async () => {
   settings(true);
-  managedGoogle.mockResolvedValue({ redirected: true });
+  auth.signInWithOAuth.mockResolvedValue({ error: null });
   login();
-  click("Google से जारी रखें");
-  await waitFor(() => expect(managedGoogle).toHaveBeenCalledWith("google", { redirect_uri: url }));
-  expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+  click("गूगल से जारी रखें");
+  await waitFor(() => expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+    provider: "google", options: { redirectTo: url },
+  }));
 });
 
 it("leaves email login available if Google is disabled", async () => {
   settings(false);
   login();
-  click("Google से जारी रखें");
+  click("गूगल से जारी रखें");
   await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("उपलब्ध नहीं")));
   expect(auth.signInWithOAuth).not.toHaveBeenCalled();
-  expect(managedGoogle).not.toHaveBeenCalled();
-  expect(screen.getByPlaceholderText("Password")).toBeEnabled();
+  expect(screen.getByPlaceholderText("पासवर्ड")).toBeEnabled();
 });
 
 it("recovers from a provider failure", async () => {
   settings(true);
-  managedGoogle.mockRejectedValue(new Error("offline"));
+  auth.signInWithOAuth.mockRejectedValue(new Error("offline"));
   login();
-  click("Google से जारी रखें");
+  click("गूगल से जारी रखें");
   await waitFor(() => expect(error).toHaveBeenCalledWith(expect.stringContaining("फिर कोशिश")));
-  expect(screen.getByText("Google से जारी रखें")).toBeEnabled();
+  expect(screen.getByText("गूगल से जारी रखें")).toBeEnabled();
 });
 
 it("handles a cancelled Google callback", async () => {

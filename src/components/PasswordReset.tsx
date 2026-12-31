@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { loginUrl } from "@/lib/authReturn";
@@ -13,6 +14,7 @@ const field = "mt-2 w-full rounded-lg border border-border bg-background px-4 py
 const action = "w-full rounded-lg bg-primary py-3 font-medium text-primary-foreground disabled:opacity-50";
 
 export default function PasswordReset({ initialEmail = "", recoveryUserId, expired, onBack }: Props) {
+  const tr=useText();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -27,6 +29,7 @@ export default function PasswordReset({ initialEmail = "", recoveryUserId, expir
     if (!target && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("कृपया सही ईमेल दर्ज करें।");
     if (target && password.length < 8) return setError("पासवर्ड कम से कम 8 अक्षर का होना चाहिए।");
     if (target && password !== confirm) return setError("पासवर्ड मेल नहीं खाते।");
+    if(import.meta.env.MODE==="journey-preview")return setError("Preview only. Use fictional details. Sign-in, emails and account changes are disabled.");
     setBusy(true);
     setError("");
     try {
@@ -60,44 +63,44 @@ export default function PasswordReset({ initialEmail = "", recoveryUserId, expir
 
   if (done) return (
     <div className="space-y-5 text-center">
-      <p role="status">{target
+      <p role="status">{tr(target
         ? "आपका पासवर्ड बदल गया है।"
-        : "अगर इस ईमेल से अकाउंट है, तो आपको रीसेट लिंक मिलेगा। स्पैम फ़ोल्डर भी देखें।"}</p>
-      <button className={action} type="button" onClick={onBack}>{target ? "आगे बढ़ें" : "लॉगिन पर लौटें"}</button>
+        : "अगर इस ईमेल से अकाउंट है, तो आपको रीसेट लिंक मिलेगा। स्पैम फ़ोल्डर भी देखें।")}</p>
+      <button className={action} type="button" onClick={onBack}>{tr(target ? "आगे बढ़ें" : "लॉगिन पर लौटें")}</button>
     </div>
   );
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <h1 className="text-xl font-semibold">{target ? "नया पासवर्ड बनाएँ" : "पासवर्ड रीसेट करें"}</h1>
+      <h1 className="text-xl font-semibold">{tr(target ? "नया पासवर्ड बनाएँ" : "पासवर्ड रीसेट करें")}</h1>
       {target ? (
         <>
-          <label className="block">नया पासवर्ड (कम से कम 8 अक्षर)
+          <label className="block">{tr("नया पासवर्ड (कम से कम 8 अक्षर)")}
             <input className={field} type="password" autoComplete="new-password" value={password}
               onChange={e => setPassword(e.target.value)} required />
           </label>
-          <label className="block">नया पासवर्ड दोबारा डालें
+          <label className="block">{tr("नया पासवर्ड दोबारा डालें")}
             <input className={field} type="password" autoComplete="new-password" value={confirm}
               onChange={e => setConfirm(e.target.value)} required />
           </label>
         </>
       ) : (
-        <label className="block">अकाउंट का ईमेल
+        <label className="block">{tr("अकाउंट का ईमेल")}
           <input className={field} type="email" autoComplete="email" value={email}
             onChange={e => setEmail(e.target.value)} required />
         </label>
       )}
-      {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+      {error && <p className="text-sm text-destructive" role="alert">{tr(error)}</p>}
       <button type="submit" disabled={busy} className={action}>
-        {busy ? "कृपया प्रतीक्षा करें…" : target ? "पासवर्ड बदलें" : "रीसेट लिंक भेजें"}
+        {tr(busy ? "कृपया प्रतीक्षा करें…" : target ? "पासवर्ड बदलें" : "रीसेट लिंक भेजें")}
       </button>
-      {!target && <button type="button" disabled={busy} onClick={onBack} className="w-full text-primary hover:underline">लॉगिन पर लौटें</button>}
+      {!target && <button type="button" disabled={busy} onClick={onBack} className="w-full text-primary hover:underline">{tr("लॉगिन पर लौटें")}</button>}
       {target && error && <button type="button" disabled={busy} className="w-full text-primary" onClick={() => {
         setTarget(undefined);
         setPassword("");
         setConfirm("");
         setError("");
-      }}>नया लिंक मँगाएँ</button>}
+      }}>{tr("नया लिंक मँगाएँ")}</button>}
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -24,6 +25,7 @@ const INITIAL_QUICK_REPLIES = [
 const FALLBACK = "Natwar abhi setup ho raha hai — jald aayega! 🙏";
 
 export default function BrajBot() {
+  const tr=useText();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -103,10 +105,10 @@ export default function BrajBot() {
       {/* Floating button */}
       <div className="fixed bottom-5 right-5 z-50 group">
         <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-card border border-[#126158]/40 text-primary px-3 py-1.5 text-xs font-body opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
-          Natwar — Yatra Guide 🙏
+          {tr("Natwar — Yatra Guide 🙏")}
         </span>
         <button
-          aria-label="Open BrajBot chat"
+          aria-label={tr("Open BrajBot chat")}
           onClick={() => setOpen((v) => !v)}
           className="relative h-14 w-14 rounded-full flex items-center justify-center text-white text-2xl shadow-xl transition-transform hover:scale-105"
           style={{ backgroundColor: "#12534b", border: "2px solid #fff9eb" }}
@@ -132,14 +134,14 @@ export default function BrajBot() {
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#126158]/40">
               <div>
-                <h3 className="font-display text-primary text-lg leading-none">🦚 Natwar</h3>
-                <p className="text-[11px] text-muted-foreground mt-1 font-body">Aapka Braj Yatra Guide</p>
+                <h3 className="font-display text-primary text-lg leading-none">{tr("🦚 Natwar")}</h3>
+                <p className="text-[11px] text-muted-foreground mt-1 font-body">{tr("Aapka Braj Yatra Guide")}</p>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   onClick={restart}
                   disabled={loading}
-                  aria-label="Restart chat"
+                  aria-label={tr("Restart chat")}
                   title="Restart chat"
                   className="text-muted-foreground hover:text-primary transition-colors p-1 disabled:opacity-40"
                 >
@@ -147,7 +149,7 @@ export default function BrajBot() {
                 </button>
                 <button
                   onClick={() => setOpen(false)}
-                  aria-label="Close chat"
+                  aria-label={tr("Close chat")}
                   className="text-muted-foreground hover:text-primary transition-colors p-1"
                 >
                   <X className="h-5 w-5" />
@@ -166,7 +168,7 @@ export default function BrajBot() {
                         : "bg-background text-foreground border border-[#126158]/20 rounded-bl-sm"
                     }`}
                   >
-                    {m.content}
+                    {m.role==="user"?m.content:tr(m.content)}
                   </div>
                 </div>
               ))}
@@ -192,7 +194,7 @@ export default function BrajBot() {
                       onClick={() => send(q)}
                       className="text-xs font-body text-left rounded-lg border border-[#126158]/30 hover:border-[#126158] hover:bg-[#126158]/10 px-2 py-2 transition-colors text-foreground"
                     >
-                      {q}
+                      {tr(q)}
                     </button>
                   ))}
                 </div>
@@ -206,7 +208,7 @@ export default function BrajBot() {
                       onClick={() => send(q)}
                       className="text-xs font-body rounded-full border border-[#126158]/30 hover:border-[#126158] hover:bg-[#126158]/10 px-3 py-1.5 transition-colors text-foreground"
                     >
-                      {q}
+                      {tr(q)}
                     </button>
                   ))}
                 </div>
@@ -224,13 +226,13 @@ export default function BrajBot() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Apna sawaal poochein... 🙏"
+                placeholder={tr("Apna sawaal poochein... 🙏")}
                 className="flex-1 bg-background border border-[#126158]/30 focus:border-[#126158] outline-none rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground font-body"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                aria-label="Send"
+                aria-label={tr("Send")}
                 className="h-10 w-10 flex items-center justify-center rounded-lg text-white disabled:opacity-50 transition-opacity"
                 style={{ backgroundColor: "#126158" }}
               >
@@ -254,7 +256,7 @@ export default function BrajBot() {
                   disabled={loading}
                   className="text-xs font-body rounded-full border border-[#126158]/30 hover:border-[#126158] hover:bg-[#126158]/10 px-3 py-1.5 transition-colors text-foreground disabled:opacity-50"
                 >
-                  {q}
+                  {tr(q)}
                 </button>
               ))}
             </div>

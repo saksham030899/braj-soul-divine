@@ -1,8 +1,9 @@
+import {useText} from "@/lib/language";
 import TownPageLayout from "@/components/TownPageLayout";
 import { otherTownsExcept } from "@/lib/towns";
 import barsanaHero from "@/assets/barsana-hero.jpg";
 
-const Barsana = () => (
+const Barsana = () => {const tr=useText();return (
   <TownPageLayout
     hindiName="बरसाना"
     subtitle="The Kingdom of Radha Rani"
@@ -11,16 +12,16 @@ const Barsana = () => (
     story={
       <>
         <p className="text-foreground leading-relaxed">
-          Barsana is the divine birthplace of Radha Rani — the queen of Braj and the eternal beloved of Krishna. Perched atop the Brahmagiri hills, Barsana is unlike any other town in Braj. Here, Radha is not just worshipped — she is the supreme deity, even above Krishna.
+          {tr("Barsana is the divine birthplace of Radha Rani — the queen of Braj and the eternal beloved of Krishna. Perched atop the Brahmagiri hills, Barsana is unlike any other town in Braj. Here, Radha is not just worshipped — she is the supreme deity, even above Krishna.")}
         </p>
         <blockquote className="border-l-4 border-primary pl-6 py-2 text-primary font-display text-xl italic">
-          "जहाँ राधा की पूजा होती है — कृष्ण से भी पहले"
+          {tr("\"जहाँ राधा की पूजा होती है — कृष्ण से भी पहले\"")}
         </blockquote>
         <p className="text-foreground leading-relaxed">
-          The Radha Rani temple sits majestically on the hilltop, offering breathtaking views of the surrounding Braj countryside. The climb up the ancient stone steps is itself a spiritual journey — each step echoing centuries of devotion from millions of pilgrims who came before you.
+          {tr("The Radha Rani temple sits majestically on the hilltop, offering breathtaking views of the surrounding Braj countryside. The climb up the ancient stone steps is itself a spiritual journey — each step echoing centuries of devotion from millions of pilgrims who came before you.")}
         </p>
         <p className="text-muted-foreground leading-relaxed">
-          Barsana comes alive during Lathmar Holi, when the streets transform into a battlefield of colours, joy, and sacred tradition. But even on a quiet morning, the town's narrow lanes, the sound of temple bells echoing across the hills, and the gentle breeze carrying the fragrance of incense make Barsana an unforgettable experience.
+          {tr("Barsana comes alive during Lathmar Holi, when the streets transform into a battlefield of colours, joy, and sacred tradition. But even on a quiet morning, the town's narrow lanes, the sound of temple bells echoing across the hills, and the gentle breeze carrying the fragrance of incense make Barsana an unforgettable experience.")}
         </p>
       </>
     }
@@ -46,6 +47,6 @@ const Barsana = () => (
       { title: "Best Time to Visit Braj Bhumi", slug: "best-time-to-visit-braj-bhumi" },
     ]}
   />
-);
+)};
 
 export default Barsana;

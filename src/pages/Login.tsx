@@ -1,3 +1,4 @@
+import {useText,translate} from "@/lib/language";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -28,6 +29,8 @@ type LoginForm = {
 const getErrorMessage = (err: unknown) => (err instanceof Error ? err.message : "कुछ गलत हो गया");
 
 const Login = () => {
+  const tr=useText();
+  const notice=tr("Preview only. Use fictional details. Sign-in, emails and account changes are disabled.");
   const navigate = useNavigate();
   const { user } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -56,11 +59,12 @@ const Login = () => {
 
   const googleSignIn = async () => {
     if (busy) return;
+    if(import.meta.env.MODE==="journey-preview")return toast.info(notice);
     setGooglePending(true);
     try {
-      if (!(await startGoogleSignIn())) toast.error("Google साइन-इन अभी उपलब्ध नहीं है। कृपया ईमेल से लॉगिन करें।");
+      if (!(await startGoogleSignIn())) toast.error(translate("Google साइन-इन अभी उपलब्ध नहीं है। कृपया ईमेल से लॉगिन करें।"));
     } catch {
-      toast.error("Google से संपर्क नहीं हुआ। फिर कोशिश करें या ईमेल से लॉगिन करें।");
+      toast.error(translate("Google से संपर्क नहीं हुआ। फिर कोशिश करें या ईमेल से लॉगिन करें।"));
     } finally {
       setGooglePending(false);
     }
@@ -89,6 +93,7 @@ const Login = () => {
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (busy || !validate()) return;
+    if(import.meta.env.MODE==="journey-preview")return toast.info(notice);
     setSubmitting(true);
 
     try {
@@ -119,7 +124,9 @@ const Login = () => {
         setWelcome({ open: true, name: form.name || "Bhakt", mode: data?.session ? "login" : "register" });
       }
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      const message=getErrorMessage(err);
+      const known=["Invalid credentials","Invalid login credentials","User already registered","Email not confirmed"];
+      toast.error(tr(known.includes(message)?message:"कुछ गलत हो गया"));
     } finally {
       setSubmitting(false);
     }
@@ -136,7 +143,7 @@ const Login = () => {
         <div className="night hidden lg:flex lg:w-1/2 relative overflow-hidden">
           <img
             src={loginBg}
-            alt="Braj temple at twilight"
+            alt={tr("Braj temple at twilight")}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/60 to-background/70" />
@@ -146,10 +153,10 @@ const Login = () => {
             </Link>
             <div className="space-y-6">
               <h2 className="font-display text-4xl xl:text-5xl text-foreground leading-tight">
-                ब्रज भूमि की यात्रा शुरू करें 🙏
+                {tr("ब्रज भूमि की यात्रा शुरू करें 🙏")}
               </h2>
               <p className="text-muted-foreground text-lg max-w-md">
-                Save your yatra plans, follow hidden stories, join the Braj community
+                {tr("Save your yatra plans, follow hidden stories, join the Braj community")}
               </p>
               <ul className="space-y-3 text-foreground/90">
                 {[
@@ -159,7 +166,7 @@ const Login = () => {
                 ].map((t) => (
                   <li key={t} className="flex items-center gap-3">
                     <Check className="text-primary shrink-0" size={18} />
-                    <span>{t}</span>
+                    <span>{tr(t)}</span>
                   </li>
                 ))}
               </ul>
@@ -171,19 +178,20 @@ const Login = () => {
         {/* Right — form */}
         <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10">
           <div className="w-full max-w-md">
+            {import.meta.env.MODE==="journey-preview" && <aside className="mb-4 p-4 border rounded-xl text-sm bg-card">{notice}<Link className="block mt-2 underline text-primary" to="/admin">{tr("View sample admin panel")}</Link></aside>}
             {/* Mobile-only hero */}
             <div className="lg:hidden mb-8 text-center space-y-3">
               <h2 className="font-display text-2xl text-foreground">
-                ब्रज भूमि की यात्रा शुरू करें 🙏
+                {tr("ब्रज भूमि की यात्रा शुरू करें 🙏")}
               </h2>
               <p className="text-muted-foreground text-sm">
-                Save your yatra plans, follow hidden stories, join the Braj community
+                {tr("Save your yatra plans, follow hidden stories, join the Braj community")}
               </p>
               <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-foreground/80">
                 {["Yatra itineraries", "Weekly Rahasya", "2.4L Bhakts"].map((t) => (
                   <span key={t} className="flex items-center gap-1">
                     <Check className="text-primary" size={14} />
-                    {t}
+                    {tr(t)}
                   </span>
                 ))}
               </div>
@@ -206,7 +214,7 @@ const Login = () => {
                         : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {m === "login" ? "लॉगिन करें" : "नया अकाउंट"}
+                    {tr(m === "login" ? "लॉगिन करें" : "नया अकाउंट")}
                   </button>
                 ))}
               </div>
@@ -218,7 +226,7 @@ const Login = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2 }}
-                  onSubmit={submit}
+                  noValidate autoComplete={import.meta.env.MODE==="journey-preview"?"off":undefined} onSubmit={submit}
                   className="space-y-5"
                 >
                   {mode === "register" && (
@@ -227,12 +235,12 @@ const Login = () => {
                         <User className="absolute left-3 top-3.5 text-muted-foreground" size={18} />
                         <input
                           className={inputCls}
-                          placeholder="Full Name"
+                          aria-label={tr("Full Name")} placeholder={tr("Full Name")}
                           value={form.name}
                           onChange={(e) => set("name", e.target.value)}
                         />
                       </div>
-                      {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
+                      {errors.name && <p className="text-destructive text-xs mt-1">{tr(errors.name)}</p>}
                     </div>
                   )}
 
@@ -242,12 +250,12 @@ const Login = () => {
                       <input
                         className={inputCls}
                         type="email"
-                        placeholder="Email address"
+                        aria-label={tr("Email address")} placeholder={tr("Email address")}
                         value={form.email}
                         onChange={(e) => set("email", e.target.value)}
                       />
                     </div>
-                    {errors.email && <p className="text-destructive text-xs mt-1">{errors.email}</p>}
+                    {errors.email && <p className="text-destructive text-xs mt-1">{tr(errors.email)}</p>}
                   </div>
 
                   <div>
@@ -256,19 +264,19 @@ const Login = () => {
                       <input
                         className={inputCls}
                         type={showPassword ? "text" : "password"}
-                        placeholder="Password"
+                        aria-label={tr("Password")} placeholder={tr("Password")}
                         value={form.password}
                         onChange={(e) => set("password", e.target.value)}
                       />
                       <button
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={tr(showPassword?"Hide password":"Show password")} onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground"
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
-                    {errors.password && <p className="text-destructive text-xs mt-1">{errors.password}</p>}
+                    {errors.password && <p className="text-destructive text-xs mt-1">{tr(errors.password)}</p>}
                   </div>
 
                   {mode === "register" && (
@@ -278,19 +286,19 @@ const Login = () => {
                         <input
                           className={inputCls}
                           type={showConfirm ? "text" : "password"}
-                          placeholder="Confirm Password"
+                          aria-label={tr("Confirm Password")} placeholder={tr("Confirm Password")}
                           value={form.confirm}
                           onChange={(e) => set("confirm", e.target.value)}
                         />
                         <button
                           type="button"
-                          onClick={() => setShowConfirm(!showConfirm)}
+                          aria-label={tr(showConfirm?"Hide confirmation":"Show confirmation")} onClick={() => setShowConfirm(!showConfirm)}
                           className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground"
                         >
                           {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </div>
-                      {errors.confirm && <p className="text-destructive text-xs mt-1">{errors.confirm}</p>}
+                      {errors.confirm && <p className="text-destructive text-xs mt-1">{tr(errors.confirm)}</p>}
                     </div>
                   )}
 
@@ -304,7 +312,7 @@ const Login = () => {
                           setErrors({});
                           setForgot(true);
                         }}>
-                        पासवर्ड भूल गए?
+                        {tr("पासवर्ड भूल गए?")}
                       </button>
                     </div>
                   )}
@@ -318,7 +326,7 @@ const Login = () => {
                         className="mt-1 accent-primary"
                       />
                       <span className="text-xs text-muted-foreground leading-relaxed">
-                        मैं BrajSoul की साप्ताहिक Braj Rahasya newsletter लेना चाहता/चाहती हूँ ✓
+                        {tr("मैं BrajSoul की साप्ताहिक Braj Rahasya newsletter लेना चाहता/चाहती हूँ ✓")}
                       </span>
                     </label>
                   )}
@@ -328,16 +336,16 @@ const Login = () => {
                     disabled={busy}
                     className="w-full bg-primary text-primary-foreground font-medium py-3 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                   >
-                    {submitting
+                    {tr(submitting
                       ? "कृपया प्रतीक्षा करें..."
                       : mode === "login"
                         ? "ब्रज यात्रा शुरू करें →"
-                        : "BrajSoul परिवार में जुड़ें →"}
+                        : "BrajSoul परिवार में जुड़ें →")}
                   </button>
 
                   <div className="flex items-center gap-4 text-muted-foreground text-xs">
                     <span className="flex-1 h-px bg-border" />
-                    — या —
+                    {tr("— या —")}
                     <span className="flex-1 h-px bg-border" />
                   </div>
 
@@ -353,7 +361,7 @@ const Login = () => {
                       <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                       <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                     </svg>
-                    {googlePending ? "Google से जुड़ रहे हैं…" : "Google से जारी रखें"}
+                    {tr(googlePending ? "Google से जुड़ रहे हैं…" : "Google से जारी रखें")}
                   </button>
                 </motion.form>
               </AnimatePresence>
@@ -385,20 +393,20 @@ const Login = () => {
               <Sparkles className="text-primary-foreground" size={28} />
             </motion.div>
             <DialogTitle className="font-display text-3xl text-foreground">
-              {welcome.mode === "login" ? "राधे राधे! 🙏" : "जय श्री कृष्ण! 🙏"}
+              {tr(welcome.mode === "login" ? "राधे राधे! 🙏" : "जय श्री कृष्ण! 🙏")}
             </DialogTitle>
             <DialogDescription className="text-base text-muted-foreground leading-relaxed">
               {welcome.mode === "login" ? (
                 <>
-                  स्वागत है, <span className="text-primary font-medium">{welcome.name}</span>!
+                  {tr("स्वागत है,")} <span className="text-primary font-medium">{welcome.name}</span>!
                   <br />
-                  BrajSoul की दिव्य यात्रा में आपका पुनः स्वागत है ✨
+                  {tr("BrajSoul की दिव्य यात्रा में आपका पुनः स्वागत है ✨")}
                 </>
               ) : (
                 <>
-                  <span className="text-primary font-medium">{welcome.name}</span>, BrajSoul परिवार में आपका हार्दिक स्वागत है!
+                  <span className="text-primary font-medium">{welcome.name}</span>{tr(", BrajSoul परिवार में आपका हार्दिक स्वागत है!")}
                   <br />
-                  कृपया अपना ईमेल verify करें और यात्रा शुरू करें ✨
+                  {tr("कृपया अपना ईमेल verify करें और यात्रा शुरू करें ✨")}
                 </>
               )}
             </DialogDescription>
@@ -412,7 +420,7 @@ const Login = () => {
               }}
               className="w-full sm:w-auto bg-primary text-primary-foreground font-medium px-8 py-3 rounded-lg hover:bg-primary/90 transition-colors"
             >
-              {welcome.mode === "login" ? "ब्रज यात्रा शुरू करें →" : "ठीक है"}
+              {tr(welcome.mode === "login" ? "ब्रज यात्रा शुरू करें →" : "ठीक है")}
             </button>
           </DialogFooter>
         </DialogContent>

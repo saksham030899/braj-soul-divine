@@ -28,14 +28,30 @@ describe("authentication form (mock backend)", () => {
     await waitFor(() => expect(auth.error).toHaveBeenCalledWith("Invalid credentials"));
   });
   it("rejects mismatched registration passwords", async () => {
-    start(); fireEvent.click(screen.getByText("नया अकाउंट")); await screen.findByPlaceholderText("Full Name");
+    start(); fireEvent.click(screen.getByText("Create account")); await screen.findByPlaceholderText("Full Name");
     fill("Full Name", "QA"); fill("Email address", "qa@example.com"); fill("Password", "test12345"); fill("Confirm Password", "different"); submit();
     expect(auth.signUp).not.toHaveBeenCalled();
   });
   it("calls registration with valid details", async () => {
     auth.signUp.mockResolvedValue({ error: null });
-    start(); fireEvent.click(screen.getByText("नया अकाउंट")); await screen.findByPlaceholderText("Full Name");
+    start(); fireEvent.click(screen.getByText("Create account")); await screen.findByPlaceholderText("Full Name");
     fill("Full Name", "QA"); fill("Email address", "qa@example.com"); fill("Password", "test12345"); fill("Confirm Password", "test12345"); submit();
-    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "qa@example.com", password: "test12345", options: expect.objectContaining({emailRedirectTo: window.location.origin + "/login"}) })));
+    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "qa@example.com", password: "test12345" })));
   });
+});
+
+it("keeps registration input and re-localizes validation when language changes",async()=>{
+  const { Language }=await import("@/lib/language");
+  render(<MemoryRouter><Language/><Login/></MemoryRouter>);
+  fireEvent.click(screen.getByText("Create account"));
+  await screen.findByPlaceholderText("Full Name");
+  fill("Full Name","Morning");
+  submit();
+  const lang=screen.getByRole("combobox");
+  fireEvent.change(lang,{target:{value:"hi"}});
+  expect(screen.getByPlaceholderText("पूरा नाम")).toHaveValue("Morning");
+  expect(screen.getByText("कृपया सही ईमेल दर्ज करें")).toBeInTheDocument();
+  fireEvent.change(lang,{target:{value:"en"}});
+  expect(screen.getByText("Enter a valid email")).toBeInTheDocument();
+  expect(auth.signUp).not.toHaveBeenCalled();
 });

@@ -1,9 +1,11 @@
+import {useText} from "@/lib/language";
 import { ArrowRight, BookOpen, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import yamuna from "@/assets/yamuna.webp";
 
 export function Petals() {
+  const tr=useText();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(true);
   const [ready, setReady] = useState(false);
@@ -45,7 +47,7 @@ export function Petals() {
       <canvas ref={canvas} className="petals" hidden={!playing} aria-hidden="true" />
       {ready && (
         <button className="petal-control" onClick={() => setPlaying(!playing)}
-          aria-label={playing ? "Pause petals" : "Play petals"}>
+          aria-label={tr(playing ? "Pause petals" : "Play petals")}>
           {playing ? <Pause size={15}/> : <Play size={15}/>}
         </button>
       )}
@@ -54,17 +56,18 @@ export function Petals() {
 }
 
 export default function Hero() {
+  const tr=useText();
   return (
     <section className="yamuna">
       <img className="yamuna-scene" src={yamuna} alt="A peacock overlooking the Yamuna and temple ghats at sunset" fetchPriority="high" />
       <Petals />
       <div className="braj-width">
-        <div className="invocation" lang="hi">राधे राधे</div>
-        <h1>Discover the<br/><em>Soul of Braj</em></h1>
-        <p lang="hi">ब्रज भूमि की अनसुनी कहानियाँ — सिर्फ BrajSoul पर</p>
+        <div className="invocation">{tr("राधे राधे")}</div>
+        <h1>{tr("Discover the")}<br/><em>{tr("Soul of Braj")}</em></h1>
+        <p>{tr("ब्रज भूमि की अनसुनी कहानियाँ — सिर्फ BrajSoul पर")}</p>
         <div className="hero-actions">
-          <Link to="/yatra-plan">Plan Your Yatra <ArrowRight size={18}/></Link>
-          <a href="#hidden-stories"><BookOpen size={18}/> Hidden Stories</a>
+          <Link to="/yatra-planner">{tr("Plan Your Yatra")} <ArrowRight size={18}/></Link>
+          <a href="#hidden-stories"><BookOpen size={18}/> {tr("Hidden Stories")}</a>
         </div>
       </div>
     </section>

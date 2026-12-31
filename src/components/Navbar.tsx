@@ -1,3 +1,4 @@
+import {useText,Language} from "@/lib/language";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ import Brand from "./Brand";
 const navLinks = [{ to: "/", label: "Home" }, ...towns];
 
 const Navbar = () => {
+  const tr=useText();
   const location = useLocation();
   const navigation = useNavigationType();
   useEffect(() => {
@@ -50,48 +52,49 @@ const Navbar = () => {
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <nav className="site-nav no-print" aria-label="Main">
+    <nav className="site-nav no-print" aria-label={tr("Main")}>
       <div className="braj-width flex items-center justify-between">
         <Link to="/" onClick={() => setOpen(false)}><Brand /></Link>
+        <Language/>
         <div id="town-nav" className={open ? "town-nav expanded" : "town-nav"}>
           {navLinks.map(({ to, label }) => (
             <Link key={to} to={to} onClick={() => setOpen(false)}
               aria-current={location.pathname === to ? "page" : undefined}>
-              {label}
+              {tr(label)}
             </Link>
           ))}
           {user ? (
             <div className="auth-actions">
-              {adminId && adminId===user.id ? <Link to="/admin" onClick={()=>setOpen(false)}>Admin Panel</Link> :
+              {adminId && adminId===user.id ? <Link to="/admin" onClick={()=>setOpen(false)}>{tr("Admin Panel")}</Link> :
               <span className="flex items-center gap-1"><User size={16}/><span className="max-w-16 xl:max-w-24 truncate">{displayName}</span></span>}
               <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
                 <AlertDialogTrigger asChild>
-                  <button className="flex items-center gap-1"><LogOut size={16}/> लॉगआउट</button>
+                  <button className="flex items-center gap-1"><LogOut size={16}/> {tr("Log out")}</button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="bg-card border-border">
                   <AlertDialogHeader>
-                    <AlertDialogTitle className="text-foreground">क्या आप लॉगआउट करना चाहते हैं?</AlertDialogTitle>
+                    <AlertDialogTitle className="text-foreground">{tr("Are you sure you want to log out?")}</AlertDialogTitle>
                     <AlertDialogDescription className="text-muted-foreground">
-                      Are you sure you want to log out?
+                      BrajSoul
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="bg-muted text-foreground border-border hover:bg-muted/80">No / नहीं</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleSignOut} className="bg-primary text-primary-foreground hover:bg-primary/90">Yes / हाँ</AlertDialogAction>
+                    <AlertDialogCancel className="bg-muted text-foreground border-border hover:bg-muted/80">{tr("No")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSignOut} className="bg-primary text-primary-foreground hover:bg-primary/90">{tr("Yes")}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             </div>
           ) : (
             <Link className="auth-actions" to="/login" onClick={() => setOpen(false)}>
-              <LogIn size={16}/> Login
+              <LogIn size={16}/> {tr("Login")}
             </Link>
           )}
         </div>
         <Link className="plan-link" to="/yatra-plan" onClick={() => setOpen(false)}>
-          Get Plan <ArrowUpRight size={17}/>
+          {tr("Get Plan")} <ArrowUpRight size={17}/>
         </Link>
-        <button className="menu-button" aria-label="Toggle navigation" aria-expanded={open}
+        <button className="menu-button" aria-label={tr("Toggle navigation")} aria-expanded={open}
           aria-controls="town-nav" onClick={() => setOpen(!open)}>
           {open ? <X/> : <Menu/>}
         </button>

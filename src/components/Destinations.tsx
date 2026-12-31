@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import mathura from "@/assets/mathura-hero.jpg";
@@ -15,20 +16,21 @@ export const towns = [
 ];
 
 export default function Destinations() {
+  const tr=useText();
   return (
     <section className="towns braj-width" aria-labelledby="towns-title">
       <div className="town-heading">
         <div>
-          <p className="eyebrow">Explore Braj</p>
-          <h2 id="towns-title">Five Sacred Towns</h2>
+          <p className="eyebrow">{tr("Explore Braj")}</p>
+          <h2 id="towns-title">{tr("Five Sacred Towns")}</h2>
         </div>
-        <a href="#braj-map"><MapPin size={17}/> View map</a>
+        <a href="#braj-map"><MapPin size={17}/> {tr("View map")}</a>
       </div>
       <div className="town-grid">
         {towns.map(town => (
           <Link key={town.to} to={town.to} className="town-card">
             <img src={town.image} alt="" loading="lazy" />
-            <div><span lang="hi">{town.name}</span><h3>{town.label}</h3></div>
+            <div><h3>{tr(town.label)}</h3></div>
             <ArrowUpRight aria-hidden="true" size={32}/>
           </Link>
         ))}

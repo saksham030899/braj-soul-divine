@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { motion } from "framer-motion";
 import { Clapperboard, Map, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -23,7 +24,7 @@ const pillars = [
   },
 ];
 
-const Pillars = () => (
+const Pillars = () => {const tr=useText();return (
 <section className="pt-[60px] pb-[39px] px-4">
     <div className="max-w-6xl mx-auto">
       <motion.h2
@@ -32,7 +33,7 @@ const Pillars = () => (
         viewport={{ once: true }}
         className="font-display text-3xl sm:text-4xl text-center mb-6 text-foreground"
       >
-        What is <span className="text-primary">BrajSoul</span>?
+        {tr("What is BrajSoul?")}
       </motion.h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {pillars.map((p, i) => (
@@ -45,16 +46,16 @@ const Pillars = () => (
             className="bg-card border border-border rounded-2xl p-8 shadow-sm hover:border-primary/50 transition-colors"
           >
             <p.icon className="text-primary mb-4 bg-primary/10 rounded-full p-3" size={50} />
-            <h3 className="font-display text-2xl text-foreground mb-2">{p.title}</h3>
-            <p className="text-muted-foreground text-sm mb-4">{p.desc}</p>
+            <h3 className="font-display text-2xl text-foreground mb-2">{tr(p.title)}</h3>
+            <p className="text-muted-foreground text-sm mb-4">{tr(p.desc)}</p>
             <Link to={p.to} className="text-primary text-sm font-medium hover:underline">
-              Explore →
+              {tr("Explore →")}
             </Link>
           </motion.div>
         ))}
       </div>
     </div>
   </section>
-);
+)};
 
 export default Pillars;

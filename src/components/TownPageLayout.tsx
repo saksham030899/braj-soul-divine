@@ -1,3 +1,4 @@
+import {useText} from "@/lib/language";
 import { siteTemples, hours, type Temple } from "@/lib/temples";
 import { useEffect, useState } from "react";
 import { catalog } from "@/components/Catalog";
@@ -63,10 +64,11 @@ const TownPageLayout = ({
   relatedPosts,
   extra,
 }: TownPageLayoutProps) => {
-  const [list,setList]=useState(siteTemples);
+  const tr=useText();
+  const [list,setList]=useState<Temple[]>(siteTemples);
   useEffect(()=>{
     let active=true;
-    catalog("temples").then(rows=>{if(active)setList(rows as Temple[])}).catch(()=>{ /* retain offline site listings */ });
+    catalog("temples").then(rows=>{if(active)setList(rows as Temple[])}).catch(()=>{ if(active)setList(siteTemples); });
     return ()=>{active=false};
   },[town]);
   const temples=list.filter(t=>t.town===town);
@@ -86,8 +88,8 @@ const TownPageLayout = ({
       <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/45 to-background/20" />
       <Petals />
       <motion.div {...fadeIn} transition={{ duration: 0.8 }} className="relative z-10 text-center px-4">
-        <h1 className="font-display text-hero text-foreground drop-shadow-md mb-4">{hindiName}</h1>
-        <p className="text-xl text-white">{subtitle}</p>
+        <h1 className="font-display text-hero text-foreground drop-shadow-md mb-4">{tr(hindiName)}</h1>
+        <p className="text-xl text-white">{tr(subtitle)}</p>
       </motion.div>
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
@@ -107,9 +109,10 @@ const TownPageLayout = ({
     <section className="py-20 px-4 bg-card/50">
       <div className="max-w-5xl mx-auto">
         <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-12">
-          Must-Visit <span className="text-primary">Temples & Sites</span>
+          {tr("Must-Visit")} <span className="text-primary">{tr("Temples & Sites")}</span>
         </motion.h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {!temples.length && <p role="status">{tr("Temple listings unavailable or loading. Please check again later.")}</p>}
           {temples.map((t, i) => (
             <motion.div
               key={t.id}
@@ -117,12 +120,12 @@ const TownPageLayout = ({
               transition={{ delay: i * 0.1 }}
               className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-2xl p-6 shadow-sm"
             >
-              <h3 className="font-display text-lg text-foreground mb-2">{t.name}</h3>
+              <h3 className="font-display text-lg text-foreground mb-2">{tr(t.name)}</h3>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                 <Clock size={14} className="text-primary" />
-                {hours(t)}
+                {tr(hours(t))}
               </div>
-              <p className="text-sm text-primary/80">💡 {t.famousFor}</p>
+              <p className="text-sm text-primary/80">💡 {tr(t.famousFor)}</p>
               {t.address && <p className="text-sm mt-2">{t.address}</p>}
             </motion.div>
           ))}
@@ -134,23 +137,23 @@ const TownPageLayout = ({
     <section className="py-20 px-4">
       <div className="max-w-3xl mx-auto">
         <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-12">
-          Aarti <span className="text-primary">Schedule</span>
+          {tr("Aarti")} <span className="text-primary">{tr("Schedule")}</span>
         </motion.h2>
         <motion.div {...fadeIn} className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-primary/20">
-                <th className="text-left p-4 font-display text-foreground rounded-tl-lg">Temple</th>
-                <th className="text-left p-4 font-display text-foreground">Morning</th>
-                <th className="text-left p-4 font-display text-foreground rounded-tr-lg">Evening</th>
+                <th className="text-left p-4 font-display text-foreground rounded-tl-lg">{tr("Temple")}</th>
+                <th className="text-left p-4 font-display text-foreground">{tr("Morning")}</th>
+                <th className="text-left p-4 font-display text-foreground rounded-tr-lg">{tr("Evening")}</th>
               </tr>
             </thead>
             <tbody>
               {aartiSchedule.map((a, i) => (
                 <tr key={a.temple} className={`border-b border-border ${i % 2 === 0 ? "bg-card/50" : ""}`}>
-                  <td className="p-4 text-foreground font-medium">{a.temple}</td>
-                  <td className="p-4 text-muted-foreground">{a.morning}</td>
-                  <td className="p-4 text-muted-foreground">{a.evening}</td>
+                  <td className="p-4 text-foreground font-medium">{tr(a.temple)}</td>
+                  <td className="p-4 text-muted-foreground">{tr(a.morning)}</td>
+                  <td className="p-4 text-muted-foreground">{tr(a.evening)}</td>
                 </tr>
               ))}
             </tbody>
@@ -163,10 +166,9 @@ const TownPageLayout = ({
     <section className="py-20 px-4 bg-card/30">
       <div className="max-w-5xl mx-auto">
         <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-2">
-          उत्सव
         </motion.h2>
         <motion.p {...fadeIn} className="text-center text-muted-foreground mb-12">
-          Festivals & Celebrations
+          {tr("Festivals & Celebrations")}
         </motion.p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {festivals.map((f, i) => (
@@ -179,13 +181,13 @@ const TownPageLayout = ({
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
                   <PartyPopper className="text-primary" size={18} />
-                  <h3 className="font-display text-lg text-foreground">{f.name}</h3>
+                  <h3 className="font-display text-lg text-foreground">{tr(f.name)}</h3>
                 </div>
                 <span className="shrink-0 text-xs font-medium bg-primary text-primary-foreground px-2.5 py-1 rounded-full">
-                  {f.month}
+                  {tr(f.month)}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{tr(f.description)}</p>
             </motion.div>
           ))}
         </div>
@@ -196,7 +198,7 @@ const TownPageLayout = ({
     <section className="py-20 px-4 bg-card/50">
       <div className="max-w-5xl mx-auto">
         <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-12">
-          How to <span className="text-primary">Reach</span>
+          {tr("How to")} <span className="text-primary">{tr("Reach")}</span>
         </motion.h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {routes.map((r, i) => {
@@ -209,11 +211,11 @@ const TownPageLayout = ({
                 className="bg-card/40 border border-border/50 hover:border-primary/40 hover:scale-[1.01] transition-all duration-200 rounded-2xl p-6 shadow-sm text-center"
               >
                 <Icon className="text-primary mx-auto mb-3" size={28} />
-                <h3 className="font-display text-lg text-foreground mb-1">From {r.from}</h3>
+                <h3 className="font-display text-lg text-foreground mb-1">{tr("From")} {tr(r.from)}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {r.distance} · {r.time}
+                  {tr(r.distance)} · {tr(r.time)}
                 </p>
-                <p className="text-xs text-primary mt-1">{r.mode}</p>
+                <p className="text-xs text-primary mt-1">{tr(r.mode)}</p>
               </motion.div>
             );
           })}
@@ -227,10 +229,9 @@ const TownPageLayout = ({
       <section className="py-16 px-4 bg-card/30">
         <div className="max-w-4xl mx-auto">
           <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-2">
-            पढ़ें और जानें
           </motion.h2>
           <motion.p {...fadeIn} className="text-center text-muted-foreground mb-8">
-            Related Reads from the Blog
+            {tr("Related Reads from the Blog")}
           </motion.p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {relatedPosts.map((p) => (
@@ -239,9 +240,9 @@ const TownPageLayout = ({
                 to={`/blog/${p.slug}`}
                 className="bg-card/40 border border-border/50 hover:border-primary/50 rounded-lg p-5 transition-all hover:scale-[1.01]"
               >
-                <span className="text-xs text-primary uppercase tracking-wide">Blog</span>
-                <h3 className="font-display text-lg text-foreground mt-1">{p.title}</h3>
-                <span className="text-sm text-primary mt-2 inline-block">Read more →</span>
+                <span className="text-xs text-primary uppercase tracking-wide">{tr("Blog")}</span>
+                <h3 className="font-display text-lg text-foreground mt-1">{tr(p.title)}</h3>
+                <span className="text-sm text-primary mt-2 inline-block">{tr("Read more →")}</span>
               </Link>
             ))}
           </div>
@@ -253,10 +254,10 @@ const TownPageLayout = ({
     <section className="py-16 px-4">
       <div className="max-w-5xl mx-auto">
         <motion.h2 {...fadeIn} className="font-display text-3xl text-center text-foreground mb-2">
-          अन्य पवित्र धाम
+          {tr("अन्य पवित्र धाम")}
         </motion.h2>
         <motion.p {...fadeIn} className="text-center text-muted-foreground mb-10">
-          Explore Other Towns
+          {tr("Explore Other Towns")}
         </motion.p>
         <div className="flex flex-row flex-wrap justify-center gap-3">
           {otherTowns.map((t) => (
@@ -265,8 +266,7 @@ const TownPageLayout = ({
               to={t.path}
               className="border border-primary/40 hover:border-primary hover:bg-primary/10 rounded-lg px-5 py-3 text-center transition-all"
             >
-              <div className="font-display text-lg text-primary font-bold">{t.hindi}</div>
-              <div className="text-sm text-muted-foreground mt-0.5">{t.english}</div>
+              <div className="text-sm text-muted-foreground mt-0.5">{tr(t.english)}</div>
             </Link>
           ))}
         </div>
